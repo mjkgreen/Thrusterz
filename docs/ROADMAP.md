@@ -82,9 +82,9 @@ could make a natural comeback and one-offs that need a home or a cut.
 | Constellations | | 2 | 0 | 2 | | Occasional |
 | Lagrange holds | 2 | 1 | 1 | 4 | | Occasional |
 | Retrograde bodies | | | | 8 | | New in World 4 |
-| Rocks | 1 | 1 | 3 | 2 | 1 | Body type, not a mechanic |
-| Fuel pickups | | 1 | 1 | | 1 | One-off: cut from World 3 |
-| Zero gravity | | | 1 | | 1 | One-off (Training uses it to teach): cut from World 3 |
+| Rocks | 1 | 1 | 5 | 2 | 1 | Body type, not a mechanic |
+| Fuel pickups | | 1 | | | 1 | One-off (World 2's Fuel Depot); cut from World 3 |
+| Zero gravity | | | | | 1 | Training uses it to teach; cut from World 3 |
 | Refuelling depots | | | | | 1 | Prototype only |
 
 ## Future worlds
@@ -164,13 +164,17 @@ combined with keep-out zones and flip burns on a side-thruster budget**.
 | Chapter | Missions | What it adds |
 | --- | --- | --- |
 | *Keep Out* | No-Fly Zone, Patrol, Supply Run, Wide Berth, Hot Moon, Crowded Trojans | Ship-only zones: wait for a gap, drop into a bubble, slingshot or capture outside a zone, drift the other way round |
-| *Weaving* | Asteroid Run, Debris Cloud, Detour, Sentry Field, Moon Maze, Close Quarters | Threading orbiting rocks and fields of moving zones (Sentry Field is the one zero-G mission) |
+| *Weaving* | Asteroid Run, Debris Cloud, Detour, Rubble Survey, Moon Maze, Close Quarters | Threading orbiting rocks and fields of moving zones. Detour and Rubble Survey use a debris field: one zone riding an orbit (the small debris you can't see) around a few big rocks |
 | *Flip Burns* | Spin Burn, One Flip, Brake at Luna, Station Stop, Down Through the Gap, Round Trip | Side-thruster budgets: slow, planned turns; holding the keys runs dry |
 | *Zone Drops* | Clean Zone, Shielded Moon, Range Safety, Air Drop, Twin Zones, Crossing Traffic | Zones closed to everything (amber): where a probe or spent stage ends up |
 | *Grand missions* | Resupply Run, Blockade Run, Moon Courier, Slingshot Relay, Survey Drop, The Long Haul | Everything at once, every mission on a budget |
 
 The *Fixed Heading* prototype was cut; *Asteroid Run* moved from zero-G into
-gravity (weaving through orbiting rocks). Each mission lives in
+gravity (weaving through orbiting rocks). Later, the two one-off missions
+were rebuilt under the no-one-off rule: *Detour* lost its fuel canister (now
+the long way round a debris field to a relay on your own orbit) and the
+zero-G *Sentry Field* became *Rubble Survey* (drop a beacon into the middle
+of a debris field, between its rocks, then meet a depot above it). Each mission lives in
 `tools/w3/ch*.js` with its scripted proof and the naive plans that must lose
 (`npm test` flies them all); `npm run build:w3` writes the levels into
 `js/levels.js`, and `node tools/w3/check.js chN [id] [iterations] [opt]`

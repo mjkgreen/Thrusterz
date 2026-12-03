@@ -2121,9 +2121,9 @@
     {
       "id": "detour",
       "name": "Detour",
-      "intro": "Your tank can't reach the high orbit on its own, but a fuel canister circles 170 k up. It floats just above a tanker's keep-out zone, so the cheap climb straight up into it is closed. Aim a little higher than the canister and let it drift in under you from ahead (it glows green when your path will collect it), then push on up.",
-      "objective": "Collect the fuel canister without entering the tanker's keep-out zone, then orbit Terra between 350 and 410 k up.",
-      "teaches": "Is the detour worth the fuel?",
+      "intro": "The relay you need to meet shares your orbit, a little way ahead, but a debris field sits on the orbit between you: a few big rocks and a cloud of smaller ones you can't see. The usual way to catch up, a lower and faster orbit, takes you up into the field as you come round. Go the long way instead: climb, and let the relay lap round to you from behind.",
+      "objective": "Rendezvous with the relay (within 12 k, relative speed under 0.3 k/s) without entering the debris field.",
+      "teaches": "The long way round",
       "bodies": [
         {
           "id": "terra",
@@ -2133,33 +2133,75 @@
           "color": "#4f8fe0"
         },
         {
-          "id": "canister",
-          "name": "Fuel",
-          "gm": 0,
-          "radius": 7,
-          "color": "#ffb35a",
-          "kind": "fuel",
-          "pickup": true,
-          "dv": 5,
-          "orbit": {
-            "parent": "terra",
-            "a": 220,
-            "phase": 1.6
-          }
-        },
-        {
-          "id": "tanker",
-          "name": "Tanker",
+          "id": "relay",
+          "name": "Relay",
           "gm": 0,
           "radius": 4,
           "color": "#e6e6f0",
           "kind": "station",
-          "keepOut": 22,
           "orbit": {
-            "parent": "canister",
-            "a": 32,
-            "n": 0.043339208602072375,
-            "phase": 4.741592653589793
+            "parent": "terra",
+            "a": 260,
+            "phase": 1.6
+          }
+        },
+        {
+          "id": "field",
+          "name": "Debris Field",
+          "kind": "rock",
+          "gm": 0,
+          "radius": 5,
+          "color": "#a89f91",
+          "keepOut": 55,
+          "orbit": {
+            "parent": "terra",
+            "a": 260,
+            "phase": 0.8
+          }
+        },
+        {
+          "id": "fieldRock0",
+          "name": "Boulder",
+          "kind": "rock",
+          "gm": 0,
+          "radius": 6,
+          "color": "#a89f91",
+          "noRail": true,
+          "orbit": {
+            "parent": "field",
+            "a": 20,
+            "n": 0.04,
+            "phase": 0.3116585441453655
+          }
+        },
+        {
+          "id": "fieldRock1",
+          "name": "Boulder",
+          "kind": "rock",
+          "gm": 0,
+          "radius": 6,
+          "color": "#a89f91",
+          "noRail": true,
+          "orbit": {
+            "parent": "field",
+            "a": 31,
+            "n": -0.04,
+            "phase": 2.508551049608994
+          }
+        },
+        {
+          "id": "fieldRock2",
+          "name": "Boulder",
+          "kind": "rock",
+          "gm": 0,
+          "radius": 8,
+          "color": "#a89f91",
+          "noRail": true,
+          "orbit": {
+            "parent": "field",
+            "a": 38,
+            "n": 0.04,
+            "phase": 4.6722604642027346
           }
         }
       ],
@@ -2167,7 +2209,7 @@
         "start": {
           "orbit": {
             "body": "terra",
-            "r": 100,
+            "r": 260,
             "angle": 0
           }
         },
@@ -2175,8 +2217,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 0.4190675485932571,
-            "thrust": 1.4190675485932571,
+            "fuel": 0.49182469764127035,
+            "thrust": 1.4918246976412703,
             "ve": 10
           }
         ],
@@ -2190,102 +2232,123 @@
       },
       "goals": [
         {
-          "type": "orbit",
-          "body": "terra",
-          "rMin": 400,
-          "rMax": 460
+          "type": "rendezvous",
+          "body": "relay",
+          "dist": 12,
+          "relVel": 0.3
         }
       ],
-      "par": 7.6,
+      "par": 2.6,
       "bounds": 2500,
-      "tMax": 600,
-      "predict": 220,
+      "tMax": 900,
+      "predict": 260,
       "view": {
         "x": 0,
         "y": 0,
-        "span": 1000
+        "span": 900
       }
     },
     {
-      "id": "sentryfield",
-      "name": "Sentry Field",
-      "intro": "Zero gravity, and a field of sentries you may not come near: two stand still, one circles. The survey beacon has to go to the marker in the middle of the closed zone, where you can't follow. Line up so your path runs through the marker, drop the beacon (E), then steer clear of the zone and stop at the depot. Turning costs propellant you don't have much of.",
-      "objective": "Drop the beacon into the marked spot inside the closed zone, then park beside the depot (within 25 k, relative speed under 0.6 k/s) without entering any keep-out zone.",
-      "teaches": "Zero-G · keep-out zones · drops",
-      "zeroG": true,
+      "id": "rubble",
+      "name": "Rubble Survey",
+      "intro": "A survey beacon has to go to the heart of a debris field, where your ship can't follow: the zone marks a cloud of small debris, and the big rocks inside would smash the beacon too. Climb so your path runs into the middle between the rocks, drop the beacon (E), then burn again to pass above the field and meet the depot at the top of your climb. Your dashed path is exactly where the beacon will go.",
+      "objective": "Drop the beacon into the middle of the debris field, then rendezvous with the depot (within 15 k, relative speed under 0.4 k/s) without entering the field yourself.",
+      "teaches": "Send it where you can't go",
       "bodies": [
+        {
+          "id": "terra",
+          "name": "Terra",
+          "gm": 20000,
+          "radius": 50,
+          "color": "#4f8fe0"
+        },
+        {
+          "id": "rubble",
+          "name": "Debris Field",
+          "kind": "rock",
+          "gm": 0,
+          "radius": 5,
+          "color": "#a89f91",
+          "keepOut": 46,
+          "orbit": {
+            "parent": "terra",
+            "a": 260,
+            "phase": 1.96
+          }
+        },
+        {
+          "id": "rubbleRock0",
+          "name": "Boulder",
+          "kind": "rock",
+          "gm": 0,
+          "radius": 6,
+          "color": "#a89f91",
+          "noRail": true,
+          "orbit": {
+            "parent": "rubble",
+            "a": 22,
+            "n": 0.04,
+            "phase": 0.9125543436559636
+          }
+        },
+        {
+          "id": "rubbleRock1",
+          "name": "Boulder",
+          "kind": "rock",
+          "gm": 0,
+          "radius": 7,
+          "color": "#a89f91",
+          "noRail": true,
+          "orbit": {
+            "parent": "rubble",
+            "a": 29,
+            "n": -0.04,
+            "phase": 2.44981640351462
+          }
+        },
+        {
+          "id": "rubbleRock2",
+          "name": "Boulder",
+          "kind": "rock",
+          "gm": 0,
+          "radius": 7,
+          "color": "#a89f91",
+          "noRail": true,
+          "orbit": {
+            "parent": "rubble",
+            "a": 39,
+            "n": 0.04,
+            "phase": 4.8995957692617536
+          }
+        },
         {
           "id": "depot",
           "name": "Depot",
-          "gm": 0.000001,
-          "radius": 6,
-          "color": "#e6e6f0",
-          "kind": "station",
-          "x": 900,
-          "y": 0
-        },
-        {
-          "id": "closed",
-          "name": "Closed Zone",
-          "gm": 0,
-          "radius": 3,
-          "color": "#ff8a8a",
-          "kind": "station",
-          "keepOut": 90,
-          "x": 450,
-          "y": 0
-        },
-        {
-          "id": "sentryA",
-          "name": "Sentry A",
           "gm": 0,
           "radius": 4,
           "color": "#e6e6f0",
           "kind": "station",
-          "keepOut": 55,
-          "x": 250,
-          "y": 200
-        },
-        {
-          "id": "sentryB",
-          "name": "Sentry B",
-          "gm": 0,
-          "radius": 4,
-          "color": "#e6e6f0",
-          "kind": "station",
-          "keepOut": 55,
-          "x": 650,
-          "y": -200
-        },
-        {
-          "id": "sentryC",
-          "name": "Sentry C",
-          "gm": 0,
-          "radius": 4,
-          "color": "#e6e6f0",
-          "kind": "station",
-          "keepOut": 45,
           "orbit": {
-            "parent": "depot",
-            "a": 170,
-            "n": 0.03,
-            "phase": 2.2
+            "parent": "terra",
+            "a": 340,
+            "phase": 2.72
           }
         }
       ],
       "ship": {
         "start": {
-          "free": {
-            "x": 0,
-            "y": 0
+          "orbit": {
+            "body": "terra",
+            "r": 140,
+            "angle": 0
           }
         },
-        "heading": 0,
+        "heading": "prograde",
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 1.216503248964572,
-            "thrust": 2.416503248964572,
+            "fuel": 1.1217508012824378,
+            "thrust": 2.321750801282438,
             "ve": 10
           }
         ],
@@ -2297,7 +2360,7 @@
           }
         ],
         "rcs": {
-          "fuel": 5,
+          "fuel": 60,
           "accel": 1.2,
           "maxRate": 1.6
         },
@@ -2306,28 +2369,27 @@
       "goals": [
         {
           "type": "reach",
-          "body": "closed",
+          "body": "rubble",
           "craft": "beacon",
-          "r": 15,
+          "r": 16,
           "label": "Survey mark"
         },
         {
           "type": "rendezvous",
           "body": "depot",
-          "dist": 25,
-          "relVel": 0.6
+          "dist": 15,
+          "relVel": 0.4
         }
       ],
-      "par": 5.5,
+      "par": 4.4,
       "bounds": 2500,
-      "tMax": 1500,
-      "predict": 250,
+      "tMax": 300,
+      "predict": 260,
       "view": {
-        "x": 450,
+        "x": 0,
         "y": 0,
-        "span": 1200
-      },
-      "startCam": "overview"
+        "span": 900
+      }
     },
     {
       "id": "moonmaze",

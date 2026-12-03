@@ -48,7 +48,7 @@
     'test-satellite': 'satellite', 'test-drop': 'releasepoint', 'test-stack': 'threestages', 'test-debris': 'clearstation',
     // Prototypes that became World 3 missions.
     'test-keepout': 'supplyrun', 'test-patrol': 'patrol', 'test-berth': 'wideberth', 'test-spin': 'spinburn',
-    'test-drift': 'asteroidrun', 'test-sentry': 'sentryfield',
+    'test-drift': 'asteroidrun',
   };
   function loadProgress() {
     let raw = null;
