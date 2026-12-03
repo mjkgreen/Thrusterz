@@ -114,7 +114,7 @@ const CHECK = {
 };
 for (const l of LEVELS) if (CHECK[l.id]) l.check = CHECK[l.id];
 
-// Other tools read CHECK (e.g. tools/difficulty.js counts each mission's burns).
+// Other tools read CHECK (tools/difficulty.js counts each mission's burns).
 module.exports = { CHECK };
 
 if (require.main === module) {

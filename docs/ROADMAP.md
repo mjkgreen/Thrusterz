@@ -63,6 +63,23 @@ gravity). Its 30 missions are five chapters of six:
   layout read well. A rock is a keep-out zone you can see (it stops cargo
   too, and casts a shadow), so it needs no chapter of its own.
 
+### Difficulty score
+
+`npm run difficulty` (`tools/difficulty.js`) scores every mission 0 to 100
+and charts the chapter averages across the game in `docs/difficulty.html`.
+Six measures, each 0 to 1, weighted: **fuel** 25 (tank ÷ par, 2.0 → 0, 1.0
+→ 1), **window** 20 (the share of flights an average player loses: the
+winning plan, moved to its most forgiving version nearby, flown 24 times
+with World 4's human errors, ±2 s on waits, ±4% on each burn, ±1.5 s on
+releases, ±0.06 rad on aims), **steps** 20 (burns, drops and stages in the
+winning plan, 1 → 0, 8+ → 1), **goals** 10 (1 → 0, 4+ → 1), **constraints**
+15 (zones, closed zones, rocks, thruster budgets, radiation, strong
+gravity, protected bodies, cargo dose limits; 4+ → 1) and **unstable start**
+10. World 1 has no scripted proofs, only timetables that can't react to an
+early error, so its window isn't measured yet. A world should climb chapter
+by chapter (an opener may dip) and hand over to the next world without a
+jump.
+
 ### Toolbox ledger
 
 How often each tool appears per world (missions out of 30; X is the
