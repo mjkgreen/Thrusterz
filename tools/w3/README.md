@@ -39,7 +39,11 @@ side-thruster budget). Everything builds up to that:
 2. **Weaving** — threading through objects: rocks, debris fields and fields
    of zones, in gravity.
 3. **Flip Burns** — side-thruster (RCS) budgets: every turn costs, flips are
-   precious. Retrograde burns need a flip.
+   precious. Retrograde burns need a flip. Spin Burn and One Flip teach it on
+   one goal; the next three add a second part that needs another planned
+   flip (a lander drop at Luna, a second station, catching Highport from
+   below), and they reuse earlier tools: drops, rendezvous, catch-up phasing,
+   guard gaps. Their proofs close on a station with `meet`, as a pilot does.
 4. **Zone Drops** — probes and spent stages with zones. Introduces zones closed
    to everything (`zone: 'all'`), so where a probe or booster drifts matters.
 5. **Grand Missions** — all of it: stages + probes + zones + flips on a budget.

@@ -1925,12 +1925,12 @@
    "chapter": 3,
    "label": "3·3",
    "fingerprint": {
-    "level": "1jd40sy",
+    "level": "pdhf8s",
     "proof": "15lawl9",
     "model": "cwq8ul"
    },
    "measures": {
-    "tankPerPar": 1.4182,
+    "tankPerPar": 1.3,
     "windowLoss": 0.25,
     "steps": 2,
     "goals": 1,
@@ -1945,7 +1945,7 @@
      -1.1112
     ]
    },
-   "score": 36.15
+   "score": 39.11
   },
   "brake": {
    "name": "Brake at Luna",
@@ -1953,27 +1953,29 @@
    "chapter": 3,
    "label": "3·3",
    "fingerprint": {
-    "level": "1toc2xo",
-    "proof": "1fnhy5q",
+    "level": "2wfpa9",
+    "proof": "1t5v93z",
     "model": "cwq8ul"
    },
    "measures": {
-    "tankPerPar": 1.5278,
-    "windowLoss": 0.7917,
-    "steps": 2,
-    "goals": 1,
+    "tankPerPar": 1.3553,
+    "windowLoss": 0.875,
+    "steps": 4,
+    "goals": 2,
     "constraints": [
      "thruster budget"
     ],
     "unstable": false,
     "plan": [
-     0.72,
-     443.458,
-     275.897,
-     86.358
+     6.11,
+     419.66,
+     290.435,
+     1.167,
+     41.201,
+     85.518
     ]
    },
-   "score": 34.25
+   "score": 49.27
   },
   "stationstop": {
    "name": "Station Stop",
@@ -1981,26 +1983,30 @@
    "chapter": 3,
    "label": "3·3",
    "fingerprint": {
-    "level": "rqzxlx",
-    "proof": "17u82vz",
+    "level": "wk5bqa",
+    "proof": "ww0eq3",
     "model": "cwq8ul"
    },
    "measures": {
-    "tankPerPar": 1.5,
-    "windowLoss": 0,
-    "steps": 1,
-    "goals": 1,
+    "tankPerPar": 1.4348,
+    "windowLoss": 0.4583,
+    "steps": 3,
+    "goals": 2,
     "constraints": [
      "thruster budget"
     ],
     "unstable": true,
     "plan": [
      0.2,
-     -0.18,
-     0.213
+     -0.458,
+     -0.151,
+     0.961,
+     209.479,
+     -0.118,
+     0.092
     ]
    },
-   "score": 26.25
+   "score": 46.09
   },
   "downgap": {
    "name": "Down Through the Gap",
@@ -2008,29 +2014,33 @@
    "chapter": 3,
    "label": "3·3",
    "fingerprint": {
-    "level": "4o5uxf",
-    "proof": "1404g6c",
+    "level": "6v88r5",
+    "proof": "105em6f",
     "model": "cwq8ul"
    },
    "measures": {
-    "tankPerPar": 1.5,
-    "windowLoss": 0.4167,
-    "steps": 2,
-    "goals": 1,
+    "tankPerPar": 1.4444,
+    "windowLoss": 0.125,
+    "steps": 4,
+    "goals": 2,
     "constraints": [
      "zones",
      "thruster budget"
     ],
     "unstable": false,
     "plan": [
-     85,
-     150,
+     93.4978,
+     146.4001,
      335,
-     152,
-     0.04
+     146.2585,
+     0.0488,
+     1.1481,
+     330.7167,
+     -0.2157,
+     0.0725
     ]
    },
-   "score": 31.19
+   "score": 35.79
   },
   "roundtrip": {
    "name": "Round Trip",

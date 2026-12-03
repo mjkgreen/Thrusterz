@@ -2723,8 +2723,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 1.181472265498201,
-            "thrust": 2.181472265498201,
+            "fuel": 1.044186682258557,
+            "thrust": 2.044186682258557,
             "ve": 10
           }
         ],
@@ -2757,8 +2757,8 @@
     {
       "id": "brake",
       "name": "Brake at Luna",
-      "intro": "Burn prograde to send yourself to Luna, then burn retrograde as you pass Luna to be captured. That capture burn points backwards, and the side thrusters can only afford a slow turn: make it during the long coast out, not in a rush at the last moment. Press V to see your path relative to Luna.",
-      "objective": "Orbit Luna between 12 and 72 k up with 1.8 s of side-thruster propellant.",
+      "intro": "Luna Base needs a lander, and you are to stay on in orbit as its relay. Burn prograde so your path ends on Luna, and drop the lander (E) while it reads DROP NOW → IMPACT. Then nudge yourself onto a path that misses Luna, and burn retrograde as you pass it to be captured. That capture burn points backwards and the side thrusters can only afford slow turns: make each one during the long coast out, not in a rush at the last moment. Press V to see your path relative to Luna.",
+      "objective": "Land the lander on Luna, then orbit Luna between 12 and 72 k up, with 2.5 s of side-thruster propellant.",
       "teaches": "Pre-pointing during a coast",
       "bodies": [
         {
@@ -2793,14 +2793,20 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 2.0041660239464334,
-            "thrust": 3.0041660239464334,
+            "fuel": 2.1612790016388947,
+            "thrust": 3.361279001638895,
             "ve": 10
           }
         ],
-        "cargo": [],
+        "cargo": [
+          {
+            "id": "lander",
+            "name": "Lander",
+            "mass": 0.2
+          }
+        ],
         "rcs": {
-          "fuel": 1.8,
+          "fuel": 2.5,
           "accel": 1.2,
           "maxRate": 1.6
         },
@@ -2808,13 +2814,18 @@
       },
       "goals": [
         {
+          "type": "hit",
+          "body": "luna",
+          "craft": "lander"
+        },
+        {
           "type": "orbit",
           "body": "luna",
           "rMin": 30,
           "rMax": 90
         }
       ],
-      "par": 7.2,
+      "par": 7.6,
       "bounds": 2500,
       "tMax": 1000,
       "predict": 200,
@@ -2827,9 +2838,9 @@
     {
       "id": "stationstop",
       "name": "Station Stop",
-      "intro": "You are diving at Tycho Station nose first and will hit it in under half a minute. Turn round now and brake to match its speed as you close in. Turn too slowly, or wait, and you arrive nose first; hold the turn keys and the side thrusters run dry before you can stop.",
-      "objective": "Rendezvous with Tycho Station (within 25 k, relative speed under 0.5 k/s) with 0.9 s of side-thruster propellant.",
-      "teaches": "Braking flip under time pressure",
+      "intro": "You are diving at Tycho Station nose first and will hit it in under half a minute. Turn round now and brake to match its speed as you close in. Then the run continues up to Kepler Depot: turn back to prograde while you wait for it to come round, burn to climb to its orbit, and turn again on the way up so you can brake alongside it. Hold the turn keys and the side thrusters run dry long before the second stop.",
+      "objective": "Rendezvous with Tycho Station (within 25 k, relative speed under 0.5 k/s), then with Kepler Depot (within 40 k, under 0.6 k/s), with 2.1 s of side-thruster propellant.",
+      "teaches": "Braking flip under time pressure · flip, climb, flip",
       "bodies": [
         {
           "id": "terra",
@@ -2850,6 +2861,19 @@
             "a": 130,
             "phase": -3.4
           }
+        },
+        {
+          "id": "kepler",
+          "name": "Kepler Depot",
+          "gm": 0,
+          "radius": 4,
+          "color": "#e6e6f0",
+          "kind": "station",
+          "orbit": {
+            "parent": "terra",
+            "a": 220,
+            "phase": 2.73
+          }
         }
       ],
       "ship": {
@@ -2865,14 +2889,14 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 0.3498588075760032,
-            "thrust": 1.0798870460608025,
+            "fuel": 0.9347923344020315,
+            "thrust": 1.5478338675216252,
             "ve": 10
           }
         ],
         "cargo": [],
         "rcs": {
-          "fuel": 0.9,
+          "fuel": 2.1,
           "accel": 1.2,
           "maxRate": 1.6
         },
@@ -2884,11 +2908,17 @@
           "body": "tycho",
           "dist": 25,
           "relVel": 0.5
+        },
+        {
+          "type": "rendezvous",
+          "body": "kepler",
+          "dist": 40,
+          "relVel": 0.6
         }
       ],
-      "par": 2,
+      "par": 4.6,
       "bounds": 2000,
-      "tMax": 400,
+      "tMax": 450,
       "predict": 160,
       "view": {
         "x": 0,
@@ -2899,9 +2929,9 @@
     {
       "id": "downgap",
       "name": "Down Through the Gap",
-      "intro": "Three guard satellites patrol between you and the low orbit you need, each inside a red keep-out zone. Turn round while you wait for a gap, drop through it, and let the nose turn slowly on the way down so it points backwards at the bottom. Dropping as soon as you have turned runs into a guard.",
-      "objective": "Orbit Terra between 60 and 110 k up without entering any keep-out zone, with 0.9 s of side-thruster propellant.",
-      "teaches": "Flip burns · moving keep-out zones",
+      "intro": "Highport is ahead of you on your own orbit, and on the same orbit you will never catch it. Three guard satellites patrol below you, each inside a red keep-out zone. Turn round while you wait for a gap, drop through it to the low orbit (a lower orbit is faster, so you gain on Highport), and let the nose turn slowly on the way down so it points backwards at the bottom. Then turn back to prograde, wait until Highport is far enough ahead and the guards are clear, climb back up through a gap, and brake alongside it.",
+      "objective": "Orbit Terra between 60 and 110 k up, then rendezvous with Highport (within 40 k, relative speed under 0.6 k/s), without entering any keep-out zone, with 2.1 s of side-thruster propellant.",
+      "teaches": "Flip burns · moving keep-out zones · catch up from below",
       "bodies": [
         {
           "id": "terra",
@@ -2951,6 +2981,19 @@
             "a": 230,
             "phase": 4.1887902047863905
           }
+        },
+        {
+          "id": "highport",
+          "name": "Highport",
+          "gm": 0,
+          "radius": 4,
+          "color": "#e6e6f0",
+          "kind": "station",
+          "orbit": {
+            "parent": "terra",
+            "a": 340,
+            "phase": 2
+          }
         }
       ],
       "ship": {
@@ -2965,14 +3008,14 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 0.8221188003905089,
-            "thrust": 1.8221188003905089,
+            "fuel": 1.8292170143515598,
+            "thrust": 2.82921701435156,
             "ve": 10
           }
         ],
         "cargo": [],
         "rcs": {
-          "fuel": 0.9,
+          "fuel": 2.1,
           "accel": 1.2,
           "maxRate": 1.6
         },
@@ -2984,9 +3027,15 @@
           "body": "terra",
           "rMin": 110,
           "rMax": 160
+        },
+        {
+          "type": "rendezvous",
+          "body": "highport",
+          "dist": 40,
+          "relVel": 0.6
         }
       ],
-      "par": 4,
+      "par": 7.2,
       "bounds": 2000,
       "tMax": 900,
       "predict": 200,

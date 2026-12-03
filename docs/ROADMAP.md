@@ -180,7 +180,7 @@ combined with keep-out zones and flip burns on a side-thruster budget**.
 | --- | --- | --- |
 | *Keep Out* | No-Fly Zone, Patrol, Supply Run, Wide Berth, Hot Moon, Crowded Trojans | Ship-only zones: wait for a gap, drop into a bubble, slingshot or capture outside a zone, drift the other way round |
 | *Weaving* | Asteroid Run, Debris Cloud, Detour, Rubble Survey, Moon Maze, Close Quarters | Threading orbiting rocks and fields of moving zones. Detour and Rubble Survey use a debris field: one zone riding an orbit (the small debris you can't see) around a few big rocks |
-| *Flip Burns* | Spin Burn, One Flip, Brake at Luna, Station Stop, Down Through the Gap, Round Trip | Side-thruster budgets: slow, planned turns; holding the keys runs dry |
+| *Flip Burns* | Spin Burn, One Flip, Brake at Luna, Station Stop, Down Through the Gap, Round Trip | Side-thruster budgets: slow, planned turns; holding the keys runs dry. From Brake at Luna on, each mission has a second part that needs another flip: drop a lander and nudge off its path, climb to a second station, drop under the guards to catch Highport and climb back |
 | *Zone Drops* | Clean Zone, Shielded Moon, Range Safety, Air Drop, Twin Zones, Crossing Traffic | Zones closed to everything (amber): where a probe or spent stage ends up |
 | *Grand missions* | Resupply Run, Blockade Run, Moon Courier, Slingshot Relay, Survey Drop, The Long Haul | Everything at once, every mission on a budget |
 
