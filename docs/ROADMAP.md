@@ -52,30 +52,37 @@ gravity). Its 30 missions are five chapters of six:
   a few missions (taught, then pushed), and then keeps coming back through
   the rest of that world and in later worlds, the way stages, probes and
   side-thruster budgets do. Mixing old tools with each new mechanic is where
-  the fun compounds, so a tool used once or twice and dropped is wasted on
-  the player. If an idea only fits a mission or two, it stays an
-  Experimental level until a world can make it core.
+  the fun compounds. Older tools naturally thin out as the toolbox grows, and
+  that's fine: one or two appearances in a later world is enough, and a tool
+  is never forced into a mission where it doesn't belong. What the rule
+  rules out is a mechanic used once or twice and never again: an idea that
+  only fits a mission or two stays an Experimental level until a world can
+  make it core.
+- **Body types aren't mechanics.** Rocks, moons, stations and comets are
+  what scenes are built from, not rules: use them wherever they make a
+  layout read well. A rock is a keep-out zone you can see (it stops cargo
+  too, and casts a shadow), so it needs no chapter of its own.
 
 ### Toolbox ledger
 
 How often each tool appears per world (missions out of 30; X is the
-Experimental levels). Check it when planning a world: a tool that has gone
-quiet is due a comeback, and a new one needs a home in later worlds.
+Experimental levels). Check it when planning a world, to spot tools that
+could make a natural comeback and one-offs that need a home or a cut.
 
 | Tool | W1 | W2 | W3 | W4 | X | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | Cargo and probe drops | | 12 | 10 | 11 | 1 | Healthy |
-| Stages | | 19 | 9 | 4 | | Healthy, thinning |
+| Stages | | 19 | 9 | 4 | | Healthy |
 | Unstable starts | 2 | 5 | 16 | 13 | 4 | Healthy |
 | Keep-out zones (ship only) | | | 13 | 7 | | Healthy |
-| Patrols (moving zones) | | | 17 | 2 | | Thin since World 3 |
-| Side-thruster budgets | | | 15 | 3 | | Thin since World 3 |
-| Zones closed to everything | | | 11 | 0 | | Dropped after World 3 |
+| Patrols (moving zones) | | | 17 | 2 | | Bring back in World 5 where it fits |
+| Side-thruster budgets | | | 15 | 3 | | Bring back in World 5 where it fits |
+| Zones closed to everything | | | 11 | 0 | | Bring back in World 5 (e.g. stages that must burn up instead) |
 | Protected bodies (debris) | | 4 | 0 | 4 | | Occasional |
 | Constellations | | 2 | 0 | 2 | | Occasional |
 | Lagrange holds | 2 | 1 | 1 | 4 | | Occasional |
 | Retrograde bodies | | | | 8 | | New in World 4 |
-| Rocks | 1 | 1 | 3 | 2 | 1 | Never core |
+| Rocks | 1 | 1 | 3 | 2 | 1 | Body type, not a mechanic |
 | Fuel pickups | | 1 | 1 | | 1 | One-off: cut from World 3 |
 | Zero gravity | | | 1 | | 1 | One-off (Training uses it to teach): cut from World 3 |
 | Refuelling depots | | | | | 1 | Prototype only |
