@@ -48,6 +48,37 @@ gravity). Its 30 missions are five chapters of six:
   quickly, between two sweeps, from a start you can't choose).
 - About **half the missions start unstable**, more toward the end; every
   mission has one clear decision and a naive plan that loses.
+- **No one-off mechanics.** Anything a world introduces is a core idea in
+  a few missions (taught, then pushed), and then keeps coming back through
+  the rest of that world and in later worlds, the way stages, probes and
+  side-thruster budgets do. Mixing old tools with each new mechanic is where
+  the fun compounds, so a tool used once or twice and dropped is wasted on
+  the player. If an idea only fits a mission or two, it stays an
+  Experimental level until a world can make it core.
+
+### Toolbox ledger
+
+How often each tool appears per world (missions out of 30; X is the
+Experimental levels). Check it when planning a world: a tool that has gone
+quiet is due a comeback, and a new one needs a home in later worlds.
+
+| Tool | W1 | W2 | W3 | W4 | X | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| Cargo and probe drops | | 12 | 10 | 11 | 1 | Healthy |
+| Stages | | 19 | 9 | 4 | | Healthy, thinning |
+| Unstable starts | 2 | 5 | 16 | 13 | 4 | Healthy |
+| Keep-out zones (ship only) | | | 13 | 7 | | Healthy |
+| Patrols (moving zones) | | | 17 | 2 | | Thin since World 3 |
+| Side-thruster budgets | | | 15 | 3 | | Thin since World 3 |
+| Zones closed to everything | | | 11 | 0 | | Dropped after World 3 |
+| Protected bodies (debris) | | 4 | 0 | 4 | | Occasional |
+| Constellations | | 2 | 0 | 2 | | Occasional |
+| Lagrange holds | 2 | 1 | 1 | 4 | | Occasional |
+| Retrograde bodies | | | | 8 | | New in World 4 |
+| Rocks | 1 | 1 | 3 | 2 | 1 | Never core |
+| Fuel pickups | | 1 | 1 | | 1 | One-off: cut from World 3 |
+| Zero gravity | | | 1 | | 1 | One-off (Training uses it to teach): cut from World 3 |
+| Refuelling depots | | | | | 1 | Prototype only |
 
 ## Future worlds
 
