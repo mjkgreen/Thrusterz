@@ -1,0 +1,3531 @@
+{
+ "name": "2026-12-03-before-w3-rework",
+ "model": {
+  "version": "window-v2",
+  "key": "cwq8ul",
+  "weights": {
+   "fuel": 25,
+   "window": 20,
+   "steps": 20,
+   "goals": 10,
+   "constraints": 15,
+   "unstable": 10
+  },
+  "errors": {
+   "wait": 2,
+   "burn": 0.04,
+   "release": 1.5,
+   "aim": 0.06
+  },
+  "runs": 24,
+  "search": 14,
+  "probe": 12
+ },
+ "chapters": [
+  {
+   "label": "T",
+   "score": 16.14,
+   "windowLoss": 0,
+   "tankPerPar": 2.26,
+   "steps": 1.43,
+   "goals": 1
+  },
+  {
+   "label": "1·1",
+   "score": 8.95,
+   "windowLoss": null,
+   "tankPerPar": 1.818,
+   "steps": 1.33,
+   "goals": 1
+  },
+  {
+   "label": "1·2",
+   "score": 12.98,
+   "windowLoss": null,
+   "tankPerPar": 1.989,
+   "steps": 2.5,
+   "goals": 1.5
+  },
+  {
+   "label": "1·3",
+   "score": 8.78,
+   "windowLoss": null,
+   "tankPerPar": 2.156,
+   "steps": 2.17,
+   "goals": 1.33
+  },
+  {
+   "label": "1·4",
+   "score": 13.99,
+   "windowLoss": null,
+   "tankPerPar": 1.742,
+   "steps": 1.67,
+   "goals": 1.17
+  },
+  {
+   "label": "1·5",
+   "score": 17.47,
+   "windowLoss": null,
+   "tankPerPar": 1.803,
+   "steps": 3,
+   "goals": 2
+  },
+  {
+   "label": "2·1",
+   "score": 26.39,
+   "windowLoss": 0.1945,
+   "tankPerPar": 1.243,
+   "steps": 1.67,
+   "goals": 1
+  },
+  {
+   "label": "2·2",
+   "score": 45.33,
+   "windowLoss": 0.6042,
+   "tankPerPar": 1.312,
+   "steps": 5.17,
+   "goals": 2.17
+  },
+  {
+   "label": "2·3",
+   "score": 23.92,
+   "windowLoss": 0.0833,
+   "tankPerPar": 1.275,
+   "steps": 1.67,
+   "goals": 1.17
+  },
+  {
+   "label": "2·4",
+   "score": 35.03,
+   "windowLoss": 0.4583,
+   "tankPerPar": 1.382,
+   "steps": 3.17,
+   "goals": 1.5
+  },
+  {
+   "label": "2·5",
+   "score": 44.53,
+   "windowLoss": 0.7361,
+   "tankPerPar": 1.442,
+   "steps": 4.67,
+   "goals": 2.17
+  },
+  {
+   "label": "3·1",
+   "score": 29.21,
+   "windowLoss": 0.375,
+   "tankPerPar": 1.551,
+   "steps": 2,
+   "goals": 1.17
+  },
+  {
+   "label": "3·2",
+   "score": 39.97,
+   "windowLoss": 0.5833,
+   "tankPerPar": 1.493,
+   "steps": 2.17,
+   "goals": 1.5
+  },
+  {
+   "label": "3·3",
+   "score": 33.43,
+   "windowLoss": 0.3889,
+   "tankPerPar": 1.486,
+   "steps": 2,
+   "goals": 1.17
+  },
+  {
+   "label": "3·4",
+   "score": 44.92,
+   "windowLoss": 0.4861,
+   "tankPerPar": 1.465,
+   "steps": 4.17,
+   "goals": 1.83
+  },
+  {
+   "label": "3·5",
+   "score": 53.98,
+   "windowLoss": 0.382,
+   "tankPerPar": 1.405,
+   "steps": 5.67,
+   "goals": 2
+  },
+  {
+   "label": "4·1",
+   "score": 63.5,
+   "windowLoss": 0.5278,
+   "tankPerPar": 1.09,
+   "steps": 6,
+   "goals": 2.5
+  },
+  {
+   "label": "4·2",
+   "score": 49.73,
+   "windowLoss": 0.4306,
+   "tankPerPar": 1.075,
+   "steps": 3,
+   "goals": 2
+  },
+  {
+   "label": "4·3",
+   "score": 49.85,
+   "windowLoss": 0.4306,
+   "tankPerPar": 1.134,
+   "steps": 4.17,
+   "goals": 2.17
+  },
+  {
+   "label": "4·4",
+   "score": 58.29,
+   "windowLoss": 0.3889,
+   "tankPerPar": 1.164,
+   "steps": 4.33,
+   "goals": 2.17
+  },
+  {
+   "label": "4·5",
+   "score": 68.33,
+   "windowLoss": 0.3542,
+   "tankPerPar": 1.071,
+   "steps": 7.5,
+   "goals": 3.33
+  }
+ ],
+ "missions": {
+  "liftoff": {
+   "name": "Liftoff",
+   "world": 0,
+   "chapter": 0,
+   "label": "T",
+   "fingerprint": {
+    "level": "1om7u9m",
+    "proof": "1hah09u",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.3636,
+    "windowLoss": 0,
+    "steps": 1,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     16
+    ]
+   },
+   "score": 15.91
+  },
+  "point": {
+   "name": "Point and Burn",
+   "world": 0,
+   "chapter": 0,
+   "label": "T",
+   "fingerprint": {
+    "level": "15ckodo",
+    "proof": "kk74wb",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 3,
+    "windowLoss": 0,
+    "steps": 1,
+    "goals": 1,
+    "constraints": [],
+    "unstable": true,
+    "plan": [
+     1.5,
+     0
+    ]
+   },
+   "score": 10
+  },
+  "stop": {
+   "name": "Full Stop",
+   "world": 0,
+   "chapter": 0,
+   "label": "T",
+   "fingerprint": {
+    "level": "s723eb",
+    "proof": "gjl5rf",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 2,
+    "windowLoss": 0,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [],
+    "unstable": true,
+    "plan": [
+     1.8,
+     0,
+     0.2
+    ]
+   },
+   "score": 12.86
+  },
+  "longcoast": {
+   "name": "Long Coast",
+   "world": 0,
+   "chapter": 0,
+   "label": "T",
+   "fingerprint": {
+    "level": "1e3f41b",
+    "proof": "2vrusl",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.4286,
+    "windowLoss": 0,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [],
+    "unstable": true,
+    "plan": [
+     1.6,
+     0,
+     0.2
+    ]
+   },
+   "score": 27.14
+  },
+  "bigpicture": {
+   "name": "The Big Picture",
+   "world": 0,
+   "chapter": 0,
+   "label": "T",
+   "fingerprint": {
+    "level": "170zbiv",
+    "proof": "5ufeot",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.3636,
+    "windowLoss": 0,
+    "steps": 1,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     1.5,
+     400
+    ]
+   },
+   "score": 15.91
+  },
+  "movingframe": {
+   "name": "Moving Frame",
+   "world": 0,
+   "chapter": 0,
+   "label": "T",
+   "fingerprint": {
+    "level": "2cyahy",
+    "proof": "iaju17",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.6667,
+    "windowLoss": 0,
+    "steps": 1,
+    "goals": 1,
+    "constraints": [],
+    "unstable": true,
+    "plan": [
+     288,
+     0
+    ]
+   },
+   "score": 18.33
+  },
+  "leanburn": {
+   "name": "Lean Burn",
+   "world": 0,
+   "chapter": 0,
+   "label": "T",
+   "fingerprint": {
+    "level": "153cqkl",
+    "proof": "13kws5a",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 5,
+    "windowLoss": 0,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [],
+    "unstable": true,
+    "plan": [
+     0,
+     0,
+     0.2
+    ]
+   },
+   "score": 12.86
+  },
+  "circularize": {
+   "name": "Circularize",
+   "world": 1,
+   "chapter": 1,
+   "label": "1·1",
+   "fingerprint": {
+    "level": "1qien0s",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.875,
+    "windowLoss": null,
+    "steps": 1,
+    "goals": 1,
+    "constraints": [],
+    "unstable": true,
+    "plan": null
+   },
+   "score": 16.41
+  },
+  "reachorbit": {
+   "name": "Reach Orbit",
+   "world": 1,
+   "chapter": 1,
+   "label": "1·1",
+   "fingerprint": {
+    "level": "1cj0f4p",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.7647,
+    "windowLoss": null,
+    "steps": 1,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 7.35
+  },
+  "deorbit": {
+   "name": "Deorbit",
+   "world": 1,
+   "chapter": 1,
+   "label": "1·1",
+   "fingerprint": {
+    "level": "g8q6gx",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.8571,
+    "windowLoss": null,
+    "steps": 1,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 4.47
+  },
+  "landing": {
+   "name": "Landing Zone",
+   "world": 1,
+   "chapter": 1,
+   "label": "1·1",
+   "fingerprint": {
+    "level": "1msuau2",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.8571,
+    "windowLoss": null,
+    "steps": 1,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 4.47
+  },
+  "turn": {
+   "name": "Turn and Burn",
+   "world": 1,
+   "chapter": 1,
+   "label": "1·1",
+   "fingerprint": {
+    "level": "1ltyysc",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.7708,
+    "windowLoss": null,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 10.73
+  },
+  "skimmer": {
+   "name": "Skimmer",
+   "world": 1,
+   "chapter": 1,
+   "label": "1·1",
+   "fingerprint": {
+    "level": "1mi1vq5",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.7857,
+    "windowLoss": null,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 10.27
+  },
+  "wrongway": {
+   "name": "Wrong Way",
+   "world": 1,
+   "chapter": 2,
+   "label": "1·2",
+   "fingerprint": {
+    "level": "1m60q4a",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.5385,
+    "windowLoss": null,
+    "steps": 3,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 21.56
+  },
+  "inertia": {
+   "name": "Docking",
+   "world": 1,
+   "chapter": 2,
+   "label": "1·2",
+   "fingerprint": {
+    "level": "1tefing",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 2,
+    "windowLoss": null,
+    "steps": 3,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 7.14
+  },
+  "constellation": {
+   "name": "Constellation",
+   "world": 1,
+   "chapter": 2,
+   "label": "1·2",
+   "fingerprint": {
+    "level": "qv7x56",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 3,
+    "windowLoss": null,
+    "steps": 3,
+    "goals": 3,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 15.48
+  },
+  "rescue": {
+   "name": "Rescue",
+   "world": 1,
+   "chapter": 2,
+   "label": "1·2",
+   "fingerprint": {
+    "level": "iju82k",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.8,
+    "windowLoss": null,
+    "steps": 3,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 13.39
+  },
+  "moonshot": {
+   "name": "Moonshot",
+   "world": 1,
+   "chapter": 2,
+   "label": "1·2",
+   "fingerprint": {
+    "level": "3gzl9a",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.75,
+    "windowLoss": null,
+    "steps": 1,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 7.81
+  },
+  "freereturn": {
+   "name": "Free Return",
+   "world": 1,
+   "chapter": 2,
+   "label": "1·2",
+   "fingerprint": {
+    "level": "h1tek8",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.8478,
+    "windowLoss": null,
+    "steps": 2,
+    "goals": 2,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 12.49
+  },
+  "cycler": {
+   "name": "Cycler",
+   "world": 1,
+   "chapter": 3,
+   "label": "1·3",
+   "fingerprint": {
+    "level": "t8ssmn",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.8,
+    "windowLoss": null,
+    "steps": 3,
+    "goals": 3,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 21.73
+  },
+  "capture": {
+   "name": "Lunar Capture",
+   "world": 1,
+   "chapter": 3,
+   "label": "1·3",
+   "fingerprint": {
+    "level": "1yldbwx",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 2.2222,
+    "windowLoss": null,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 3.57
+  },
+  "moonlanding": {
+   "name": "Moon Landing",
+   "world": 1,
+   "chapter": 3,
+   "label": "1·3",
+   "fingerprint": {
+    "level": "17fikkq",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.9231,
+    "windowLoss": null,
+    "steps": 1,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 2.4
+  },
+  "moon2moon": {
+   "name": "Moon to Moon",
+   "world": 1,
+   "chapter": 3,
+   "label": "1·3",
+   "fingerprint": {
+    "level": "hot3kv",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.8571,
+    "windowLoss": null,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 8.04
+  },
+  "lagrange": {
+   "name": "Lagrange Point",
+   "world": 1,
+   "chapter": 3,
+   "label": "1·3",
+   "fingerprint": {
+    "level": "etf1z9",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.8,
+    "windowLoss": null,
+    "steps": 3,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 13.39
+  },
+  "trojan": {
+   "name": "Trojan Swap",
+   "world": 1,
+   "chapter": 3,
+   "label": "1·3",
+   "fingerprint": {
+    "level": "kr5l8b",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 3.3333,
+    "windowLoss": null,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 3.57
+  },
+  "eventhorizon": {
+   "name": "Event Horizon",
+   "world": 1,
+   "chapter": 4,
+   "label": "1·4",
+   "fingerprint": {
+    "level": "f3itkn",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.8421,
+    "windowLoss": null,
+    "steps": 1,
+    "goals": 1,
+    "constraints": [],
+    "unstable": true,
+    "plan": null
+   },
+   "score": 17.43
+  },
+  "slingshot": {
+   "name": "Slingshot",
+   "world": 1,
+   "chapter": 4,
+   "label": "1·4",
+   "fingerprint": {
+    "level": "12z16td",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.4722,
+    "windowLoss": null,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 20.07
+  },
+  "twins": {
+   "name": "Twin Suns",
+   "world": 1,
+   "chapter": 4,
+   "label": "1·4",
+   "fingerprint": {
+    "level": "d6uzik",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.75,
+    "windowLoss": null,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 11.38
+  },
+  "interplanetary": {
+   "name": "Interplanetary",
+   "world": 1,
+   "chapter": 4,
+   "label": "1·4",
+   "fingerprint": {
+    "level": "1c4a7ds",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.8182,
+    "windowLoss": null,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 9.25
+  },
+  "sundiver": {
+   "name": "Sundiver",
+   "world": 1,
+   "chapter": 4,
+   "label": "1·4",
+   "fingerprint": {
+    "level": "15ty2r8",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.7532,
+    "windowLoss": null,
+    "steps": 1,
+    "goals": 2,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 11.88
+  },
+  "belt": {
+   "name": "Asteroid Belt",
+   "world": 1,
+   "chapter": 4,
+   "label": "1·4",
+   "fingerprint": {
+    "level": "66zkw4",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.8182,
+    "windowLoss": null,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [
+     "rocks"
+    ],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 13.94
+  },
+  "comet": {
+   "name": "Comet Chaser",
+   "world": 1,
+   "chapter": 5,
+   "label": "1·5",
+   "fingerprint": {
+    "level": "1y6pyrv",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.875,
+    "windowLoss": null,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 7.48
+  },
+  "juggler": {
+   "name": "Moon Juggler",
+   "world": 1,
+   "chapter": 5,
+   "label": "1·5",
+   "fingerprint": {
+    "level": "aj7uz6",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.7647,
+    "windowLoss": null,
+    "steps": 4,
+    "goals": 2,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 22.23
+  },
+  "tour": {
+   "name": "Grand Tour",
+   "world": 1,
+   "chapter": 5,
+   "label": "1·5",
+   "fingerprint": {
+    "level": "p8lvyq",
+    "proof": null,
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.7692,
+    "windowLoss": null,
+    "steps": 3,
+    "goals": 3,
+    "constraints": [],
+    "unstable": false,
+    "plan": null
+   },
+   "score": 22.69
+  },
+  "satellite": {
+   "name": "Launch a Satellite",
+   "world": 2,
+   "chapter": 1,
+   "label": "2·1",
+   "fingerprint": {
+    "level": "1t09rqt",
+    "proof": "1426mp6",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.3889,
+    "windowLoss": 0,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     59.842,
+     144.242
+    ]
+   },
+   "score": 18.13
+  },
+  "burndry": {
+   "name": "Burn It Dry",
+   "world": 2,
+   "chapter": 1,
+   "label": "2·1",
+   "fingerprint": {
+    "level": "1kobar0",
+    "proof": "1orriw0",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.5556,
+    "windowLoss": 0.2917,
+    "steps": 1,
+    "goals": 1,
+    "constraints": [],
+    "unstable": true,
+    "plan": [
+     -0.8782,
+     201.625,
+     0.0125
+    ]
+   },
+   "score": 26.94
+  },
+  "againstspin": {
+   "name": "Against the Spin",
+   "world": 2,
+   "chapter": 1,
+   "label": "2·1",
+   "fingerprint": {
+    "level": "1ilfnle",
+    "proof": "1tivady",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.014,
+    "windowLoss": 0,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     81.846,
+     126.459,
+     0.162,
+     -0.193
+    ]
+   },
+   "score": 27.51
+  },
+  "stationary": {
+   "name": "Stationary",
+   "world": 2,
+   "chapter": 1,
+   "label": "2·1",
+   "fingerprint": {
+    "level": "wlppbq",
+    "proof": "1lgo63t",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.0833,
+    "windowLoss": 0,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     129.772,
+     142.988,
+     0.656
+    ]
+   },
+   "score": 25.77
+  },
+  "moonprobe": {
+   "name": "Moon Probe",
+   "world": 2,
+   "chapter": 1,
+   "label": "2·1",
+   "fingerprint": {
+    "level": "18ka6q3",
+    "proof": "1ig5gdv",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.1774,
+    "windowLoss": 0.875,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     4.4751,
+     419.359,
+     78.6186
+    ]
+   },
+   "score": 40.92
+  },
+  "homecoming": {
+   "name": "Homecoming",
+   "world": 2,
+   "chapter": 1,
+   "label": "2·1",
+   "fingerprint": {
+    "level": "s8zijd",
+    "proof": "p8n2j8",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.2368,
+    "windowLoss": 0,
+    "steps": 1,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     -7.1103,
+     62.8609
+    ]
+   },
+   "score": 19.08
+  },
+  "releasepoint": {
+   "name": "Release Point",
+   "world": 2,
+   "chapter": 2,
+   "label": "2·2",
+   "fingerprint": {
+    "level": "5nagd8",
+    "proof": "53y61t",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.3333,
+    "windowLoss": 0,
+    "steps": 3,
+    "goals": 2,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     23.5098,
+     46.5425,
+     66.1772
+    ]
+   },
+   "score": 25.72
+  },
+  "impactor": {
+   "name": "Impactor",
+   "world": 2,
+   "chapter": 2,
+   "label": "2·2",
+   "fingerprint": {
+    "level": "1p6o9fv",
+    "proof": "miincx",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.6522,
+    "windowLoss": 0.2083,
+    "steps": 3,
+    "goals": 2,
+    "constraints": [],
+    "unstable": true,
+    "plan": [
+     10.0282,
+     -1.7757,
+     9.7028,
+     89.464
+    ]
+   },
+   "score": 31.91
+  },
+  "relaydrop": {
+   "name": "Relay Drop",
+   "world": 2,
+   "chapter": 2,
+   "label": "2·2",
+   "fingerprint": {
+    "level": "vwkdb7",
+    "proof": "2y4c2f",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.1667,
+    "windowLoss": 0.5417,
+    "steps": 5,
+    "goals": 2,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     290.8961,
+     284.0791,
+     170.0144,
+     178.8586
+    ]
+   },
+   "score": 46.43
+  },
+  "moonmail": {
+   "name": "Moon Mail",
+   "world": 2,
+   "chapter": 2,
+   "label": "2·2",
+   "fingerprint": {
+    "level": "to13x6",
+    "proof": "1e4qxib",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.1702,
+    "windowLoss": 0.9583,
+    "steps": 3,
+    "goals": 2,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     5.7451,
+     426.8154,
+     246.2805,
+     0.5481,
+     0.0855
+    ]
+   },
+   "score": 48.96
+  },
+  "twinprobes": {
+   "name": "Twin Probes",
+   "world": 2,
+   "chapter": 2,
+   "label": "2·2",
+   "fingerprint": {
+    "level": "csrptu",
+    "proof": "ejk620",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.4844,
+    "windowLoss": 1,
+    "steps": 6,
+    "goals": 3,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     15.5624,
+     256.5778,
+     1.5493,
+     455.1158,
+     -37.8931,
+     -1.1388,
+     0.1277,
+     101.3179,
+     170.7967
+    ]
+   },
+   "score": 53.84
+  },
+  "satnet": {
+   "name": "Constellation",
+   "world": 2,
+   "chapter": 2,
+   "label": "2·2",
+   "fingerprint": {
+    "level": "ca1t7r",
+    "proof": "1tj9smt",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.0625,
+    "windowLoss": 0.9167,
+    "steps": 11,
+    "goals": 2,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     184.38,
+     183.0833,
+     271.0806,
+     210.1655,
+     300.5054,
+     289.5772
+    ]
+   },
+   "score": 65.1
+  },
+  "threestages": {
+   "name": "Three Stages",
+   "world": 2,
+   "chapter": 3,
+   "label": "2·3",
+   "fingerprint": {
+    "level": "1bhxc5g",
+    "proof": "tnw0py",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.15,
+    "windowLoss": 0,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     149.45,
+     220.29,
+     0.771
+    ]
+   },
+   "score": 24.11
+  },
+  "kickstage": {
+   "name": "Kick Stage",
+   "world": 2,
+   "chapter": 3,
+   "label": "2·3",
+   "fingerprint": {
+    "level": "ze51p3",
+    "proof": "ohwdco",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.029,
+    "windowLoss": 0.5,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     368.5579,
+     1.2281,
+     337.9509
+    ]
+   },
+   "score": 37.13
+  },
+  "escapeprobe": {
+   "name": "Escape Velocity",
+   "world": 2,
+   "chapter": 3,
+   "label": "2·3",
+   "fingerprint": {
+    "level": "1pftytb",
+    "proof": "1u2794l",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.5,
+    "windowLoss": 0,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     0.218,
+     -2.674
+    ]
+   },
+   "score": 15.36
+  },
+  "sundiverprobe": {
+   "name": "Solar Probe",
+   "world": 2,
+   "chapter": 3,
+   "label": "2·3",
+   "fingerprint": {
+    "level": "1e14zei",
+    "proof": "g6w1w5",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.0326,
+    "windowLoss": 0,
+    "steps": 1,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     89.331
+    ]
+   },
+   "score": 24.18
+  },
+  "outerplanet": {
+   "name": "Outer Planet",
+   "world": 2,
+   "chapter": 3,
+   "label": "2·3",
+   "fingerprint": {
+    "level": "ccwh1y",
+    "proof": "1sltppl",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.4091,
+    "windowLoss": 0,
+    "steps": 1,
+    "goals": 1,
+    "constraints": [],
+    "unstable": true,
+    "plan": [
+     2,
+     128
+    ]
+   },
+   "score": 24.77
+  },
+  "splashdown": {
+   "name": "Splashdown",
+   "world": 2,
+   "chapter": 3,
+   "label": "2·3",
+   "fingerprint": {
+    "level": "1ybje5v",
+    "proof": "gp2u21",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.5294,
+    "windowLoss": 0,
+    "steps": 2,
+    "goals": 2,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     69.302,
+     180.392,
+     0.317,
+     0.372
+    ]
+   },
+   "score": 17.96
+  },
+  "clearstation": {
+   "name": "Clear the Station",
+   "world": 2,
+   "chapter": 4,
+   "label": "2·4",
+   "fingerprint": {
+    "level": "11f46mf",
+    "proof": "bb2jtk",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.7,
+    "windowLoss": 0.1667,
+    "steps": 3,
+    "goals": 1,
+    "constraints": [
+     "protected"
+    ],
+    "unstable": false,
+    "plan": [
+     263.75,
+     261.7788
+    ]
+   },
+   "score": 20.3
+  },
+  "busyorbit": {
+   "name": "Busy Orbit",
+   "world": 2,
+   "chapter": 4,
+   "label": "2·4",
+   "fingerprint": {
+    "level": "1bvlmxy",
+    "proof": "15prarg",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.5,
+    "windowLoss": 0,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [
+     "protected"
+    ],
+    "unstable": false,
+    "plan": [
+     159.9,
+     212.2,
+     0.395,
+     -0.95,
+     165
+    ]
+   },
+   "score": 19.11
+  },
+  "leavenojunk": {
+   "name": "Leave No Junk",
+   "world": 2,
+   "chapter": 4,
+   "label": "2·4",
+   "fingerprint": {
+    "level": "z7uo2v",
+    "proof": "1s4oky5",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.5244,
+    "windowLoss": 0.8333,
+    "steps": 4,
+    "goals": 2,
+    "constraints": [],
+    "unstable": true,
+    "plan": [
+     8.9012,
+     272.4839,
+     59.8997,
+     220.5019
+    ]
+   },
+   "score": 50.46
+  },
+  "fueldepot": {
+   "name": "Fuel Depot",
+   "world": 2,
+   "chapter": 4,
+   "label": "2·4",
+   "fingerprint": {
+    "level": "4vkx00",
+    "proof": "cskvm8",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.7639,
+    "windowLoss": 1,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     2.352,
+     466.321,
+     419.769
+    ]
+   },
+   "score": 47.86
+  },
+  "trojanrelay": {
+   "name": "Relay Pair",
+   "world": 2,
+   "chapter": 4,
+   "label": "2·4",
+   "fingerprint": {
+    "level": "11uh7pu",
+    "proof": "xx058a",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.3333,
+    "windowLoss": 0.75,
+    "steps": 6,
+    "goals": 3,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     1.5657,
+     31.2578,
+     0.3606,
+     0.3363,
+     269.5786,
+     278.2477
+    ]
+   },
+   "score": 52.62
+  },
+  "junkyard": {
+   "name": "Junkyard",
+   "world": 2,
+   "chapter": 4,
+   "label": "2·4",
+   "fingerprint": {
+    "level": "1rb1nml",
+    "proof": "1qjmep3",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.4706,
+    "windowLoss": 0,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [
+     "protected"
+    ],
+    "unstable": false,
+    "plan": [
+     229.478,
+     286.108,
+     0.266,
+     -1.806,
+     213.012
+    ]
+   },
+   "score": 19.84
+  },
+  "apollo": {
+   "name": "Lander and Orbiter",
+   "world": 2,
+   "chapter": 5,
+   "label": "2·5",
+   "fingerprint": {
+    "level": "1slxnu8",
+    "proof": "6h4g6e",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.25,
+    "windowLoss": 1,
+    "steps": 3,
+    "goals": 2,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     4.4381,
+     421.7853,
+     78.4652,
+     1.3618,
+     28.4215,
+     74.6037
+    ]
+   },
+   "score": 47.8
+  },
+  "cometprobe": {
+   "name": "Deep Impact",
+   "world": 2,
+   "chapter": 5,
+   "label": "2·5",
+   "fingerprint": {
+    "level": "14ueyrx",
+    "proof": "j37sjl",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.875,
+    "windowLoss": 0.7083,
+    "steps": 3,
+    "goals": 2,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     31.9371,
+     2.1961,
+     537.7502,
+     1.703,
+     0.0895
+    ]
+   },
+   "score": 26.34
+  },
+  "voyager": {
+   "name": "Voyager",
+   "world": 2,
+   "chapter": 5,
+   "label": "2·5",
+   "fingerprint": {
+    "level": "j01wj2",
+    "proof": "x3pwqq",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.25,
+    "windowLoss": 0.9167,
+    "steps": 1,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     7.027,
+     210.9284
+    ]
+   },
+   "score": 37.08
+  },
+  "moonnet": {
+   "name": "Moon Network",
+   "world": 2,
+   "chapter": 5,
+   "label": "2·5",
+   "fingerprint": {
+    "level": "1alyq5s",
+    "proof": "zacp22",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.4045,
+    "windowLoss": 1,
+    "steps": 5,
+    "goals": 3,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     3.0228,
+     296.0143,
+     57.1152,
+     51.3019,
+     532.2554,
+     93.0463
+    ]
+   },
+   "score": 52.98
+  },
+  "beltsurvey": {
+   "name": "Belt Survey",
+   "world": 2,
+   "chapter": 5,
+   "label": "2·5",
+   "fingerprint": {
+    "level": "172ijgl",
+    "proof": "1ciocc7",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.6667,
+    "windowLoss": 0.7917,
+    "steps": 5,
+    "goals": 3,
+    "constraints": [
+     "rocks"
+    ],
+    "unstable": true,
+    "plan": [
+     -2.8768,
+     1.7093,
+     0.2631,
+     -0.5745,
+     -1.039,
+     0.3194,
+     -2.9124,
+     1.9599,
+     0.036
+    ]
+   },
+   "score": 56.01
+  },
+  "granddeploy": {
+   "name": "Grand Deployment",
+   "world": 2,
+   "chapter": 5,
+   "label": "2·5",
+   "fingerprint": {
+    "level": "1m8vhws",
+    "proof": "if4dzz",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.2037,
+    "windowLoss": 0,
+    "steps": 11,
+    "goals": 2,
+    "constraints": [
+     "protected"
+    ],
+    "unstable": false,
+    "plan": [
+     193.502,
+     189.1633,
+     0.1867,
+     -2.8892,
+     254.8502,
+     271.9879,
+     7.2154
+    ]
+   },
+   "score": 46.99
+  },
+  "nofly": {
+   "name": "No-Fly Zone",
+   "world": 3,
+   "chapter": 1,
+   "label": "3·1",
+   "fingerprint": {
+    "level": "1f42zbk",
+    "proof": "1akpcbz",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.6,
+    "windowLoss": 0.7083,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [
+     "zones"
+    ],
+    "unstable": false,
+    "plan": [
+     15.891,
+     283.311,
+     280.112
+    ]
+   },
+   "score": 30.77
+  },
+  "patrol": {
+   "name": "Patrol",
+   "world": 3,
+   "chapter": 1,
+   "label": "3·1",
+   "fingerprint": {
+    "level": "i3guvp",
+    "proof": "1htdswb",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.4151,
+    "windowLoss": 0.25,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [
+     "zones"
+    ],
+    "unstable": false,
+    "plan": [
+     19.4185,
+     316.3749,
+     309.931
+    ]
+   },
+   "score": 26.23
+  },
+  "supplyrun": {
+   "name": "Supply Run",
+   "world": 3,
+   "chapter": 1,
+   "label": "3·1",
+   "fingerprint": {
+    "level": "5ijsar",
+    "proof": "tnakjd",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.6667,
+    "windowLoss": 0,
+    "steps": 2,
+    "goals": 2,
+    "constraints": [
+     "zones"
+    ],
+    "unstable": true,
+    "plan": [
+     178.9884,
+     161.1121,
+     248.6531
+    ]
+   },
+   "score": 28.27
+  },
+  "wideberth": {
+   "name": "Wide Berth",
+   "world": 3,
+   "chapter": 1,
+   "label": "3·1",
+   "fingerprint": {
+    "level": "1krrs9s",
+    "proof": "pzmq34",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.4865,
+    "windowLoss": 0.9167,
+    "steps": 1,
+    "goals": 1,
+    "constraints": [
+     "zones"
+    ],
+    "unstable": false,
+    "plan": [
+     53.8778,
+     2.8346
+    ]
+   },
+   "score": 34.92
+  },
+  "hotmoon": {
+   "name": "Hot Moon",
+   "world": 3,
+   "chapter": 1,
+   "label": "3·1",
+   "fingerprint": {
+    "level": "1uvukll",
+    "proof": "1kq47fj",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.4737,
+    "windowLoss": 0.125,
+    "steps": 3,
+    "goals": 1,
+    "constraints": [
+     "zones"
+    ],
+    "unstable": true,
+    "plan": [
+     -1.944,
+     1.07,
+     89.9899,
+     49.6876
+    ]
+   },
+   "score": 35.12
+  },
+  "crowdedtrojans": {
+   "name": "Crowded Trojans",
+   "world": 3,
+   "chapter": 1,
+   "label": "3·1",
+   "fingerprint": {
+    "level": "t1u78p",
+    "proof": "1eun25t",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.6667,
+    "windowLoss": 0.25,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [
+     "zones"
+    ],
+    "unstable": false,
+    "plan": [
+     0.033,
+     320.204,
+     69.32,
+     -0.037,
+     0.006,
+     0.132
+    ]
+   },
+   "score": 19.94
+  },
+  "asteroidrun": {
+   "name": "Asteroid Run",
+   "world": 3,
+   "chapter": 2,
+   "label": "3·2",
+   "fingerprint": {
+    "level": "1x5n0o7",
+    "proof": "18vhks3",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.4545,
+    "windowLoss": 0.875,
+    "steps": 2,
+    "goals": 3,
+    "constraints": [
+     "rocks"
+    ],
+    "unstable": false,
+    "plan": [
+     48.673,
+     286.436,
+     279.29
+    ]
+   },
+   "score": 44.41
+  },
+  "debriscloud": {
+   "name": "Debris Cloud",
+   "world": 3,
+   "chapter": 2,
+   "label": "3·2",
+   "fingerprint": {
+    "level": "h1uzyj",
+    "proof": "5g9ro9",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.25,
+    "windowLoss": 0.5417,
+    "steps": 1,
+    "goals": 1,
+    "constraints": [
+     "zones",
+     "rocks"
+    ],
+    "unstable": true,
+    "plan": [
+     8.6368,
+     293.0705
+    ]
+   },
+   "score": 47.08
+  },
+  "detour": {
+   "name": "Detour",
+   "world": 3,
+   "chapter": 2,
+   "label": "3·2",
+   "fingerprint": {
+    "level": "1bz3ru7",
+    "proof": "rp3mnm",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.5385,
+    "windowLoss": 0.75,
+    "steps": 3,
+    "goals": 1,
+    "constraints": [
+     "zones",
+     "rocks"
+    ],
+    "unstable": false,
+    "plan": [
+     5.9969,
+     385.2192,
+     484.0348,
+     0.0246,
+     1.2572
+    ]
+   },
+   "score": 39.75
+  },
+  "rubble": {
+   "name": "Rubble Survey",
+   "world": 3,
+   "chapter": 2,
+   "label": "3·2",
+   "fingerprint": {
+    "level": "1x2plov",
+    "proof": "wqm5cn",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.5,
+    "windowLoss": 0.5833,
+    "steps": 4,
+    "goals": 2,
+    "constraints": [
+     "zones",
+     "rocks"
+    ],
+    "unstable": false,
+    "plan": [
+     22.123,
+     280.018,
+     -4.895,
+     337.054,
+     328.777,
+     0.066,
+     0.971
+    ]
+   },
+   "score": 43.57
+  },
+  "moonmaze": {
+   "name": "Moon Maze",
+   "world": 3,
+   "chapter": 2,
+   "label": "3·2",
+   "fingerprint": {
+    "level": "fap4ef",
+    "proof": "1e4coav",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.5476,
+    "windowLoss": 0.4167,
+    "steps": 1,
+    "goals": 1,
+    "constraints": [
+     "zones"
+    ],
+    "unstable": true,
+    "plan": [
+     17.9029,
+     389.2522
+    ]
+   },
+   "score": 33.39
+  },
+  "closequarters": {
+   "name": "Close Quarters",
+   "world": 3,
+   "chapter": 2,
+   "label": "3·2",
+   "fingerprint": {
+    "level": "ivahp8",
+    "proof": "199j4ci",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.6667,
+    "windowLoss": 0.3333,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [
+     "zones"
+    ],
+    "unstable": true,
+    "plan": [
+     8.382,
+     -0.377,
+     0.552,
+     32.844,
+     0.042,
+     1.282
+    ]
+   },
+   "score": 31.61
+  },
+  "spinburn": {
+   "name": "Spin Burn",
+   "world": 3,
+   "chapter": 3,
+   "label": "3·3",
+   "fingerprint": {
+    "level": "1b559z5",
+    "proof": "o23kv8",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.4286,
+    "windowLoss": 0,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [
+     "thruster budget"
+    ],
+    "unstable": false,
+    "plan": [
+     0.154,
+     248.4048,
+     0.3585,
+     235.8
+    ]
+   },
+   "score": 20.89
+  },
+  "oneflip": {
+   "name": "One Flip",
+   "world": 3,
+   "chapter": 3,
+   "label": "3·3",
+   "fingerprint": {
+    "level": "1jd40sy",
+    "proof": "15lawl9",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.4182,
+    "windowLoss": 0.25,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [
+     "thruster budget"
+    ],
+    "unstable": true,
+    "plan": [
+     153.208,
+     0.2,
+     198.3582,
+     -1.1112
+    ]
+   },
+   "score": 36.15
+  },
+  "brake": {
+   "name": "Brake at Luna",
+   "world": 3,
+   "chapter": 3,
+   "label": "3·3",
+   "fingerprint": {
+    "level": "1toc2xo",
+    "proof": "1fnhy5q",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.5278,
+    "windowLoss": 0.7917,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [
+     "thruster budget"
+    ],
+    "unstable": false,
+    "plan": [
+     0.72,
+     443.458,
+     275.897,
+     86.358
+    ]
+   },
+   "score": 34.25
+  },
+  "stationstop": {
+   "name": "Station Stop",
+   "world": 3,
+   "chapter": 3,
+   "label": "3·3",
+   "fingerprint": {
+    "level": "rqzxlx",
+    "proof": "17u82vz",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.5,
+    "windowLoss": 0,
+    "steps": 1,
+    "goals": 1,
+    "constraints": [
+     "thruster budget"
+    ],
+    "unstable": true,
+    "plan": [
+     0.2,
+     -0.18,
+     0.213
+    ]
+   },
+   "score": 26.25
+  },
+  "downgap": {
+   "name": "Down Through the Gap",
+   "world": 3,
+   "chapter": 3,
+   "label": "3·3",
+   "fingerprint": {
+    "level": "4o5uxf",
+    "proof": "1404g6c",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.5,
+    "windowLoss": 0.4167,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [
+     "zones",
+     "thruster budget"
+    ],
+    "unstable": false,
+    "plan": [
+     85,
+     150,
+     335,
+     152,
+     0.04
+    ]
+   },
+   "score": 31.19
+  },
+  "roundtrip": {
+   "name": "Round Trip",
+   "world": 3,
+   "chapter": 3,
+   "label": "3·3",
+   "fingerprint": {
+    "level": "50us7b",
+    "proof": "13zi8ft",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.5385,
+    "windowLoss": 0.875,
+    "steps": 3,
+    "goals": 2,
+    "constraints": [
+     "thruster budget"
+    ],
+    "unstable": true,
+    "plan": [
+     0.25,
+     72.6129,
+     0.0644,
+     187.2828,
+     0.0745,
+     218.5158
+    ]
+   },
+   "score": 51.84
+  },
+  "cleanzone": {
+   "name": "Clean Zone",
+   "world": 3,
+   "chapter": 4,
+   "label": "3·4",
+   "fingerprint": {
+    "level": "ej2n28",
+    "proof": "zjq1q9",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.4756,
+    "windowLoss": 0.4583,
+    "steps": 4,
+    "goals": 1,
+    "constraints": [
+     "closed zones"
+    ],
+    "unstable": false,
+    "plan": [
+     46.8266,
+     321.9756,
+     288.2321,
+     321.0221
+    ]
+   },
+   "score": 34.6
+  },
+  "shieldedmoon": {
+   "name": "Shielded Moon",
+   "world": 3,
+   "chapter": 4,
+   "label": "3·4",
+   "fingerprint": {
+    "level": "pmzmb8",
+    "proof": "5y9n87",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.5,
+    "windowLoss": 0,
+    "steps": 3,
+    "goals": 2,
+    "constraints": [
+     "zones"
+    ],
+    "unstable": true,
+    "plan": [
+     -2.0352,
+     0.9026,
+     49.2218,
+     122.4643
+    ]
+   },
+   "score": 35.3
+  },
+  "rangesafety": {
+   "name": "Range Safety",
+   "world": 3,
+   "chapter": 4,
+   "label": "3·4",
+   "fingerprint": {
+    "level": "950tlq",
+    "proof": "1oygtzg",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.4074,
+    "windowLoss": 0.8333,
+    "steps": 4,
+    "goals": 2,
+    "constraints": [
+     "closed zones"
+    ],
+    "unstable": false,
+    "plan": [
+     21.22,
+     271.3104,
+     60.303,
+     219.753
+    ]
+   },
+   "score": 47.14
+  },
+  "airdrop": {
+   "name": "Air Drop",
+   "world": 3,
+   "chapter": 4,
+   "label": "3·4",
+   "fingerprint": {
+    "level": "11sdf78",
+    "proof": "1gw8y6y",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.5854,
+    "windowLoss": 0.8333,
+    "steps": 5,
+    "goals": 2,
+    "constraints": [
+     "closed zones"
+    ],
+    "unstable": false,
+    "plan": [
+     -2.2303,
+     277.7502,
+     277.9391,
+     119.5401,
+     249.0527,
+     248.6319
+    ]
+   },
+   "score": 45.54
+  },
+  "twinzones": {
+   "name": "Twin Zones",
+   "world": 3,
+   "chapter": 4,
+   "label": "3·4",
+   "fingerprint": {
+    "level": "1436llf",
+    "proof": "duwkht",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.5,
+    "windowLoss": 0.125,
+    "steps": 6,
+    "goals": 3,
+    "constraints": [
+     "closed zones",
+     "thruster budget"
+    ],
+    "unstable": true,
+    "plan": [
+     0,
+     5.459,
+     85.6153,
+     4.8019,
+     106.5307,
+     0.6669,
+     145.796,
+     176.5778
+    ]
+   },
+   "score": 53.45
+  },
+  "crossingtraffic": {
+   "name": "Crossing Traffic",
+   "world": 3,
+   "chapter": 4,
+   "label": "3·4",
+   "fingerprint": {
+    "level": "18pi5m1",
+    "proof": "mmy3st",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.3231,
+    "windowLoss": 0.6667,
+    "steps": 3,
+    "goals": 1,
+    "constraints": [
+     "closed zones",
+     "thruster budget"
+    ],
+    "unstable": true,
+    "plan": [
+     324.774,
+     299.603,
+     6.75,
+     -6.037
+    ]
+   },
+   "score": 53.47
+  },
+  "resupplyrun": {
+   "name": "Resupply Run",
+   "world": 3,
+   "chapter": 5,
+   "label": "3·5",
+   "fingerprint": {
+    "level": "1eovu14",
+    "proof": "1l39r63",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.4595,
+    "windowLoss": 0.0833,
+    "steps": 5,
+    "goals": 2,
+    "constraints": [
+     "closed zones",
+     "thruster budget"
+    ],
+    "unstable": false,
+    "plan": [
+     -32.0959,
+     239.7008,
+     299.7135,
+     152.7001,
+     102.0346,
+     218.6435
+    ]
+   },
+   "score": 37.44
+  },
+  "blockade": {
+   "name": "Blockade Run",
+   "world": 3,
+   "chapter": 5,
+   "label": "3·5",
+   "fingerprint": {
+    "level": "rp526l",
+    "proof": "sfupzg",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.3889,
+    "windowLoss": 0,
+    "steps": 4,
+    "goals": 1,
+    "constraints": [
+     "closed zones",
+     "thruster budget"
+    ],
+    "unstable": true,
+    "plan": [
+     -3.0946,
+     139.5011,
+     156.3477,
+     145.504
+    ]
+   },
+   "score": 41.35
+  },
+  "mooncourier": {
+   "name": "Moon Courier",
+   "world": 3,
+   "chapter": 5,
+   "label": "3·5",
+   "fingerprint": {
+    "level": "13939l3",
+    "proof": "1py1on2",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.4286,
+    "windowLoss": 0.0417,
+    "steps": 4,
+    "goals": 2,
+    "constraints": [
+     "closed zones",
+     "thruster budget"
+    ],
+    "unstable": true,
+    "plan": [
+     0.1384,
+     0.3657,
+     0.7666,
+     -0.352,
+     72.7643,
+     26.6237,
+     101.797
+    ]
+   },
+   "score": 44.52
+  },
+  "relaysling": {
+   "name": "Slingshot Relay",
+   "world": 3,
+   "chapter": 5,
+   "label": "3·5",
+   "fingerprint": {
+    "level": "1frxxtt",
+    "proof": "ln6n47",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.4706,
+    "windowLoss": 0.375,
+    "steps": 5,
+    "goals": 2,
+    "constraints": [
+     "closed zones",
+     "thruster budget"
+    ],
+    "unstable": true,
+    "plan": [
+     0.1721,
+     0.5592,
+     -2.2044,
+     183.4093,
+     131.7604
+    ]
+   },
+   "score": 53
+  },
+  "surveydrop": {
+   "name": "Survey Drop",
+   "world": 3,
+   "chapter": 5,
+   "label": "3·5",
+   "fingerprint": {
+    "level": "1d5qp15",
+    "proof": "1aoe848",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.2542,
+    "windowLoss": 0.7917,
+    "steps": 8,
+    "goals": 3,
+    "constraints": [
+     "closed zones",
+     "rocks",
+     "thruster budget"
+    ],
+    "unstable": false,
+    "plan": [
+     0,
+     680,
+     730,
+     0,
+     845,
+     0,
+     780,
+     515
+    ]
+   },
+   "score": 72.4
+  },
+  "longhaul": {
+   "name": "The Long Haul",
+   "world": 3,
+   "chapter": 5,
+   "label": "3·5",
+   "fingerprint": {
+    "level": "emmxir",
+    "proof": "1b921qc",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.4265,
+    "windowLoss": 1,
+    "steps": 8,
+    "goals": 2,
+    "constraints": [
+     "closed zones",
+     "thruster budget"
+    ],
+    "unstable": true,
+    "plan": [
+     -1.1211,
+     0.229,
+     313.3859,
+     306.0715,
+     2.3415,
+     489.0689,
+     167.6229,
+     7.1226,
+     66.522,
+     -25.2335,
+     85.4691,
+     55.2062
+    ]
+   },
+   "score": 75.17
+  },
+  "sunburn": {
+   "name": "Sunburn",
+   "world": 4,
+   "chapter": 1,
+   "label": "4·1",
+   "fingerprint": {
+    "level": "hw4dsg",
+    "proof": "1pcxy1z",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.0761,
+    "windowLoss": 0.7917,
+    "steps": 3,
+    "goals": 2,
+    "constraints": [
+     "radiation"
+    ],
+    "unstable": false,
+    "plan": [
+     2,
+     133,
+     787,
+     767
+    ]
+   },
+   "score": 51.73
+  },
+  "sendrelease": {
+   "name": "Send and Release",
+   "world": 4,
+   "chapter": 1,
+   "label": "4·1",
+   "fingerprint": {
+    "level": "295n7s",
+    "proof": "iavsej",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.1475,
+    "windowLoss": 0.5833,
+    "steps": 3,
+    "goals": 2,
+    "constraints": [
+     "radiation",
+     "cargo dose"
+    ],
+    "unstable": true,
+    "plan": [
+     2,
+     0.17,
+     1.11,
+     900,
+     -1.3
+    ]
+   },
+   "score": 59.53
+  },
+  "hotbooster": {
+   "name": "Hot Booster",
+   "world": 4,
+   "chapter": 1,
+   "label": "4·1",
+   "fingerprint": {
+    "level": "14qzpcy",
+    "proof": "evchya",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.1014,
+    "windowLoss": 0.7917,
+    "steps": 5,
+    "goals": 3,
+    "constraints": [
+     "zones",
+     "radiation",
+     "protected"
+    ],
+    "unstable": false,
+    "plan": [
+     3.1862,
+     107.4267,
+     1.1159,
+     1211.3803,
+     1190.9765
+    ]
+   },
+   "score": 67.64
+  },
+  "retrorelay": {
+   "name": "Retrograde Relay",
+   "world": 4,
+   "chapter": 1,
+   "label": "4·1",
+   "fingerprint": {
+    "level": "brdxk4",
+    "proof": "vquwmu",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.0714,
+    "windowLoss": 0.3333,
+    "steps": 7,
+    "goals": 3,
+    "constraints": [
+     "radiation"
+    ],
+    "unstable": true,
+    "plan": [
+     1.75,
+     999.4048,
+     2.1663,
+     221.8533,
+     425.92,
+     419.6326
+    ]
+   },
+   "score": 67.44
+  },
+  "patrolshift": {
+   "name": "Patrol Shift",
+   "world": 4,
+   "chapter": 1,
+   "label": "4·1",
+   "fingerprint": {
+    "level": "1gc6ehx",
+    "proof": "15xlym8",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.0833,
+    "windowLoss": 0.0417,
+    "steps": 8,
+    "goals": 2,
+    "constraints": [
+     "zones",
+     "radiation"
+    ],
+    "unstable": false,
+    "plan": [
+     10,
+     850,
+     300,
+     621,
+     614
+    ]
+   },
+   "score": 54.58
+  },
+  "solarsurvey": {
+   "name": "Solar Survey",
+   "world": 4,
+   "chapter": 1,
+   "label": "4·1",
+   "fingerprint": {
+    "level": "1xdgj5a",
+    "proof": "s7naf5",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.0625,
+    "windowLoss": 0.625,
+    "steps": 10,
+    "goals": 3,
+    "constraints": [
+     "radiation",
+     "cargo dose"
+    ],
+    "unstable": true,
+    "plan": [
+     411.7625,
+     202.1999,
+     217.1084,
+     845.5465,
+     821.1949,
+     4.7049
+    ]
+   },
+   "score": 80.1
+  },
+  "shadedrop": {
+   "name": "Shade Drop",
+   "world": 4,
+   "chapter": 2,
+   "label": "4·2",
+   "fingerprint": {
+    "level": "rrg8lj",
+    "proof": "1d1fv09",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.1143,
+    "windowLoss": 0.125,
+    "steps": 4,
+    "goals": 2,
+    "constraints": [
+     "radiation",
+     "cargo dose"
+    ],
+    "unstable": false,
+    "plan": [
+     31.1569,
+     138.8934,
+     27.9564,
+     0.0488,
+     0.6648,
+     9.0622
+    ]
+   },
+   "score": 44.05
+  },
+  "backwardmoon": {
+   "name": "Backward Moon",
+   "world": 4,
+   "chapter": 2,
+   "label": "4·2",
+   "fingerprint": {
+    "level": "1oyw7mo",
+    "proof": "1ixcaj8",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.0707,
+    "windowLoss": 0,
+    "steps": 2,
+    "goals": 2,
+    "constraints": [
+     "radiation"
+    ],
+    "unstable": true,
+    "plan": [
+     3.1848,
+     19.2747,
+     0.1265,
+     0.7004,
+     0.253
+    ]
+   },
+   "score": 43.17
+  },
+  "umbrellafield": {
+   "name": "Umbrella Field",
+   "world": 4,
+   "chapter": 2,
+   "label": "4·2",
+   "fingerprint": {
+    "level": "14qd2m3",
+    "proof": "1r8leog",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.0545,
+    "windowLoss": 0.7917,
+    "steps": 3,
+    "goals": 2,
+    "constraints": [
+     "rocks",
+     "radiation"
+    ],
+    "unstable": false,
+    "plan": [
+     2.608,
+     802.5137,
+     789.9874
+    ]
+   },
+   "score": 56.02
+  },
+  "beacon": {
+   "name": "Lighthouse",
+   "world": 4,
+   "chapter": 2,
+   "label": "4·2",
+   "fingerprint": {
+    "level": "qz9nzv",
+    "proof": "jhjztt",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.0541,
+    "windowLoss": 0.6667,
+    "steps": 2,
+    "goals": 2,
+    "constraints": [
+     "radiation"
+    ],
+    "unstable": true,
+    "plan": [
+     6.1659,
+     -0.522,
+     2.0801
+    ]
+   },
+   "score": 56.92
+  },
+  "widdershins": {
+   "name": "Wrong Way Round",
+   "world": 4,
+   "chapter": 2,
+   "label": "4·2",
+   "fingerprint": {
+    "level": "24j94f",
+    "proof": "2pc9r2",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.0549,
+    "windowLoss": 0.75,
+    "steps": 2,
+    "goals": 2,
+    "constraints": [
+     "radiation"
+    ],
+    "unstable": false,
+    "plan": [
+     600,
+     0,
+     60,
+     1
+    ]
+   },
+   "score": 48.57
+  },
+  "keeper": {
+   "name": "Keeper's Station",
+   "world": 4,
+   "chapter": 2,
+   "label": "4·2",
+   "fingerprint": {
+    "level": "1ux4yjp",
+    "proof": "hp4vlk",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.1042,
+    "windowLoss": 0.25,
+    "steps": 5,
+    "goals": 2,
+    "constraints": [
+     "radiation",
+     "protected"
+    ],
+    "unstable": false,
+    "plan": [
+     306.8413,
+     0.8491,
+     11.1712,
+     495.0925
+    ]
+   },
+   "score": 49.66
+  },
+  "stormwarn": {
+   "name": "Storm Warning",
+   "world": 4,
+   "chapter": 3,
+   "label": "4·3",
+   "fingerprint": {
+    "level": "lyngb",
+    "proof": "1uwecjs",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.1053,
+    "windowLoss": 0.625,
+    "steps": 4,
+    "goals": 2,
+    "constraints": [
+     "radiation"
+    ],
+    "unstable": false,
+    "plan": [
+     56.0314,
+     61.6128,
+     143.1065,
+     138.7482
+    ]
+   },
+   "score": 50.52
+  },
+  "slot": {
+   "name": "The Slot",
+   "world": 4,
+   "chapter": 3,
+   "label": "4·3",
+   "fingerprint": {
+    "level": "4pq82a",
+    "proof": "txuhvu",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.2222,
+    "windowLoss": 0.7083,
+    "steps": 5,
+    "goals": 2,
+    "constraints": [
+     "radiation"
+    ],
+    "unstable": false,
+    "plan": [
+     24.9577,
+     98.773,
+     105.6378,
+     207.9306,
+     197.9972
+    ]
+   },
+   "score": 52.12
+  },
+  "stormfront": {
+   "name": "Storm Front",
+   "world": 4,
+   "chapter": 3,
+   "label": "4·3",
+   "fingerprint": {
+    "level": "1kflkjm",
+    "proof": "1pjg3hn",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.0857,
+    "windowLoss": 0.1667,
+    "steps": 4,
+    "goals": 2,
+    "constraints": [
+     "rocks",
+     "radiation"
+    ],
+    "unstable": true,
+    "plan": [
+     5,
+     140,
+     70,
+     0.8,
+     2.5,
+     74,
+     50,
+     0
+    ]
+   },
+   "score": 55.6
+  },
+  "moontail": {
+   "name": "Moon in the Tail",
+   "world": 4,
+   "chapter": 3,
+   "label": "4·3",
+   "fingerprint": {
+    "level": "1ece6f3",
+    "proof": "1xi01d9",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.2,
+    "windowLoss": 0.4167,
+    "steps": 4,
+    "goals": 2,
+    "constraints": [
+     "radiation",
+     "cargo dose"
+    ],
+    "unstable": false,
+    "plan": [
+     26.763,
+     256.4793,
+     200.8662,
+     86.7175
+    ]
+   },
+   "score": 47.74
+  },
+  "lightwind": {
+   "name": "Light and Wind",
+   "world": 4,
+   "chapter": 3,
+   "label": "4·3",
+   "fingerprint": {
+    "level": "1cf38wi",
+    "proof": "1xldmep",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.0526,
+    "windowLoss": 0.0417,
+    "steps": 4,
+    "goals": 2,
+    "constraints": [
+     "radiation"
+    ],
+    "unstable": false,
+    "plan": [
+     2,
+     69,
+     70,
+     100,
+     96
+    ]
+   },
+   "score": 40.17
+  },
+  "pocket": {
+   "name": "Pocket",
+   "world": 4,
+   "chapter": 3,
+   "label": "4·3",
+   "fingerprint": {
+    "level": "1o9ht64",
+    "proof": "1y5bo94",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.1407,
+    "windowLoss": 0.625,
+    "steps": 4,
+    "goals": 3,
+    "constraints": [
+     "radiation"
+    ],
+    "unstable": false,
+    "plan": [
+     30.7199,
+     320.8461,
+     32.891,
+     1.3107,
+     159.4323,
+     161.948
+    ]
+   },
+   "score": 52.97
+  },
+  "heavystar": {
+   "name": "Heavy Star",
+   "world": 4,
+   "chapter": 4,
+   "label": "4·4",
+   "fingerprint": {
+    "level": "4k3bdl",
+    "proof": "i9scbx",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.1818,
+    "windowLoss": 0.3333,
+    "steps": 3,
+    "goals": 2,
+    "constraints": [
+     "strong gravity"
+    ],
+    "unstable": true,
+    "plan": [
+     3.632,
+     21,
+     0.6
+    ]
+   },
+   "score": 49.92
+  },
+  "needledive": {
+   "name": "Needle Dive",
+   "world": 4,
+   "chapter": 4,
+   "label": "4·4",
+   "fingerprint": {
+    "level": "e1kvv1",
+    "proof": "s88rqc",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.0492,
+    "windowLoss": 0.4583,
+    "steps": 5,
+    "goals": 3,
+    "constraints": [
+     "zones",
+     "radiation",
+     "strong gravity",
+     "cargo dose"
+    ],
+    "unstable": false,
+    "plan": [
+     0,
+     -15.0018,
+     147.2072,
+     0.6074,
+     62.1177,
+     74.0693,
+     0.2257
+    ]
+   },
+   "score": 66.03
+  },
+  "slingdrop": {
+   "name": "Slingshot Drop",
+   "world": 4,
+   "chapter": 4,
+   "label": "4·4",
+   "fingerprint": {
+    "level": "1pdegu6",
+    "proof": "zk7u3w",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.0414,
+    "windowLoss": 0.375,
+    "steps": 5,
+    "goals": 2,
+    "constraints": [
+     "radiation",
+     "strong gravity",
+     "cargo dose"
+    ],
+    "unstable": true,
+    "plan": [
+     58.5806,
+     484.0876,
+     21.5525,
+     0.5373,
+     0.4743,
+     8.3215
+    ]
+   },
+   "score": 67.48
+  },
+  "retrowhirl": {
+   "name": "Retro Whirl",
+   "world": 4,
+   "chapter": 4,
+   "label": "4·4",
+   "fingerprint": {
+    "level": "tgb64v",
+    "proof": "1s178ei",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.102,
+    "windowLoss": 0.5833,
+    "steps": 9,
+    "goals": 2,
+    "constraints": [
+     "radiation",
+     "strong gravity"
+    ],
+    "unstable": false,
+    "plan": [
+     1,
+     -10.9119,
+     68.5271,
+     363.8642,
+     0.3942,
+     100.741,
+     113.263,
+     21.0582,
+     0.4713,
+     7.9737
+    ]
+   },
+   "score": 64.95
+  },
+  "horizonfence": {
+   "name": "Horizon Fence",
+   "world": 4,
+   "chapter": 4,
+   "label": "4·4",
+   "fingerprint": {
+    "level": "27lqgk",
+    "proof": "77vi5u",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.0366,
+    "windowLoss": 0.25,
+    "steps": 3,
+    "goals": 2,
+    "constraints": [
+     "zones",
+     "thruster budget",
+     "radiation",
+     "strong gravity"
+    ],
+    "unstable": true,
+    "plan": [
+     0.0759,
+     5,
+     -0.0304
+    ]
+   },
+   "score": 63.13
+  },
+  "pulsarbinary": {
+   "name": "Binary",
+   "world": 4,
+   "chapter": 4,
+   "label": "4·4",
+   "fingerprint": {
+    "level": "xujlkw",
+    "proof": "1e3whup",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.5714,
+    "windowLoss": 0.3333,
+    "steps": 1,
+    "goals": 2,
+    "constraints": [
+     "radiation",
+     "strong gravity"
+    ],
+    "unstable": true,
+    "plan": [
+     0.6504,
+     1.361
+    ]
+   },
+   "score": 38.21
+  },
+  "darkconst": {
+   "name": "Dark Constellation",
+   "world": 4,
+   "chapter": 5,
+   "label": "4·5",
+   "fingerprint": {
+    "level": "vcuy7n",
+    "proof": "1ypfaad",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.0537,
+    "windowLoss": 0.2917,
+    "steps": 13,
+    "goals": 4,
+    "constraints": [
+     "radiation",
+     "cargo dose"
+    ],
+    "unstable": false,
+    "plan": [
+     34.3491,
+     12.7742,
+     40.3403,
+     1.8535,
+     0,
+     0,
+     0.4073,
+     116.4508,
+     115.4951,
+     61.2512,
+     116.0681,
+     56.7249,
+     115.3785
+    ]
+   },
+   "score": 66.99
+  },
+  "stageddive": {
+   "name": "Staged Dive",
+   "world": 4,
+   "chapter": 5,
+   "label": "4·5",
+   "fingerprint": {
+    "level": "isbu3e",
+    "proof": "u0j6n4",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.0985,
+    "windowLoss": 0.0833,
+    "steps": 6,
+    "goals": 4,
+    "constraints": [
+     "radiation",
+     "protected"
+    ],
+    "unstable": true,
+    "plan": [
+     41.3026,
+     50.5401,
+     0.3677,
+     0.1749
+    ]
+   },
+   "score": 65.99
+  },
+  "sentrypulsar": {
+   "name": "Sentry Pulsar",
+   "world": 4,
+   "chapter": 5,
+   "label": "4·5",
+   "fingerprint": {
+    "level": "p8kken",
+    "proof": "1wq1om7",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.0483,
+    "windowLoss": 0.8333,
+    "steps": 10,
+    "goals": 3,
+    "constraints": [
+     "zones",
+     "radiation",
+     "cargo dose"
+    ],
+    "unstable": false,
+    "plan": [
+     83.8101,
+     46.6664,
+     83.7963,
+     29.9209,
+     44.7852,
+     -1.2658,
+     0.6675,
+     49.6762,
+     5.3558,
+     243.6352,
+     248.4896
+    ]
+   },
+   "score": 78.38
+  },
+  "pulsarsupply": {
+   "name": "Pulsar Supply Run",
+   "world": 4,
+   "chapter": 5,
+   "label": "4·5",
+   "fingerprint": {
+    "level": "oc1ooz",
+    "proof": "hb4qoc",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.1111,
+    "windowLoss": 0.1667,
+    "steps": 8,
+    "goals": 3,
+    "constraints": [
+     "zones",
+     "thruster budget",
+     "radiation",
+     "cargo dose"
+    ],
+    "unstable": false,
+    "plan": [
+     113.3326,
+     0.1347,
+     381.9633,
+     2.8094,
+     467.7078,
+     1.2094,
+     355.3391,
+     179.7028,
+     0.4137,
+     0,
+     0,
+     36.3911
+    ]
+   },
+   "score": 67.22
+  },
+  "beamrescue": {
+   "name": "Rescue in the Beam",
+   "world": 4,
+   "chapter": 5,
+   "label": "4·5",
+   "fingerprint": {
+    "level": "ttxcbz",
+    "proof": "1asn0rr",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.0426,
+    "windowLoss": 0.0833,
+    "steps": 3,
+    "goals": 3,
+    "constraints": [
+     "radiation"
+    ],
+    "unstable": true,
+    "plan": [
+     0.75,
+     0,
+     0,
+     5,
+     5,
+     60,
+     1.5,
+     1.5,
+     32,
+     0,
+     0
+    ]
+   },
+   "score": 51.73
+  },
+  "pulsartour": {
+   "name": "Pulsar Tour",
+   "world": 4,
+   "chapter": 5,
+   "label": "4·5",
+   "fingerprint": {
+    "level": "2u4ume",
+    "proof": "x6ws25",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.0702,
+    "windowLoss": 0.6667,
+    "steps": 5,
+    "goals": 3,
+    "constraints": [
+     "zones",
+     "thruster budget",
+     "radiation",
+     "protected",
+     "cargo dose"
+    ],
+    "unstable": true,
+    "plan": [
+     -1.2459,
+     690.4283,
+     0,
+     0,
+     10.2081
+    ]
+   },
+   "score": 79.67
+  }
+ }
+}

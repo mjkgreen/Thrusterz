@@ -1,7 +1,12 @@
 // Difficulty score for every mission, averaged per chapter, so the curve
 // across the whole game can be checked as worlds are built or reworked.
-//   node tools/difficulty.js            table per chapter, writes docs/difficulty.html
-//   node tools/difficulty.js missions   one row per mission
+//   node tools/difficulty.js                  measure what changed, print chapters,
+//                                             write docs/difficulty/missions.json + index.html
+//   node tools/difficulty.js missions         one row per mission (from the record)
+//   node tools/difficulty.js --check          fail if the record is out of date (fast)
+//   node tools/difficulty.js --snapshot NAME  save a baseline in docs/difficulty/baselines
+//   node tools/difficulty.js --compare NAME   today against a baseline
+// The record and how to read it: docs/difficulty/README.md.
 //
 // The score (0 to 100) adds up six measures, each scaled 0..1:
 //   fuel        25  how little spare fuel: tank ÷ par from 2.0 (0) down to 1.0 (1)
@@ -99,24 +104,17 @@ function humanProof(level, pr, r) {
 // window, and a sensible player doesn't fly at the edge: so first look near
 // the plan for the version an average player wins most often (a short hill
 // climb, the same error draws for every candidate), then measure that one.
-// Results are cached in tools/difficulty-cache.json per mission and plan.
 //
 // WINDOW_W1: World 1 has no scripted proofs, only the solver's timetables
 // ("burn at 12 s for 3 s, then at 80 s"). A timetable can't react: once the
 // first burn is a little off, the later ones fire at the wrong moment, where
 // a player would wait for the low point and watch the path. Its windows
 // read as far too tight, so World 1 isn't measured until it has proofs.
-const Replay = require('../js/replay.js');
-const CACHE = path.join(__dirname, 'difficulty-cache.json');
-let cache = null;
 const SEARCH = 14, PROBE = 12;
 
 function windowTightness(level) {
   const pr = PROOFS[level.id];
-  if (!pr) return null;  // see WINDOW_W1 below
-  const key = Replay.levelHash(level) + ':' + JSON.stringify(pr.p) + ':' + RUNS + ':v2';
-  if (!cache) cache = fs.existsSync(CACHE) ? JSON.parse(fs.readFileSync(CACHE, 'utf8')) : {};
-  if (cache[level.id] && cache[level.id].key === key) return cache[level.id].loss;
+  if (!pr) return null;  // see WINDOW_W1
   const seed0 = 1 + [...level.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 99991, 7);
   const flyOnce = (p, r) => AP.fly(level, humanProof(level, Object.assign({}, pr, { p }), r), pr.opts).won;
   const rate = (p, n, seed) => { const r = rng(seed); let w = 0; for (let k = 0; k < n; k++) if (flyOnce(p, r)) w++; return w / n; };
@@ -128,10 +126,7 @@ function windowTightness(level) {
     const cr = rate(cand, PROBE, seed0);
     if (cr > bestRate) { best = cand; bestRate = cr; }
   }
-  const loss = 1 - rate(best, RUNS, seed0 + 101);
-  cache[level.id] = { key, loss, p: best.map(v => +v.toFixed(4)) };
-  fs.writeFileSync(CACHE, JSON.stringify(cache, null, 1) + '\n');
-  return loss;
+  return { loss: 1 - rate(best, RUNS, seed0 + 101), plan: best.map(v => +v.toFixed(4)) };
 }
 
 function constraints(l) {
@@ -149,43 +144,98 @@ function constraints(l) {
 
 const unstable = (l) => { const s = l.ship.start || {}; return !!(s.conic || s.free || (s.orbit && s.orbit.speed && s.orbit.speed !== 1)); };
 
-function score(l) {
-  const slack = new Mission(l).dv0 / l.par;
+// ------------------------------------------------------------ the record
+// docs/difficulty/missions.json is the one store of every measure. A
+// mission is measured again only when its level, its proof or the
+// measuring model changes (the fingerprints below); scores are always
+// recomputed from the stored measures, so changing WEIGHTS costs nothing.
+const Replay = require('../js/replay.js');
+const DIR = path.join(__dirname, '..', 'docs', 'difficulty');
+const DATA = path.join(DIR, 'missions.json');
+const BASELINES = path.join(DIR, 'baselines');
+const fnv = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
+// Bump MODEL_VERSION when the way a measure is taken changes (not WEIGHTS).
+const MODEL_VERSION = 'window-v2';
+const MODEL_KEY = fnv(JSON.stringify({ MODEL_VERSION, ERR, RUNS, SEARCH, PROBE }));
+const proofHash = (id) => { const pr = PROOFS[id]; return pr ? fnv(JSON.stringify(pr.p) + JSON.stringify(pr.scale || []) + JSON.stringify(pr.opts || {}) + pr.script.toString()) : null; };
+const fingerprint = (l) => ({ level: Replay.levelHash(l), proof: proofHash(l.id), model: MODEL_KEY });
+const sameFp = (a, b) => !!a && !!b && a.level === b.level && a.proof === b.proof && a.model === b.model;
+
+function measure(l) {
   const steps = proofSteps(l) != null ? proofSteps(l) : CHECK[l.id] ? CHECK[l.id].burns : l.goals.length;
-  const cons = constraints(l);
-  const windowT = windowTightness(l);
-  const parts = {
-    fuel: clamp01((2 - slack) / 1),
-    window: windowT,
-    steps: clamp01((steps - 1) / 7),
-    goals: clamp01((l.goals.length - 1) / 3),
-    constraints: clamp01(cons.length / 4),
-    unstable: unstable(l) ? 1 : 0,
+  const w = windowTightness(l);
+  return {
+    tankPerPar: +(new Mission(l).dv0 / l.par).toFixed(4),
+    windowLoss: w ? +w.loss.toFixed(4) : null,
+    steps, goals: l.goals.length, constraints: constraints(l), unstable: unstable(l),
+    plan: w ? w.plan : null,
   };
-  const keys = Object.keys(WEIGHTS).filter(k => parts[k] != null);
-  const total = keys.reduce((a, k) => a + WEIGHTS[k] * parts[k], 0) * 100 / keys.reduce((a, k) => a + WEIGHTS[k], 0);
-  return { id: l.id, name: l.name, slack, steps, goals: l.goals.length, cons, unstable: parts.unstable, windowT, parts, score: total };
 }
 
-// Missions in game order, grouped into chapters of six within each world
-// (World 1 has no chapters of its own, so it is grouped in sixes too).
-function chapters() {
+function scoreOf(ms) {
+  const parts = {
+    fuel: clamp01((2 - ms.tankPerPar) / 1),
+    window: ms.windowLoss,
+    steps: clamp01((ms.steps - 1) / 7),
+    goals: clamp01((ms.goals - 1) / 3),
+    constraints: clamp01(ms.constraints.length / 4),
+    unstable: ms.unstable ? 1 : 0,
+  };
+  const keys = Object.keys(WEIGHTS).filter(k => parts[k] != null);
+  const score = keys.reduce((a, k) => a + WEIGHTS[k] * parts[k], 0) * 100 / keys.reduce((a, k) => a + WEIGHTS[k], 0);
+  return { parts, score };
+}
+
+// Missions in game order, with their world and chapter (chapters of six
+// within each world; World 1 has none of its own, so it is grouped in sixes).
+function roster() {
   const out = [];
   for (let w = 0; w < WORLD_NAMES.length; w++) {
     const ls = LEVELS.filter(l => (l.world != null ? l.world : /^test-/.test(l.id) ? -1 : 1) === w);
-    const size = w === 0 ? ls.length : 6;
-    for (let i = 0; i < ls.length; i += size) {
-      const ms = ls.slice(i, i + size).map(score);
-      const mean = (f) => ms.reduce((a, m) => a + f(m), 0) / ms.length;
-      out.push({
-        world: w, chapter: w === 0 ? 0 : i / 6 + 1, label: w === 0 ? 'T' : w + '·' + (i / 6 + 1), missions: ms,
-        score: mean(m => m.score), slack: mean(m => m.slack), steps: mean(m => m.steps), goals: mean(m => m.goals),
-        cons: mean(m => m.cons.length), unstable: mean(m => m.unstable),
-        windowT: (() => { const w = ms.filter(m => m.windowT != null); return w.length ? w.reduce((a, m) => a + m.windowT, 0) / w.length : null; })(),
-      });
-    }
+    ls.forEach((l, i) => out.push({ level: l, world: w, chapter: w === 0 ? 0 : Math.floor(i / 6) + 1, label: w === 0 ? 'T' : w + '·' + (Math.floor(i / 6) + 1) }));
   }
   return out;
+}
+
+const load = () => (fs.existsSync(DATA) ? JSON.parse(fs.readFileSync(DATA, 'utf8')) : { missions: {} });
+
+// Bring the record up to date: measure what changed, keep the rest.
+function update() {
+  const old = load().missions || {}, missions = {};
+  let measured = 0;
+  for (const r of roster()) {
+    const l = r.level, fp = fingerprint(l), prev = old[l.id];
+    let m = prev && sameFp(prev.fingerprint, fp) ? prev.measures : null;
+    if (!m) { process.stderr.write('measuring ' + l.id + '\n'); m = measure(l); measured++; }
+    missions[l.id] = { name: l.name, world: r.world, chapter: r.chapter, label: r.label, fingerprint: fp, measures: m };
+  }
+  for (const id of Object.keys(missions)) { const s = scoreOf(missions[id].measures); missions[id].score = +s.score.toFixed(2); }
+  const data = {
+    about: 'Difficulty record for every mission. Written by tools/difficulty.js; see docs/difficulty/README.md.',
+    model: { version: MODEL_VERSION, key: MODEL_KEY, weights: WEIGHTS, errors: ERR, runs: RUNS, search: SEARCH, probe: PROBE },
+    missions,
+  };
+  fs.mkdirSync(DIR, { recursive: true });
+  fs.writeFileSync(DATA, JSON.stringify(data, null, 1) + '\n');
+  return { data, measured };
+}
+
+// Chapter summaries from a record (also used for baselines).
+function chapters(data) {
+  const by = new Map();
+  for (const [id, m] of Object.entries(data.missions)) {
+    if (!by.has(m.label)) by.set(m.label, { world: m.world, chapter: m.chapter, label: m.label, missions: [] });
+    const ms = m.measures;
+    by.get(m.label).missions.push({ id, name: m.name, score: m.score != null ? m.score : scoreOf(ms).score, slack: ms.tankPerPar, steps: ms.steps, goals: ms.goals, cons: ms.constraints, unstable: ms.unstable ? 1 : 0, windowT: ms.windowLoss });
+  }
+  return [...by.values()].map(c => {
+    const ms = c.missions, mean = (f) => ms.reduce((a, m) => a + f(m), 0) / ms.length, w = ms.filter(m => m.windowT != null);
+    return Object.assign(c, {
+      score: mean(m => m.score), slack: mean(m => m.slack), steps: mean(m => m.steps), goals: mean(m => m.goals),
+      cons: mean(m => m.cons.length), unstable: mean(m => m.unstable),
+      windowT: w.length ? w.reduce((a, m) => a + m.windowT, 0) / w.length : null,
+    });
+  });
 }
 
 function html(chs) {
@@ -290,15 +340,56 @@ document.getElementById('table').innerHTML = '<table><tr><th>Chapter</th><th>Mis
 `;
 }
 
-const chs = chapters();
-if (process.argv[2] === 'missions') {
-  for (const c of chs) for (const m of c.missions) {
-    console.log(`${c.label.padEnd(4)} ${m.name.padEnd(24)} ${m.score.toFixed(0).padStart(3)}  tank/par ${m.slack.toFixed(2)}  loses ${m.windowT == null ? '-' : Math.round(m.windowT * 100) + '%'}  steps ${m.steps}  goals ${m.goals}  ${m.cons.join(', ') || '-'}${m.unstable ? '  unstable' : ''}`);
-  }
-} else {
+// ------------------------------------------------------------ commands
+function printChapters(chs) {
   console.log('chap  score  tank/par  window  steps  goals  constraints  unstable');
   for (const c of chs) console.log(`${c.label.padEnd(5)} ${c.score.toFixed(1).padStart(5)}  ${c.slack.toFixed(2).padStart(8)}  ${c.windowT == null ? '     -' : ((c.windowT * 100).toFixed(0) + '%').padStart(6)}  ${c.steps.toFixed(1).padStart(5)}  ${c.goals.toFixed(1).padStart(5)}  ${c.cons.toFixed(1).padStart(11)}  ${(c.unstable * 100).toFixed(0).padStart(7)}%`);
-  const out = path.join(__dirname, '..', 'docs', 'difficulty.html');
-  fs.writeFileSync(out, html(chs));
-  console.log('wrote ' + path.relative(process.cwd(), out));
+}
+
+const [cmd, arg] = process.argv.slice(2);
+if (cmd === '--check') {
+  // Fast: compares fingerprints only, flies nothing.
+  const data = load(), stale = [];
+  for (const r of roster()) { const m = data.missions[r.level.id]; if (!m || !sameFp(m.fingerprint, fingerprint(r.level))) stale.push(r.level.id); }
+  const gone = Object.keys(data.missions).filter(id => !roster().some(r => r.level.id === id));
+  if (stale.length || gone.length) {
+    console.log('difficulty record out of date (run npm run difficulty): ' + [...stale, ...gone.map(g => g + ' (removed)')].join(', '));
+    process.exit(1);
+  }
+  console.log('difficulty record up to date (' + Object.keys(data.missions).length + ' missions)');
+} else if (cmd === 'missions') {
+  for (const c of chapters(load())) for (const m of c.missions) {
+    console.log(`${c.label.padEnd(4)} ${m.name.padEnd(24)} ${m.score.toFixed(0).padStart(3)}  tank/par ${m.slack.toFixed(2)}  loses ${m.windowT == null ? '-' : Math.round(m.windowT * 100) + '%'}  steps ${m.steps}  goals ${m.goals}  ${m.cons.join(', ') || '-'}${m.unstable ? '  unstable' : ''}`);
+  }
+} else if (cmd === '--snapshot') {
+  // Freeze today's record as a named baseline to compare later work against.
+  if (!arg || !/^[\w.-]+$/.test(arg)) { console.log('usage: node tools/difficulty.js --snapshot <name>'); process.exit(2); }
+  const { data } = update();
+  fs.mkdirSync(BASELINES, { recursive: true });
+  const file = path.join(BASELINES, arg + '.json');
+  fs.writeFileSync(file, JSON.stringify({ name: arg, model: data.model, chapters: chapters(data).map(c => ({ label: c.label, score: +c.score.toFixed(2), windowLoss: c.windowT == null ? null : +c.windowT.toFixed(4), tankPerPar: +c.slack.toFixed(3), steps: +c.steps.toFixed(2), goals: +c.goals.toFixed(2) })), missions: data.missions }, null, 1) + '\n');
+  console.log('wrote ' + path.relative(process.cwd(), file));
+} else if (cmd === '--compare') {
+  // Today's record against a baseline: chapters, then missions that moved.
+  const file = path.join(BASELINES, (arg || '') + '.json');
+  if (!arg || !fs.existsSync(file)) { console.log('usage: node tools/difficulty.js --compare <baseline>   (in ' + path.relative(process.cwd(), BASELINES) + ')'); process.exit(2); }
+  const base = JSON.parse(fs.readFileSync(file, 'utf8')), now = load();
+  const before = new Map(chapters(base).map(c => [c.label, c]));
+  console.log('chap   before   now    change');
+  for (const c of chapters(now)) { const b = before.get(c.label); console.log(`${c.label.padEnd(5)} ${b ? b.score.toFixed(1).padStart(6) : '     -'} ${c.score.toFixed(1).padStart(6)}  ${b ? ((c.score - b.score >= 0 ? '+' : '') + (c.score - b.score).toFixed(1)).padStart(6) : '   new'}`); }
+  const moved = [];
+  for (const [id, m] of Object.entries(now.missions)) {
+    const b = base.missions[id];
+    if (!b) moved.push(`  new      ${m.label.padEnd(4)} ${m.name} ${m.score.toFixed(0)}`);
+    else if (Math.abs(m.score - b.score) >= 2) moved.push(`  ${((m.score - b.score >= 0 ? '+' : '') + (m.score - b.score).toFixed(0)).padStart(4)}     ${m.label.padEnd(4)} ${m.name} ${b.score.toFixed(0)} → ${m.score.toFixed(0)}`);
+  }
+  for (const id of Object.keys(base.missions)) if (!now.missions[id]) moved.push(`  removed  ${base.missions[id].label.padEnd(4)} ${base.missions[id].name}`);
+  if (moved.length) console.log('\nmissions that moved 2 points or more:\n' + moved.join('\n'));
+  if (base.model.key !== now.model.key) console.log('\nnote: the measuring model changed since this baseline (' + base.model.version + ' → ' + now.model.version + ')');
+} else {
+  const { data, measured } = update();
+  const chs = chapters(data);
+  printChapters(chs);
+  fs.writeFileSync(path.join(DIR, 'index.html'), html(chs));
+  console.log(`measured ${measured} mission(s), the rest unchanged · wrote docs/difficulty/missions.json and index.html`);
 }
