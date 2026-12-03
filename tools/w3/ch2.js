@@ -9,15 +9,17 @@ const cloudRing = (parent, n, a, phase0, keepOut) => Array.from({ length: n }, (
 }));
 
 // A debris field: one keep-out zone riding an orbit (the small debris you
-// can't see), with a few big rocks tumbling slowly inside it.
-const debrisField = (id, name, parent, a, phase, keepOut, seed) => {
+// can't make out, drawn as a cloud of specks), with a few big rocks
+// tumbling slowly inside it. look: { stretch, density } sets the cloud's
+// shape (stretch > 1 spreads it along the orbit) and how thick it is.
+const debrisField = (id, name, parent, a, phase, keepOut, seed, look) => {
   let r = seed;
   const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
   const rocks = [0, 1, 2].map(k => ({
     id: id + 'Rock' + k, name: 'Boulder', kind: 'rock', gm: 0, radius: 6 + Math.round(rnd() * 4), color: C.rock, noRail: true,
     orbit: { parent: id, a: 18 + k * 9 + Math.round(rnd() * 5), n: 0.04 * (k % 2 ? -1 : 1), phase: k * 2.1 + rnd() },
   }));
-  return [{ id, name, kind: 'rock', gm: 0, radius: 5, color: C.rock, keepOut, orbit: { parent, a, phase } }, ...rocks];
+  return [{ id, name, kind: 'rock', gm: 0, radius: 1, color: C.rock, keepOut, debris: look, orbit: { parent, a, phase } }, ...rocks];
 };
 
 // Detour: the relay's starting angle.
@@ -95,7 +97,7 @@ const levels = [
     bodies: [
       { id: 'terra', name: 'Terra', gm: 20000, radius: 50, color: C.blue },
       { id: 'relay', name: 'Relay', gm: 0, radius: 4, color: C.station, kind: 'station', orbit: { parent: 'terra', a: 260, phase: RELAY } },
-      ...debrisField('field', 'Debris Field', 'terra', 260, RELAY - 0.8, 55, 11),
+      ...debrisField('field', 'Debris Field', 'terra', 260, RELAY - 0.8, 55, 11, { stretch: 2.4, density: 1 }),
     ],
     ship: ship({ start: { orbit: { body: 'terra', r: 260, angle: 0 } }, heading: 'prograde', dv: 4, accel: 1 }),
     goals: [{ type: 'rendezvous', body: 'relay', dist: 12, relVel: 0.3 }],
@@ -109,7 +111,7 @@ const levels = [
     teaches: 'Send it where you can\'t go',
     bodies: [
       { id: 'terra', name: 'Terra', gm: 20000, radius: 50, color: C.blue },
-      ...debrisField('rubble', 'Debris Field', 'terra', 260, RUBBLE, 46, 29),
+      ...debrisField('rubble', 'Debris Field', 'terra', 260, RUBBLE, 46, 29, { stretch: 1.2, density: 1.3 }),
       { id: 'depot', name: 'Depot', gm: 0, radius: 4, color: C.station, kind: 'station', orbit: { parent: 'terra', a: 340, phase: DEPOT2 } },
     ],
     ship: ship({ start: { orbit: { body: 'terra', r: 140, angle: 0 } }, heading: 'prograde', dv: 6.6, accel: 1, cargo: [{ id: 'beacon', name: 'Beacon', mass: 0.2 }] }),
@@ -214,7 +216,7 @@ proofs.rubble = {
   // Climb so the high point lands in the middle of the field, drop the
   // beacon on the way up, raise the high point above the field, round off
   // at the top beside the depot and close in.
-  p: [23.5, 281, -3.038, 342.34, 318.503, 0.028, 0.397], scale: [2, 4, 8, 6, 8, 0.02, 0.3],
+  p: [22.123, 280.018, -4.895, 337.054, 328.777, 0.066, 0.971], scale: [2, 4, 8, 6, 8, 0.02, 0.3],
   script: (p, AP) => [
     { wait: Math.max(0, p[0]) },
     { burn: 'pro', until: (m) => AP.orb(m, 'terra').ap >= p[1] },

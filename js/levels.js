@@ -2150,9 +2150,13 @@
           "name": "Debris Field",
           "kind": "rock",
           "gm": 0,
-          "radius": 5,
+          "radius": 1,
           "color": "#a89f91",
           "keepOut": 55,
+          "debris": {
+            "stretch": 2.4,
+            "density": 1
+          },
           "orbit": {
             "parent": "terra",
             "a": 260,
@@ -2267,9 +2271,13 @@
           "name": "Debris Field",
           "kind": "rock",
           "gm": 0,
-          "radius": 5,
+          "radius": 1,
           "color": "#a89f91",
           "keepOut": 46,
+          "debris": {
+            "stretch": 1.2,
+            "density": 1.3
+          },
           "orbit": {
             "parent": "terra",
             "a": 260,
