@@ -68,7 +68,7 @@ const levels = [
       { id: 'calor', name: 'Calor', gm: 100000, radius: 60, color: C.sun2, kind: 'star', radiation: { rate: 0.12, at: 1200, dose: 30.6 } },
       { id: 'nyx', name: 'Nyx', gm: 20000, radius: 40, color: '#5a6b8c', orbit: { parent: 'calor', a: 1200, phase: 0 } },
     ],
-    ship: ship({ start: { orbit: { body: 'nyx', r: 110, angle: 0 } }, heading: 'prograde', dv: 21.6, accel: 1, cargo: [
+    ship: ship({ start: { orbit: { body: 'nyx', r: 110, angle: 0 } }, heading: 'prograde', dv: 24.6, accel: 1, cargo: [
       { id: 'relay', name: 'Shade relay', mass: 0.2 },
       { id: 'd1', name: 'Sat 1', mass: 0.2, dose: 10.5 }, { id: 'd2', name: 'Sat 2', mass: 0.2, dose: 10.5 }, { id: 'd3', name: 'Sat 3', mass: 0.2, dose: 10.5 },
     ] }),
@@ -117,7 +117,7 @@ const levels = [
       { id: 'kore', name: 'Kore', gm: 300, radius: 12, color: C.red, keepOut: 55, orbit: { parent: 'argus', a: 570, phase: 3.147 } },
       { id: 'tyche', name: 'Tyche', gm: 800, radius: 14, color: C.ice, spin: Math.sqrt(40800 / 720 ** 3), orbit: { parent: 'argus', a: 720, phase: 3.795 } },
     ],
-    ship: ship({ start: { orbit: { body: 'argus', r: 244.4, angle: 5.55 } }, heading: 'prograde', dv: 15.2, accel: 1, cargo: [{ id: 'probe', name: 'Lander', mass: 0.1, dose: 1 }] }),
+    ship: ship({ start: { orbit: { body: 'argus', r: 244.4, angle: 5.55 } }, heading: 'prograde', dv: 16.6, accel: 1, cargo: [{ id: 'probe', name: 'Lander', mass: 0.1, dose: 1 }] }),
     goals: [
       { type: 'orbit', body: 'tyche', rMin: 30, rMax: 87 },
       { type: 'hit', body: 'tyche', craft: 'probe', site: { angle: 3.795, width: 0.45 }, label: 'Night side' },
@@ -176,7 +176,7 @@ const levels = [
     ],
     ship: ship({ start: { conic: { body: 'lumen', pe: 150, e: 1.15, nu: -1.9, angle: 0 } }, heading: 'prograde', rcs: { fuel: 5.6 }, stack: [
       { id: 'booster', name: 'Booster', dv: 3, accel: 1.2 },
-      { name: 'Capsule', dv: 9.2, accel: 1, dry: 0.4, sprite: 'satellite' },
+      { name: 'Capsule', dv: 10.7, accel: 1, dry: 0.4, sprite: 'satellite' },
     ], cargo: [{ id: 'lark', name: 'Lark probe', mass: 0.2, dose: 2.3 }] }),
     goals: [
       { type: 'escape', body: 'lumen', craft: 'booster', r: 907.5 },

@@ -206,7 +206,7 @@ const levels = [
       ...UMBRELLAS,
       { id: 'post', name: 'Parasol Post', gm: 0, radius: 3, color: C.station, kind: 'station', orbit: { parent: 'corona', a: 800, phase: 1.7072 } },
     ],
-    ship: ship({ start: { orbit: { body: 'corona', r: 300, angle: 0 } }, heading: 'prograde', dv: 5.8, accel: 1 }),
+    ship: ship({ start: { orbit: { body: 'corona', r: 300, angle: 0 } }, heading: 'prograde', dv: 6.6, accel: 1 }),
     goals: [
       { type: 'orbit', body: 'corona', rMin: 770, rMax: 840, label: 'Cool band' },
       { type: 'rendezvous', body: 'post', dist: 15, relVel: 0.5 },
@@ -224,7 +224,7 @@ const levels = [
       { id: 'skerry', name: 'Skerry', gm: 100, radius: 25, color: C.grey, orbit: { parent: 'pharos', a: SKERRY_A, phase: SKERRY_PH } },
       { id: 'leelight', name: 'Lee Light', gm: 0, radius: 3, color: C.station, kind: 'station', orbit: { parent: 'pharos', a: SKERRY_A + 110, n: SKERRY_N, phase: SKERRY_PH, reflex: false } },
     ],
-    ship: ship({ start: { conic: { body: 'pharos', pe: 150, e: 0.5, nu: 0.8, angle: 0 } }, heading: 'prograde', dv: 7.8, accel: 1 }),
+    ship: ship({ start: { conic: { body: 'pharos', pe: 150, e: 0.5, nu: 0.8, angle: 0 } }, heading: 'prograde', dv: 8.9, accel: 1 }),
     goals: [
       { type: 'reach', body: 'leelight', r: 20, label: 'Lee Light' },
       { type: 'escape', body: 'pharos', r: 1800, label: 'Deep space' },
@@ -241,7 +241,7 @@ const levels = [
       { id: 'vela', name: 'Vela', gm: 3000, radius: 8, color: PULSAR, kind: 'pulsar', radiation: { rate: 0.15, at: 250, dose: 5.4, beam: { width: 0.3, period: 317, phase: -0.2 } } },
       { id: 'widd', name: 'Widdershins Station', gm: 0, radius: 3, color: C.station, kind: 'station', orbit: { parent: 'vela', a: 500, phase: 1.86, dir: -1 } },
     ],
-    ship: ship({ start: { orbit: { body: 'vela', r: 250, angle: 0 } }, heading: 'prograde', dv: 9.6, accel: 1 }),
+    ship: ship({ start: { orbit: { body: 'vela', r: 250, angle: 0 } }, heading: 'prograde', dv: 10.0, accel: 1 }),
     goals: [
       { type: 'orbit', body: 'vela', rMin: 150, rMax: 700, dir: -1, label: 'Wrong way round' },
       { type: 'rendezvous', body: 'widd', dist: 10, relVel: 0.3 },

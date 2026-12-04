@@ -62,6 +62,15 @@ gravity). Its 30 missions are five chapters of six:
   what scenes are built from, not rules: use them wherever they make a
   layout read well. A rock is a keep-out zone you can see (it stops cargo
   too, and casts a shadow), so it needs no chapter of its own.
+- **Fuel leeway.** Par is about 1.1 × the cheapest flight, so a tank of
+  1.15 × par already leaves about 27% over a perfect run. Default 1.4–1.6 ×
+  par (openers, new ideas); 1.25–1.35 × mid-chapter; 1.15–1.2 × is the
+  floor for restrictive missions. Go below 1.15 × only when fuel is the
+  puzzle (a depot, a staging choice), and then keep the windows loose:
+  never stack a tight tank on a tight window or a long plan. The tank's
+  ceiling is where a naive plan starts to win (and, in World 4, where an
+  average player wins over 35%). Details and measurements in
+  `docs/difficulty/README.md`.
 
 ### Difficulty score
 

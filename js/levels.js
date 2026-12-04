@@ -782,7 +782,7 @@
       bodies: [
         { id: 'terra', name: 'Terra', gm: 20000, radius: 50, color: C.blue },
       ],
-      ship: ship({ start: { orbit: { body: 'terra', r: 120, angle: 0 } }, heading: 'prograde', dv: 9.6, accel: 1, cargo: [
+      ship: ship({ start: { orbit: { body: 'terra', r: 120, angle: 0 } }, heading: 'prograde', dv: 10.0, accel: 1, cargo: [
         { id: 's1', name: 'Sat 1', mass: 0.2 }, { id: 's2', name: 'Sat 2', mass: 0.2 }, { id: 's3', name: 'Sat 3', mass: 0.2 },
       ] }),
       goals: [
@@ -5721,8 +5721,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 0.7860384307500734,
-            "thrust": 1.7860384307500734,
+            "fuel": 0.9347923344020315,
+            "thrust": 1.9347923344020315,
             "ve": 10
           }
         ],
@@ -5827,8 +5827,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 1.181472265498201,
-            "thrust": 2.181472265498201,
+            "fuel": 1.4351296512898744,
+            "thrust": 2.4351296512898744,
             "ve": 10
           }
         ],
@@ -5917,8 +5917,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 1.6116964734231178,
-            "thrust": 2.611696473423118,
+            "fuel": 1.7182818284590455,
+            "thrust": 2.7182818284590455,
             "ve": 10
           }
         ],
@@ -6118,8 +6118,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 1.8576511180631639,
-            "thrust": 2.857651118063164,
+            "fuel": 2.126768365186156,
+            "thrust": 3.126768365186156,
             "ve": 10
           }
         ],
@@ -7384,8 +7384,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 13.808047785234221,
-            "thrust": 15.608047785234222,
+            "fuel": 19.26866077196554,
+            "thrust": 21.06866077196554,
             "ve": 10
           }
         ],
@@ -7696,8 +7696,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 3.929447714656376,
-            "thrust": 5.029447714656376,
+            "fuel": 4.68524192889159,
+            "thrust": 5.7852419288915895,
             "ve": 10
           }
         ],
@@ -8054,16 +8054,16 @@
             "name": "Booster",
             "sprite": "booster",
             "dryMass": 1,
-            "fuel": 0.8765972137870255,
-            "thrust": 4.058605737298564,
+            "fuel": 0.9618415248720892,
+            "thrust": 4.453283069829944,
             "ve": 10
           },
           {
             "name": "Capsule",
             "sprite": "satellite",
             "dryMass": 0.4,
-            "fuel": 0.9055742339617786,
-            "thrust": 1.5055742339617786,
+            "fuel": 1.1492276999861981,
+            "thrust": 1.749227699986198,
             "ve": 10
           }
         ],

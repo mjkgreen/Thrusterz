@@ -1051,12 +1051,12 @@
    "chapter": 2,
    "label": "2·2",
    "fingerprint": {
-    "level": "x0nlby",
+    "level": "1l9c92k",
     "proof": "1tj9smt",
     "model": "cwq8ul"
    },
    "measures": {
-    "tankPerPar": 1.2,
+    "tankPerPar": 1.25,
     "windowLoss": 1,
     "steps": 11,
     "goals": 2,
@@ -1071,7 +1071,7 @@
      289.5772
     ]
    },
-   "score": 63.33
+   "score": 62.08
   },
   "threestages": {
    "name": "Three Stages",
@@ -2687,12 +2687,12 @@
    "chapter": 2,
    "label": "4·2",
    "fingerprint": {
-    "level": "14qd2m3",
+    "level": "l4ryhn",
     "proof": "1r8leog",
     "model": "cwq8ul"
    },
    "measures": {
-    "tankPerPar": 1.0545,
+    "tankPerPar": 1.2,
     "windowLoss": 0.7917,
     "steps": 3,
     "goals": 2,
@@ -2707,7 +2707,7 @@
      789.9874
     ]
    },
-   "score": 56.02
+   "score": 52.38
   },
   "beacon": {
    "name": "Lighthouse",
@@ -2715,12 +2715,12 @@
    "chapter": 2,
    "label": "4·2",
    "fingerprint": {
-    "level": "qz9nzv",
+    "level": "gyev7j",
     "proof": "jhjztt",
     "model": "cwq8ul"
    },
    "measures": {
-    "tankPerPar": 1.0541,
+    "tankPerPar": 1.2027,
     "windowLoss": 0.6667,
     "steps": 2,
     "goals": 2,
@@ -2734,7 +2734,7 @@
      2.0801
     ]
    },
-   "score": 56.92
+   "score": 53.21
   },
   "widdershins": {
    "name": "Wrong Way Round",
@@ -2742,12 +2742,12 @@
    "chapter": 2,
    "label": "4·2",
    "fingerprint": {
-    "level": "24j94f",
+    "level": "y57clu",
     "proof": "2pc9r2",
     "model": "cwq8ul"
    },
    "measures": {
-    "tankPerPar": 1.0549,
+    "tankPerPar": 1.0989,
     "windowLoss": 0.75,
     "steps": 2,
     "goals": 2,
@@ -2762,7 +2762,7 @@
      1
     ]
    },
-   "score": 48.57
+   "score": 47.47
   },
   "keeper": {
    "name": "Keeper's Station",
@@ -2799,12 +2799,12 @@
    "chapter": 3,
    "label": "4·3",
    "fingerprint": {
-    "level": "lyngb",
+    "level": "rci25l",
     "proof": "1uwecjs",
     "model": "cwq8ul"
    },
    "measures": {
-    "tankPerPar": 1.1053,
+    "tankPerPar": 1.2,
     "windowLoss": 0.625,
     "steps": 4,
     "goals": 2,
@@ -2819,7 +2819,7 @@
      138.7482
     ]
    },
-   "score": 50.52
+   "score": 48.15
   },
   "slot": {
    "name": "The Slot",
@@ -3162,13 +3162,13 @@
    "chapter": 5,
    "label": "4·5",
    "fingerprint": {
-    "level": "vcuy7n",
+    "level": "17iljah",
     "proof": "1ypfaad",
     "model": "cwq8ul"
    },
    "measures": {
-    "tankPerPar": 1.0537,
-    "windowLoss": 0.2917,
+    "tankPerPar": 1.2,
+    "windowLoss": 0.25,
     "steps": 13,
     "goals": 4,
     "constraints": [
@@ -3192,7 +3192,7 @@
      115.3785
     ]
    },
-   "score": 66.99
+   "score": 62.5
   },
   "stageddive": {
    "name": "Staged Dive",
@@ -3229,13 +3229,13 @@
    "chapter": 5,
    "label": "4·5",
    "fingerprint": {
-    "level": "p8kken",
+    "level": "1ooc1l1",
     "proof": "1wq1om7",
     "model": "cwq8ul"
    },
    "measures": {
-    "tankPerPar": 1.0483,
-    "windowLoss": 0.8333,
+    "tankPerPar": 1.1448,
+    "windowLoss": 0.875,
     "steps": 10,
     "goals": 3,
     "constraints": [
@@ -3245,20 +3245,20 @@
     ],
     "unstable": false,
     "plan": [
-     83.8101,
-     46.6664,
-     83.7963,
-     29.9209,
-     44.7852,
-     -1.2658,
-     0.6675,
-     49.6762,
-     5.3558,
-     243.6352,
-     248.4896
+     84.2321,
+     47.4457,
+     84.0633,
+     30.1877,
+     44.0232,
+     -1.2943,
+     0.6075,
+     49.1237,
+     4.6634,
+     242.993,
+     248.6458
     ]
    },
-   "score": 78.38
+   "score": 76.8
   },
   "pulsarsupply": {
    "name": "Pulsar Supply Run",
@@ -3340,12 +3340,12 @@
    "chapter": 5,
    "label": "4·5",
    "fingerprint": {
-    "level": "2u4ume",
+    "level": "1ux9fkr",
     "proof": "x6ws25",
     "model": "cwq8ul"
    },
    "measures": {
-    "tankPerPar": 1.0702,
+    "tankPerPar": 1.2018,
     "windowLoss": 0.6667,
     "steps": 5,
     "goals": 3,
@@ -3365,7 +3365,7 @@
      10.2081
     ]
    },
-   "score": 79.67
+   "score": 76.38
   }
  }
 }

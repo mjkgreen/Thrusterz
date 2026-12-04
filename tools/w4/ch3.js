@@ -64,7 +64,7 @@ const levels = [
       { id: 'corona', name: 'Corona', gm: 0, radius: 60, color: C.sun, kind: 'star', x: -1500, y: 0, radiation: { rate: 0.3, at: 1500, dose: 20, particles: 1, storm: { start: 75, end: 165, rate: 1.5, squeeze: 0.5 } } },
       { id: 'halde', name: 'Halde', gm: 8000, radius: 35, color: C.blue, magnetosphere: { nose: 170, width: 230, tail: 1200 }, belt: { rMin: 75, rMax: 110 } },
     ],
-    ship: ship({ start: { orbit: { body: 'halde', r: 150, angle: -0.51 } }, heading: 'prograde', dv: 10.5, accel: 1 }),
+    ship: ship({ start: { orbit: { body: 'halde', r: 150, angle: -0.51 } }, heading: 'prograde', dv: 11.4, accel: 1 }),
     goals: [
       { type: 'orbit', body: 'halde', rMin: 48, rMax: 64, after: 165, label: 'Under the belt' },
       { type: 'orbit', body: 'halde', rMin: 137, rMax: 149, label: 'Work orbit' },

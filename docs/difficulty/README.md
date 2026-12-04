@@ -50,6 +50,40 @@ measured and their score is the other five measures scaled up to 100.
 A world should climb chapter by chapter (a chapter opener may dip) and hand
 over to the next world without a jump.
 
+## Fuel leeway: how big a tank
+
+Tank size is set as a multiple of par. What the multiples mean, measured
+on 2026-12-04:
+
+- **Par already has slack.** Every proof checked comes in at about
+  par ÷ 1.1: par is about 10% over a perfect flight, so 1.15 × par is about
+  1.27 × a perfect flight.
+- **What average players spend.** Every measured mission in Worlds 2–4,
+  flown 24 times with the window's errors and a 2 × par tank (same
+  acceleration): winning flights used a median of 0.93 × par, 90% under
+  1.08 × and 95% under 1.28 ×. The scripted player never spends fuel fixing
+  a mistake, which people do, so people need a little more than this.
+- **Fuel rarely decides a loss.** Flying World 4 chapter 1 and
+  Constellation with tanks from 1.0 to 1.5 × par barely moved how often an
+  average player loses: those losses are timing, dose and zones. A
+  generous tank is cheap leeway, not a fix for a tight window.
+
+| Tank | For |
+| --- | --- |
+| 1.4–1.6 × par | default; chapter openers and missions teaching something new |
+| 1.25–1.35 × | mid-chapter, where fuel starts to matter |
+| 1.15–1.2 × | the floor for restrictive missions: a clean flight plus one correction |
+| under 1.15 × | only when fuel is the puzzle (a depot, a staging choice), with loose windows |
+
+Two limits: don't stack a tight tank on a tight window (an average player
+losing over about 40%) or a long plan (6 steps or more), and keep the tank
+below the size at which a naive plan wins (Sunburn's at 1.3 × par, Patrol
+Shift's at 1.4 ×). World 4 also caps it from the other side:
+`tools/w4/robust.js` wants an average player to win at most 35%, which
+holds Wrong Way Round at 1.10 × and Pocket, Needle Dive and Retro Whirl at
+their original tanks; Sentry Pulsar stops at 1.14 ×, where a naive plan
+would win at 1.2 ×.
+
 ## The record's format
 
 An example entry (values illustrative):
