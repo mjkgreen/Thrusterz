@@ -22,6 +22,8 @@ const within = (ms, what, fn) => {
   return Promise.race([fn(), new Promise((_, no) => { timer = setTimeout(() => no(new Error(what + ': no answer from the page in ' + ms / 1000 + ' s')), ms); })])
     .finally(() => clearTimeout(timer));
 };
+// A page that has stopped answering may not close either: don't wait long.
+const closeSoon = (p) => Promise.race([p.close().catch(() => {}), new Promise(r => setTimeout(r, 5000))]);
 setTimeout(() => {
   console.error('FAIL browser checks still running after 8 minutes; the last check that finished was: ' + lastCheck);
   process.exit(1);
@@ -141,7 +143,7 @@ setTimeout(() => {
     check(`all ${n} missions load and run under random input`, errors.length === 0, errors.slice(0, 3).join(' | '));
     check('the game loop never stalls', stalled.length === 0, stalled.join(','));
     errors.length = 0;
-    await p.close();
+    await closeSoon(p);
   }
 
   // 2b. A flight recorded by the real game loop replays identically in Node
@@ -151,23 +153,45 @@ setTimeout(() => {
     const { Mission } = require('../js/flight.js');
     const { LEVELS } = require('../js/levels.js');
     const Replay = require('../js/replay.js');
-    const p = await browser.newPage({ viewport: { width: 1000, height: 600 } });
-    watch(p);
-    await p.goto(URL + '?unlock&noguide');
-    await p.waitForTimeout(300);
-    const bad = [];
-    for (const i of [3, 12, 30, 36, 59]) {
+    // Same guard as the missions above: every step has a time limit, and a
+    // flight whose page goes silent (headless WebKit's page process dies now
+    // and then) is flown again on a fresh page. Each flight must still
+    // replay exactly; only a page that never answers is retried.
+    const openPage = async () => {
+      const page = await browser.newPage({ viewport: { width: 1000, height: 600 } });
+      watch(page);
+      await page.goto(URL + '?unlock&noguide');
+      await page.waitForTimeout(300);
+      return page;
+    };
+    const fly = async (i) => {
       await p.evaluate((i) => { window.Thrusterz.startLevel(i); document.getElementById('gate').classList.add('hidden'); }, i);
       for (const [key, ms] of [['KeyA', 300], ['Space', 900], ['KeyD', 200], ['KeyE', 50], ['Space', 600], ['Period', 50], ['Period', 50], ['KeyG', 50]]) {
         await p.keyboard.down(key); await p.waitForTimeout(ms); await p.keyboard.up(key);
       }
       await p.waitForTimeout(800);
-      const r = await p.evaluate(() => { const S = window.Thrusterz.state, m = S.mission; S.paused = true; return { log: JSON.parse(JSON.stringify(S.rec)), t: m.t, x: m.ship.x, y: m.ship.y, status: m.status, id: m.level.id }; });
+      return p.evaluate(() => { const S = window.Thrusterz.state, m = S.mission; S.paused = true; return { log: JSON.parse(JSON.stringify(S.rec)), t: m.t, x: m.ship.x, y: m.ship.y, status: m.status, id: m.level.id }; });
+    };
+    let p = await within(60e3, 'replay check (opening a page)', openPage);
+    const bad = [], retried = [];
+    for (const i of [3, 12, 30, 36, 59]) {
+      const what = `replay flight on mission ${i}`;
+      let r;
+      try {
+        r = await within(60e3, what, () => fly(i));
+      } catch (e) {
+        if (!/no answer from the page|Target crashed|has been closed/.test(e.message) || retried.length >= 2) throw e;
+        retried.push(what);
+        console.log(`note: ${what}: the page stopped answering (${e.message.split('\n')[0]}); flying it again on a fresh page`);
+        await closeSoon(p);
+        p = await within(60e3, what + ' (opening a fresh page)', openPage);
+        r = await within(60e3, what + ' (second try, on a fresh page)', () => fly(i));
+      }
       const L = LEVELS.find(l => l.id === r.id), m = Replay.replay(L, r.log, Mission);
       if (!(m.t === r.t && m.ship.x === r.x && m.ship.y === r.y && m.status === r.status)) bad.push(`${r.id} (browser t=${r.t} x=${r.x}, node t=${m.t} x=${m.ship.x})`);
     }
     check('flights recorded in the browser replay exactly in Node', bad.length === 0, bad.join('; '));
-    await p.close();
+    await closeSoon(p);
   }
 
   // 3. Two-finger taps on a phone: pause and retry while BURN is held.
