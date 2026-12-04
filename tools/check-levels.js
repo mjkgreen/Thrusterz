@@ -114,15 +114,20 @@ const CHECK = {
 };
 for (const l of LEVELS) if (CHECK[l.id]) l.check = CHECK[l.id];
 
-const only = process.argv[2];
-const iters = +process.argv[3] || 1500;
-for (const level of LEVELS) {
-  if (only && level.id !== only) continue;
-  if (!level.check) { if ((level.world || 1) === 1) console.log(level.id, 'no check config'); continue; } // World 2: tools/check-scripted.js
-  const t0 = Date.now();
-  const { best, p } = search(level, iters, 7);
-  const budget = new Mission(level).dv0;
-  console.log(`${level.id.padEnd(15)} ${best.won ? 'SOLVED ' : 'FAILED '} dv=${best.dv.toFixed(2)} / ${budget.toFixed(2)} par=${level.par} ` +
-    `status=${best.status} t=${best.t.toFixed(0)} cost=${best.cost.toFixed(2)} (${Date.now() - t0}ms)`);
-  console.log('   params', JSON.stringify(p.map(v => +v.toFixed(3))));
+// Other tools read CHECK (tools/difficulty.js counts each mission's burns).
+module.exports = { CHECK };
+
+if (require.main === module) {
+  const only = process.argv[2];
+  const iters = +process.argv[3] || 1500;
+  for (const level of LEVELS) {
+    if (only && level.id !== only) continue;
+    if (!level.check) { if ((level.world || 1) === 1) console.log(level.id, 'no check config'); continue; } // World 2: tools/check-scripted.js
+    const t0 = Date.now();
+    const { best, p } = search(level, iters, 7);
+    const budget = new Mission(level).dv0;
+    console.log(`${level.id.padEnd(15)} ${best.won ? 'SOLVED ' : 'FAILED '} dv=${best.dv.toFixed(2)} / ${budget.toFixed(2)} par=${level.par} ` +
+      `status=${best.status} t=${best.t.toFixed(0)} cost=${best.cost.toFixed(2)} (${Date.now() - t0}ms)`);
+    console.log('   params', JSON.stringify(p.map(v => +v.toFixed(3))));
+  }
 }

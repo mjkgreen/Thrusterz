@@ -5,7 +5,7 @@
   "description": "Orbital mechanics flight game — pilot a rocket with a main engine and side thrusters under real gravity.",
   "scripts": {
     "start": "npx http-server -c-1 -p 8080 .",
-    "test": "node tools/test-physics.js && node tools/test-api.js",
+    "test": "node tools/test-physics.js && node tools/test-api.js && node tools/difficulty.js --check",
     "dev": "node tools/dev-server.js",
     "test:browser": "node tools/browser-check.js",
     "check-levels": "node tools/check-levels.js",
@@ -13,7 +13,11 @@
     "build:w3": "node tools/w3/build.js",
     "build:w4": "node tools/w4/build.js",
     "rcs-report": "node tools/rcs-report.js",
-    "build:mobile": "node tools/build-mobile.js"
+    "build:mobile": "node tools/build-mobile.js",
+    "difficulty": "node tools/difficulty.js",
+    "difficulty:check": "node tools/difficulty.js --check",
+    "difficulty:snapshot": "node tools/difficulty.js --snapshot",
+    "difficulty:compare": "node tools/difficulty.js --compare"
   },
   "dependencies": {
     "expo": "^57.0.27",

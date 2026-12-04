@@ -22,6 +22,10 @@ const within = (ms, what, fn) => {
   return Promise.race([fn(), new Promise((_, no) => { timer = setTimeout(() => no(new Error(what + ': no answer from the page in ' + ms / 1000 + ' s')), ms); })])
     .finally(() => clearTimeout(timer));
 };
+// Close a page or context without waiting on it for long: a page that has
+// gone silent in headless WebKit may never finish closing, and an unguarded
+// close hung the whole run (CI, after the mission loop).
+const closeSoon = (x) => Promise.race([Promise.resolve().then(() => x.close()).catch(() => {}), new Promise(r => setTimeout(r, 5000))]);
 setTimeout(() => {
   console.error('FAIL browser checks still running after 8 minutes; the last check that finished was: ' + lastCheck);
   process.exit(1);
@@ -121,7 +125,7 @@ setTimeout(() => {
       const what = `mission ${i} (${levelIds[i]})`;
       if (i > 0 && i % FRESH_EVERY === 0) {
         const old = p;
-        await Promise.race([old.close().catch(() => {}), new Promise(r => setTimeout(r, 5000))]);
+        await closeSoon(old);
         p = await within(60e3, what + ' (opening a fresh page)', openMissionPage);
       }
       try {
@@ -132,7 +136,7 @@ setTimeout(() => {
         console.log(`note: ${what}: the page stopped answering; trying it again on a fresh page`);
         // The silent page may not even close: don't wait on it for long.
         const old = p;
-        await Promise.race([old.close().catch(() => {}), new Promise(r => setTimeout(r, 5000))]);
+        await closeSoon(old);
         p = await within(60e3, what + ' (opening a fresh page)', openMissionPage);
         await within(60e3, what + ' (second try, on a fresh page)', () => runMission(i));
       }
@@ -141,7 +145,7 @@ setTimeout(() => {
     check(`all ${n} missions load and run under random input`, errors.length === 0, errors.slice(0, 3).join(' | '));
     check('the game loop never stalls', stalled.length === 0, stalled.join(','));
     errors.length = 0;
-    await p.close();
+    await closeSoon(p);
   }
 
   // 2b. A flight recorded by the real game loop replays identically in Node
@@ -151,23 +155,43 @@ setTimeout(() => {
     const { Mission } = require('../js/flight.js');
     const { LEVELS } = require('../js/levels.js');
     const Replay = require('../js/replay.js');
-    const p = await browser.newPage({ viewport: { width: 1000, height: 600 } });
-    watch(p);
-    await p.goto(URL + '?unlock&noguide');
-    await p.waitForTimeout(300);
+    // Each flight is bounded like the mission loop's: a page that goes
+    // silent is tried once more on a fresh page, and only a second silence
+    // fails (a real hang).
+    const openPage = async () => {
+      const page = await browser.newPage({ viewport: { width: 1000, height: 600 } });
+      watch(page);
+      await page.goto(URL + '?unlock&noguide');
+      await page.waitForTimeout(300);
+      return page;
+    };
+    const fly = async (page, i) => {
+      await page.evaluate((i) => { window.Thrusterz.startLevel(i); document.getElementById('gate').classList.add('hidden'); }, i);
+      for (const [key, ms] of [['KeyA', 300], ['Space', 900], ['KeyD', 200], ['KeyE', 50], ['Space', 600], ['Period', 50], ['Period', 50], ['KeyG', 50]]) {
+        await page.keyboard.down(key); await page.waitForTimeout(ms); await page.keyboard.up(key);
+      }
+      await page.waitForTimeout(800);
+      return page.evaluate(() => { const S = window.Thrusterz.state, m = S.mission; S.paused = true; return { log: JSON.parse(JSON.stringify(S.rec)), t: m.t, x: m.ship.x, y: m.ship.y, status: m.status, id: m.level.id }; });
+    };
+    let p = await within(60e3, 'replay check (opening the page)', openPage);
     const bad = [];
     for (const i of [3, 12, 30, 36, 59]) {
-      await p.evaluate((i) => { window.Thrusterz.startLevel(i); document.getElementById('gate').classList.add('hidden'); }, i);
-      for (const [key, ms] of [['KeyA', 300], ['Space', 900], ['KeyD', 200], ['KeyE', 50], ['Space', 600], ['Period', 50], ['Period', 50], ['KeyG', 50]]) {
-        await p.keyboard.down(key); await p.waitForTimeout(ms); await p.keyboard.up(key);
+      const what = `replay check, mission ${i}`;
+      let r;
+      try {
+        r = await within(60e3, what, () => fly(p, i));
+      } catch (e) {
+        if (!/no answer from the page/.test(e.message)) throw e;
+        console.log(`note: ${what}: the page stopped answering; trying it again on a fresh page`);
+        await closeSoon(p);
+        p = await within(60e3, what + ' (opening a fresh page)', openPage);
+        r = await within(60e3, what + ' (second try, on a fresh page)', () => fly(p, i));
       }
-      await p.waitForTimeout(800);
-      const r = await p.evaluate(() => { const S = window.Thrusterz.state, m = S.mission; S.paused = true; return { log: JSON.parse(JSON.stringify(S.rec)), t: m.t, x: m.ship.x, y: m.ship.y, status: m.status, id: m.level.id }; });
       const L = LEVELS.find(l => l.id === r.id), m = Replay.replay(L, r.log, Mission);
       if (!(m.t === r.t && m.ship.x === r.x && m.ship.y === r.y && m.status === r.status)) bad.push(`${r.id} (browser t=${r.t} x=${r.x}, node t=${m.t} x=${m.ship.x})`);
     }
     check('flights recorded in the browser replay exactly in Node', bad.length === 0, bad.join('; '));
-    await p.close();
+    await closeSoon(p);
   }
 
   // 3. Two-finger taps on a phone: pause and retry while BURN is held.
@@ -208,7 +232,7 @@ setTimeout(() => {
     check('a single tap fires exactly once', (await p.evaluate(() => window.Thrusterz.state.paused)) === !before);
     check('no page errors on touch', errors.length === 0, errors.slice(0, 3).join(' | '));
     errors.length = 0;
-    await ctx.close();
+    await closeSoon(ctx);
   }
 
   // 3c. Phones: held upright, the game is drawn sideways (no "rotate your
@@ -241,7 +265,7 @@ setTimeout(() => {
     });
     if (h > w) check('a phone held upright plays sideways (no rotate screen)', r.rotated && r.cw === h && r.ch === w && r.gate !== 'rotate', JSON.stringify(r));
     check(`${w}x${h}: every briefing's Launch button (and a full leaderboard's Done) is on screen`, r.over === '', r.over);
-    await ctx.close();
+    await closeSoon(ctx);
     errors.length = 0;
   }
 
@@ -259,7 +283,7 @@ setTimeout(() => {
     await p.waitForTimeout(500);
     const brief = await p.isVisible('#briefing'), menu = await p.isVisible('#menu');
     check('closing a screen with a tap does not tap what is underneath', menu && !brief, `menu ${menu} briefing ${brief}`);
-    await ctx.close();
+    await closeSoon(ctx);
     errors.length = 0;
   }
 
@@ -288,7 +312,7 @@ setTimeout(() => {
     await p.reload(); await p.waitForTimeout(300);
     const back = await p.isVisible('#menu') && !(await p.isVisible('#landing'));
     check('first visit: landing, Play flies mission 1, name asked after the first win, return visit goes to the menu', landing && flying && asked && nextBrief && back && errors.length === 0, JSON.stringify({ landing, flying, asked, nextBrief, back }) + ' ' + errors.slice(0, 2).join(' | '));
-    await ctx.close();
+    await closeSoon(ctx);
     errors.length = 0;
   }
 
@@ -304,7 +328,7 @@ setTimeout(() => {
     const code = await p.textContent('#wl-code');
     await p.click('#btn-wl-go'); await p.waitForTimeout(200);
     check('first launch asks for a name and hands out a restore code', shown && /^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code) && await p.isVisible('#menu'), code);
-    await p.close();
+    await closeSoon(p);
     errors.length = 0;
   }
 
@@ -352,7 +376,7 @@ setTimeout(() => {
     const real = errors.filter(e => !/Failed to load resource/.test(e)); // the fake API's 503s
     check('app shell: no page errors', real.length === 0, real.slice(0, 3).join(' | '));
     errors.length = 0;
-    await ctx.close();
+    await closeSoon(ctx);
   }
 
   // 4. Corrupted or outdated saves.
@@ -368,7 +392,7 @@ setTimeout(() => {
       if (!(await p.evaluate(() => document.querySelectorAll('.level-card').length > 0))) ok = false;
     }
     check('corrupted saves never break the menu', ok && errors.length === 0, errors.slice(0, 3).join(' | '));
-    await p.close();
+    await closeSoon(p);
   }
 
   // 5. Auto frame and auto zoom can be turned off: the frame stays on the
@@ -393,7 +417,7 @@ setTimeout(() => {
     check('with Auto frame and Auto zoom off, the frame is fixed and following keeps your zoom',
       typeof r.frame === 'number' && r.tzoom === 0.05 && r.follow && errors.length === 0, JSON.stringify(r) + ' ' + errors.slice(0, 2).join(' | '));
     errors.length = 0;
-    await p.close();
+    await closeSoon(p);
   }
 
   // 6. Storm Warning: the bottom-centre warning escalates (steady, then
@@ -427,7 +451,7 @@ setTimeout(() => {
       r.far[0] === 'far' && /STORM IN 1:1/.test(r.far[1]) && r.soon[0] === 'soon' && /STORM IN 0:4/.test(r.soon[1]) && r.on[0] === 'on' && /LEFT/.test(r.on[1]) && !/storm in/i.test(r.row), JSON.stringify(r));
     check('no page errors in Storm Warning', errors.length === 0, errors.slice(0, 3).join(' | '));
     errors.length = 0;
-    await p.close();
+    await closeSoon(p);
   }
 
   // 7. Training tutorial: the first mission waits, frozen, for each "Got it" and
@@ -468,10 +492,10 @@ setTimeout(() => {
     check('lesson: first new mechanic explained, frozen, then free flight with the engine', d.frozen && d.ok && e.t > 0 && e.thr && !e.show, JSON.stringify([d, e]));
     check('no page errors in the tutorial', errors.length === 0, errors.slice(0, 3).join(' | '));
     errors.length = 0;
-    await p.close();
+    await closeSoon(p);
   }
 
-  await browser.close();
+  await closeSoon(browser);
   server.close();
   process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

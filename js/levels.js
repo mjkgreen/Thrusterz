@@ -782,7 +782,7 @@
       bodies: [
         { id: 'terra', name: 'Terra', gm: 20000, radius: 50, color: C.blue },
       ],
-      ship: ship({ start: { orbit: { body: 'terra', r: 120, angle: 0 } }, heading: 'prograde', dv: 8.5, accel: 1, cargo: [
+      ship: ship({ start: { orbit: { body: 'terra', r: 120, angle: 0 } }, heading: 'prograde', dv: 10.0, accel: 1, cargo: [
         { id: 's1', name: 'Sat 1', mass: 0.2 }, { id: 's2', name: 'Sat 2', mass: 0.2 }, { id: 's3', name: 'Sat 3', mass: 0.2 },
       ] }),
       goals: [
@@ -2121,9 +2121,9 @@
     {
       "id": "detour",
       "name": "Detour",
-      "intro": "Your tank can't reach the high orbit on its own, but a fuel canister circles 170 k up. It floats just above a tanker's keep-out zone, so the cheap climb straight up into it is closed. Aim a little higher than the canister and let it drift in under you from ahead (it glows green when your path will collect it), then push on up.",
-      "objective": "Collect the fuel canister without entering the tanker's keep-out zone, then orbit Terra between 350 and 410 k up.",
-      "teaches": "Is the detour worth the fuel?",
+      "intro": "The relay you need to meet shares your orbit, a little way ahead, but a debris field sits on the orbit between you: a few big rocks and a cloud of smaller ones you can't see. The usual way to catch up, a lower and faster orbit, takes you up into the field as you come round. Go the long way instead: climb, and let the relay lap round to you from behind.",
+      "objective": "Rendezvous with the relay (within 12 k, relative speed under 0.3 k/s) without entering the debris field.",
+      "teaches": "The long way round",
       "bodies": [
         {
           "id": "terra",
@@ -2133,33 +2133,79 @@
           "color": "#4f8fe0"
         },
         {
-          "id": "canister",
-          "name": "Fuel",
-          "gm": 0,
-          "radius": 7,
-          "color": "#ffb35a",
-          "kind": "fuel",
-          "pickup": true,
-          "dv": 5,
-          "orbit": {
-            "parent": "terra",
-            "a": 220,
-            "phase": 1.6
-          }
-        },
-        {
-          "id": "tanker",
-          "name": "Tanker",
+          "id": "relay",
+          "name": "Relay",
           "gm": 0,
           "radius": 4,
           "color": "#e6e6f0",
           "kind": "station",
-          "keepOut": 22,
           "orbit": {
-            "parent": "canister",
-            "a": 32,
-            "n": 0.043339208602072375,
-            "phase": 4.741592653589793
+            "parent": "terra",
+            "a": 260,
+            "phase": 1.6
+          }
+        },
+        {
+          "id": "field",
+          "name": "Debris Field",
+          "kind": "rock",
+          "gm": 0,
+          "radius": 1,
+          "color": "#a89f91",
+          "keepOut": 55,
+          "debris": {
+            "stretch": 2.4,
+            "density": 1
+          },
+          "orbit": {
+            "parent": "terra",
+            "a": 260,
+            "phase": 0.8
+          }
+        },
+        {
+          "id": "fieldRock0",
+          "name": "Boulder",
+          "kind": "rock",
+          "gm": 0,
+          "radius": 6,
+          "color": "#a89f91",
+          "noRail": true,
+          "orbit": {
+            "parent": "field",
+            "a": 20,
+            "n": 0.04,
+            "phase": 0.3116585441453655
+          }
+        },
+        {
+          "id": "fieldRock1",
+          "name": "Boulder",
+          "kind": "rock",
+          "gm": 0,
+          "radius": 6,
+          "color": "#a89f91",
+          "noRail": true,
+          "orbit": {
+            "parent": "field",
+            "a": 31,
+            "n": -0.04,
+            "phase": 2.508551049608994
+          }
+        },
+        {
+          "id": "fieldRock2",
+          "name": "Boulder",
+          "kind": "rock",
+          "gm": 0,
+          "radius": 8,
+          "color": "#a89f91",
+          "noRail": true,
+          "orbit": {
+            "parent": "field",
+            "a": 38,
+            "n": 0.04,
+            "phase": 4.6722604642027346
           }
         }
       ],
@@ -2167,7 +2213,7 @@
         "start": {
           "orbit": {
             "body": "terra",
-            "r": 100,
+            "r": 260,
             "angle": 0
           }
         },
@@ -2175,8 +2221,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 0.4190675485932571,
-            "thrust": 1.4190675485932571,
+            "fuel": 0.49182469764127035,
+            "thrust": 1.4918246976412703,
             "ve": 10
           }
         ],
@@ -2190,102 +2236,127 @@
       },
       "goals": [
         {
-          "type": "orbit",
-          "body": "terra",
-          "rMin": 400,
-          "rMax": 460
+          "type": "rendezvous",
+          "body": "relay",
+          "dist": 12,
+          "relVel": 0.3
         }
       ],
-      "par": 7.6,
+      "par": 2.6,
       "bounds": 2500,
-      "tMax": 600,
-      "predict": 220,
+      "tMax": 900,
+      "predict": 260,
       "view": {
         "x": 0,
         "y": 0,
-        "span": 1000
+        "span": 900
       }
     },
     {
-      "id": "sentryfield",
-      "name": "Sentry Field",
-      "intro": "Zero gravity, and a field of sentries you may not come near: two stand still, one circles. The survey beacon has to go to the marker in the middle of the closed zone, where you can't follow. Line up so your path runs through the marker, drop the beacon (E), then steer clear of the zone and stop at the depot. Turning costs propellant you don't have much of.",
-      "objective": "Drop the beacon into the marked spot inside the closed zone, then park beside the depot (within 25 k, relative speed under 0.6 k/s) without entering any keep-out zone.",
-      "teaches": "Zero-G · keep-out zones · drops",
-      "zeroG": true,
+      "id": "rubble",
+      "name": "Rubble Survey",
+      "intro": "A survey beacon has to go to the heart of a debris field, where your ship can't follow: the zone marks a cloud of small debris, and the big rocks inside would smash the beacon too. Climb so your path runs into the middle between the rocks, drop the beacon (E), then burn again to pass above the field and meet the depot at the top of your climb. Your dashed path is exactly where the beacon will go.",
+      "objective": "Drop the beacon into the middle of the debris field, then rendezvous with the depot (within 15 k, relative speed under 0.4 k/s) without entering the field yourself.",
+      "teaches": "Send it where you can't go",
       "bodies": [
+        {
+          "id": "terra",
+          "name": "Terra",
+          "gm": 20000,
+          "radius": 50,
+          "color": "#4f8fe0"
+        },
+        {
+          "id": "rubble",
+          "name": "Debris Field",
+          "kind": "rock",
+          "gm": 0,
+          "radius": 1,
+          "color": "#a89f91",
+          "keepOut": 46,
+          "debris": {
+            "stretch": 1.2,
+            "density": 1.3
+          },
+          "orbit": {
+            "parent": "terra",
+            "a": 260,
+            "phase": 1.96
+          }
+        },
+        {
+          "id": "rubbleRock0",
+          "name": "Boulder",
+          "kind": "rock",
+          "gm": 0,
+          "radius": 6,
+          "color": "#a89f91",
+          "noRail": true,
+          "orbit": {
+            "parent": "rubble",
+            "a": 22,
+            "n": 0.04,
+            "phase": 0.9125543436559636
+          }
+        },
+        {
+          "id": "rubbleRock1",
+          "name": "Boulder",
+          "kind": "rock",
+          "gm": 0,
+          "radius": 7,
+          "color": "#a89f91",
+          "noRail": true,
+          "orbit": {
+            "parent": "rubble",
+            "a": 29,
+            "n": -0.04,
+            "phase": 2.44981640351462
+          }
+        },
+        {
+          "id": "rubbleRock2",
+          "name": "Boulder",
+          "kind": "rock",
+          "gm": 0,
+          "radius": 7,
+          "color": "#a89f91",
+          "noRail": true,
+          "orbit": {
+            "parent": "rubble",
+            "a": 39,
+            "n": 0.04,
+            "phase": 4.8995957692617536
+          }
+        },
         {
           "id": "depot",
           "name": "Depot",
-          "gm": 0.000001,
-          "radius": 6,
-          "color": "#e6e6f0",
-          "kind": "station",
-          "x": 900,
-          "y": 0
-        },
-        {
-          "id": "closed",
-          "name": "Closed Zone",
-          "gm": 0,
-          "radius": 3,
-          "color": "#ff8a8a",
-          "kind": "station",
-          "keepOut": 90,
-          "x": 450,
-          "y": 0
-        },
-        {
-          "id": "sentryA",
-          "name": "Sentry A",
           "gm": 0,
           "radius": 4,
           "color": "#e6e6f0",
           "kind": "station",
-          "keepOut": 55,
-          "x": 250,
-          "y": 200
-        },
-        {
-          "id": "sentryB",
-          "name": "Sentry B",
-          "gm": 0,
-          "radius": 4,
-          "color": "#e6e6f0",
-          "kind": "station",
-          "keepOut": 55,
-          "x": 650,
-          "y": -200
-        },
-        {
-          "id": "sentryC",
-          "name": "Sentry C",
-          "gm": 0,
-          "radius": 4,
-          "color": "#e6e6f0",
-          "kind": "station",
-          "keepOut": 45,
           "orbit": {
-            "parent": "depot",
-            "a": 170,
-            "n": 0.03,
-            "phase": 2.2
+            "parent": "terra",
+            "a": 340,
+            "phase": 2.72
           }
         }
       ],
       "ship": {
         "start": {
-          "free": {
-            "x": 0,
-            "y": 0
+          "orbit": {
+            "body": "terra",
+            "r": 140,
+            "angle": 0
           }
         },
-        "heading": 0,
+        "heading": "prograde",
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 1.216503248964572,
-            "thrust": 2.416503248964572,
+            "fuel": 1.1217508012824378,
+            "thrust": 2.321750801282438,
             "ve": 10
           }
         ],
@@ -2297,7 +2368,7 @@
           }
         ],
         "rcs": {
-          "fuel": 5,
+          "fuel": 60,
           "accel": 1.2,
           "maxRate": 1.6
         },
@@ -2306,28 +2377,27 @@
       "goals": [
         {
           "type": "reach",
-          "body": "closed",
+          "body": "rubble",
           "craft": "beacon",
-          "r": 15,
+          "r": 16,
           "label": "Survey mark"
         },
         {
           "type": "rendezvous",
           "body": "depot",
-          "dist": 25,
-          "relVel": 0.6
+          "dist": 15,
+          "relVel": 0.4
         }
       ],
-      "par": 5.5,
+      "par": 4.4,
       "bounds": 2500,
-      "tMax": 1500,
-      "predict": 250,
+      "tMax": 300,
+      "predict": 260,
       "view": {
-        "x": 450,
+        "x": 0,
         "y": 0,
-        "span": 1200
-      },
-      "startCam": "overview"
+        "span": 900
+      }
     },
     {
       "id": "moonmaze",
@@ -2653,8 +2723,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 1.181472265498201,
-            "thrust": 2.181472265498201,
+            "fuel": 1.044186682258557,
+            "thrust": 2.044186682258557,
             "ve": 10
           }
         ],
@@ -2687,8 +2757,8 @@
     {
       "id": "brake",
       "name": "Brake at Luna",
-      "intro": "Burn prograde to send yourself to Luna, then burn retrograde as you pass Luna to be captured. That capture burn points backwards, and the side thrusters can only afford a slow turn: make it during the long coast out, not in a rush at the last moment. Press V to see your path relative to Luna.",
-      "objective": "Orbit Luna between 12 and 72 k up with 1.8 s of side-thruster propellant.",
+      "intro": "Luna Base needs a lander, and you are to stay on in orbit as its relay. Burn prograde so your path ends on Luna, and drop the lander (E) while it reads DROP NOW → IMPACT. Then nudge yourself onto a path that misses Luna, and burn retrograde as you pass it to be captured. That capture burn points backwards and the side thrusters can only afford slow turns: make each one during the long coast out, not in a rush at the last moment. Press V to see your path relative to Luna.",
+      "objective": "Land the lander on Luna, then orbit Luna between 12 and 72 k up, with 2.5 s of side-thruster propellant.",
       "teaches": "Pre-pointing during a coast",
       "bodies": [
         {
@@ -2723,14 +2793,20 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 2.0041660239464334,
-            "thrust": 3.0041660239464334,
+            "fuel": 2.1612790016388947,
+            "thrust": 3.361279001638895,
             "ve": 10
           }
         ],
-        "cargo": [],
+        "cargo": [
+          {
+            "id": "lander",
+            "name": "Lander",
+            "mass": 0.2
+          }
+        ],
         "rcs": {
-          "fuel": 1.8,
+          "fuel": 2.5,
           "accel": 1.2,
           "maxRate": 1.6
         },
@@ -2738,13 +2814,18 @@
       },
       "goals": [
         {
+          "type": "hit",
+          "body": "luna",
+          "craft": "lander"
+        },
+        {
           "type": "orbit",
           "body": "luna",
           "rMin": 30,
           "rMax": 90
         }
       ],
-      "par": 7.2,
+      "par": 7.6,
       "bounds": 2500,
       "tMax": 1000,
       "predict": 200,
@@ -2757,9 +2838,9 @@
     {
       "id": "stationstop",
       "name": "Station Stop",
-      "intro": "You are diving at Tycho Station nose first and will hit it in under half a minute. Turn round now and brake to match its speed as you close in. Turn too slowly, or wait, and you arrive nose first; hold the turn keys and the side thrusters run dry before you can stop.",
-      "objective": "Rendezvous with Tycho Station (within 25 k, relative speed under 0.5 k/s) with 0.9 s of side-thruster propellant.",
-      "teaches": "Braking flip under time pressure",
+      "intro": "You are diving at Tycho Station nose first and will hit it in under half a minute. Turn round now and brake to match its speed as you close in. Then the run continues up to Kepler Depot: turn back to prograde while you wait for it to come round, burn to climb to its orbit, and turn again on the way up so you can brake alongside it. Hold the turn keys and the side thrusters run dry long before the second stop.",
+      "objective": "Rendezvous with Tycho Station (within 25 k, relative speed under 0.5 k/s), then with Kepler Depot (within 40 k, under 0.6 k/s), with 2.1 s of side-thruster propellant.",
+      "teaches": "Braking flip under time pressure · flip, climb, flip",
       "bodies": [
         {
           "id": "terra",
@@ -2780,6 +2861,19 @@
             "a": 130,
             "phase": -3.4
           }
+        },
+        {
+          "id": "kepler",
+          "name": "Kepler Depot",
+          "gm": 0,
+          "radius": 4,
+          "color": "#e6e6f0",
+          "kind": "station",
+          "orbit": {
+            "parent": "terra",
+            "a": 220,
+            "phase": 2.73
+          }
         }
       ],
       "ship": {
@@ -2795,14 +2889,14 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 0.3498588075760032,
-            "thrust": 1.0798870460608025,
+            "fuel": 0.9347923344020315,
+            "thrust": 1.5478338675216252,
             "ve": 10
           }
         ],
         "cargo": [],
         "rcs": {
-          "fuel": 0.9,
+          "fuel": 2.1,
           "accel": 1.2,
           "maxRate": 1.6
         },
@@ -2814,11 +2908,17 @@
           "body": "tycho",
           "dist": 25,
           "relVel": 0.5
+        },
+        {
+          "type": "rendezvous",
+          "body": "kepler",
+          "dist": 40,
+          "relVel": 0.6
         }
       ],
-      "par": 2,
+      "par": 4.6,
       "bounds": 2000,
-      "tMax": 400,
+      "tMax": 450,
       "predict": 160,
       "view": {
         "x": 0,
@@ -2829,9 +2929,9 @@
     {
       "id": "downgap",
       "name": "Down Through the Gap",
-      "intro": "Three guard satellites patrol between you and the low orbit you need, each inside a red keep-out zone. Turn round while you wait for a gap, drop through it, and let the nose turn slowly on the way down so it points backwards at the bottom. Dropping as soon as you have turned runs into a guard.",
-      "objective": "Orbit Terra between 60 and 110 k up without entering any keep-out zone, with 0.9 s of side-thruster propellant.",
-      "teaches": "Flip burns · moving keep-out zones",
+      "intro": "Highport is ahead of you on your own orbit, and on the same orbit you will never catch it. Three guard satellites patrol below you, each inside a red keep-out zone. Turn round while you wait for a gap, drop through it to the low orbit (a lower orbit is faster, so you gain on Highport), and let the nose turn slowly on the way down so it points backwards at the bottom. Then turn back to prograde, wait until Highport is far enough ahead and the guards are clear, climb back up through a gap, and brake alongside it.",
+      "objective": "Orbit Terra between 60 and 110 k up, then rendezvous with Highport (within 40 k, relative speed under 0.6 k/s), without entering any keep-out zone, with 2.1 s of side-thruster propellant.",
+      "teaches": "Flip burns · moving keep-out zones · catch up from below",
       "bodies": [
         {
           "id": "terra",
@@ -2881,6 +2981,19 @@
             "a": 230,
             "phase": 4.1887902047863905
           }
+        },
+        {
+          "id": "highport",
+          "name": "Highport",
+          "gm": 0,
+          "radius": 4,
+          "color": "#e6e6f0",
+          "kind": "station",
+          "orbit": {
+            "parent": "terra",
+            "a": 340,
+            "phase": 2
+          }
         }
       ],
       "ship": {
@@ -2895,14 +3008,14 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 0.8221188003905089,
-            "thrust": 1.8221188003905089,
+            "fuel": 1.8292170143515598,
+            "thrust": 2.82921701435156,
             "ve": 10
           }
         ],
         "cargo": [],
         "rcs": {
-          "fuel": 0.9,
+          "fuel": 2.1,
           "accel": 1.2,
           "maxRate": 1.6
         },
@@ -2914,9 +3027,15 @@
           "body": "terra",
           "rMin": 110,
           "rMax": 160
+        },
+        {
+          "type": "rendezvous",
+          "body": "highport",
+          "dist": 40,
+          "relVel": 0.6
         }
       ],
-      "par": 4,
+      "par": 7.2,
       "bounds": 2000,
       "tMax": 900,
       "predict": 200,
@@ -4685,8 +4804,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 1.6912344723492625,
-            "thrust": 2.6912344723492625,
+            "fuel": 2.0041660239464334,
+            "thrust": 3.0041660239464334,
             "ve": 10
           }
         ],
@@ -4770,8 +4889,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 1.3178785197116196,
-            "thrust": 2.6178785197116197,
+            "fuel": 1.479759086645864,
+            "thrust": 2.779759086645864,
             "ve": 10
           }
         ],
@@ -4878,16 +4997,16 @@
             "name": "Booster",
             "sprite": "booster",
             "dryMass": 1,
-            "fuel": 1.5909359414752284,
-            "thrust": 0.5422392763210405,
+            "fuel": 1.7118909481026232,
+            "thrust": 0.5834644152793249,
             "ve": 10
           },
           {
             "name": "Sunskipper",
             "sprite": "satellite",
             "dryMass": 0.4,
-            "fuel": 0.6239925673317087,
-            "thrust": 1.5359888509975632,
+            "fuel": 0.7778718204262095,
+            "thrust": 1.7668077306393144,
             "ve": 10
           }
         ],
@@ -4981,8 +5100,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 3.4816890703380645,
-            "thrust": 6.722533605507097,
+            "fuel": 4.365555971121975,
+            "thrust": 8.048333956682963,
             "ve": 10
           }
         ],
@@ -5118,8 +5237,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 0.6820276496988864,
-            "thrust": 1.6820276496988864,
+            "fuel": 0.7860384307500734,
+            "thrust": 1.7860384307500734,
             "ve": 10
           }
         ],
@@ -5191,8 +5310,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 4.6339092828723425,
-            "thrust": 6.233909282872343,
+            "fuel": 5.863344433581002,
+            "thrust": 7.4633444335810015,
             "ve": 10
           }
         ],
@@ -5602,8 +5721,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 0.7860384307500734,
-            "thrust": 1.7860384307500734,
+            "fuel": 0.9347923344020315,
+            "thrust": 1.9347923344020315,
             "ve": 10
           }
         ],
@@ -5708,8 +5827,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 1.181472265498201,
-            "thrust": 2.181472265498201,
+            "fuel": 1.4351296512898744,
+            "thrust": 2.4351296512898744,
             "ve": 10
           }
         ],
@@ -5798,8 +5917,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 1.6116964734231178,
-            "thrust": 2.611696473423118,
+            "fuel": 1.7182818284590455,
+            "thrust": 2.7182818284590455,
             "ve": 10
           }
         ],
@@ -5999,8 +6118,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 1.8576511180631639,
-            "thrust": 2.857651118063164,
+            "fuel": 2.126768365186156,
+            "thrust": 3.126768365186156,
             "ve": 10
           }
         ],
@@ -7265,8 +7384,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 13.808047785234221,
-            "thrust": 15.608047785234222,
+            "fuel": 19.26866077196554,
+            "thrust": 21.06866077196554,
             "ve": 10
           }
         ],
@@ -7577,8 +7696,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 3.929447714656376,
-            "thrust": 5.029447714656376,
+            "fuel": 5.167077764939189,
+            "thrust": 6.267077764939189,
             "ve": 10
           }
         ],
@@ -7935,16 +8054,16 @@
             "name": "Booster",
             "sprite": "booster",
             "dryMass": 1,
-            "fuel": 0.8765972137870255,
-            "thrust": 4.058605737298564,
+            "fuel": 0.9618415248720892,
+            "thrust": 4.453283069829944,
             "ve": 10
           },
           {
             "name": "Capsule",
             "sprite": "satellite",
             "dryMass": 0.4,
-            "fuel": 0.9055742339617786,
-            "thrust": 1.5055742339617786,
+            "fuel": 1.1492276999861981,
+            "thrust": 1.749227699986198,
             "ve": 10
           }
         ],

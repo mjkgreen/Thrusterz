@@ -48,6 +48,68 @@ gravity). Its 30 missions are five chapters of six:
   quickly, between two sweeps, from a start you can't choose).
 - About **half the missions start unstable**, more toward the end; every
   mission has one clear decision and a naive plan that loses.
+- **No one-off mechanics.** Anything a world introduces is a core idea in
+  a few missions (taught, then pushed), and then keeps coming back through
+  the rest of that world and in later worlds, the way stages, probes and
+  side-thruster budgets do. Mixing old tools with each new mechanic is where
+  the fun compounds. Older tools naturally thin out as the toolbox grows, and
+  that's fine: one or two appearances in a later world is enough, and a tool
+  is never forced into a mission where it doesn't belong. What the rule
+  rules out is a mechanic used once or twice and never again: an idea that
+  only fits a mission or two stays an Experimental level until a world can
+  make it core.
+- **Body types aren't mechanics.** Rocks, moons, stations and comets are
+  what scenes are built from, not rules: use them wherever they make a
+  layout read well. A rock is a keep-out zone you can see (it stops cargo
+  too, and casts a shadow), so it needs no chapter of its own.
+- **Fuel leeway.** Par is about 1.1 × the cheapest flight, so a tank of
+  1.15 × par already leaves about 27% over a perfect run. Default 1.4–1.6 ×
+  par (openers, new ideas); 1.25–1.35 × mid-chapter; 1.15–1.2 × is the
+  floor for restrictive missions. Go below 1.15 × only when fuel is the
+  puzzle (a depot, a staging choice), and then keep the windows loose:
+  never stack a tight tank on a tight window or a long plan. The tank's
+  ceiling is where a naive plan starts to win (and, in World 4, where an
+  average player wins over 35%). Details and measurements in
+  `docs/difficulty/README.md`.
+
+### Difficulty score
+
+Every mission has a difficulty score from 0 to 100, kept in one committed
+record, `docs/difficulty/missions.json`, with a chart of the chapter
+averages across the game (`docs/difficulty/index.html`). Six measures:
+fuel 25, window 20 (how often an average player loses the winning plan),
+steps 20, constraints 15, goals 10 and unstable start 10. The definitions,
+the record's format and the commands are in `docs/difficulty/README.md`.
+
+`npm run difficulty` measures only what changed; `npm test` fails if the
+record is out of date. Before reworking a world, save a baseline (`npm run
+difficulty:snapshot -- <name>`) and compare against it afterwards (`npm run
+difficulty:compare -- <name>`). A world should climb chapter by chapter (an
+opener may dip) and hand over to the next world without a jump.
+
+### Toolbox ledger
+
+How often each tool appears per world (missions out of 30; X is the
+Experimental levels). Check it when planning a world, to spot tools that
+could make a natural comeback and one-offs that need a home or a cut.
+
+| Tool | W1 | W2 | W3 | W4 | X | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| Cargo and probe drops | | 12 | 10 | 11 | 1 | Healthy |
+| Stages | | 19 | 9 | 4 | | Healthy |
+| Unstable starts | 2 | 5 | 16 | 13 | 4 | Healthy |
+| Keep-out zones (ship only) | | | 13 | 7 | | Healthy |
+| Patrols (moving zones) | | | 17 | 2 | | Bring back in World 5 where it fits |
+| Side-thruster budgets | | | 15 | 3 | | Bring back in World 5 where it fits |
+| Zones closed to everything | | | 11 | 0 | | Bring back in World 5 (e.g. stages that must burn up instead) |
+| Protected bodies (debris) | | 4 | 0 | 4 | | Occasional |
+| Constellations | | 2 | 0 | 2 | | Occasional |
+| Lagrange holds | 2 | 1 | 1 | 4 | | Occasional |
+| Retrograde bodies | | | | 8 | | New in World 4 |
+| Rocks | 1 | 1 | 5 | 2 | 1 | Body type, not a mechanic |
+| Fuel pickups | | 1 | | | 1 | One-off (World 2's Fuel Depot); cut from World 3 |
+| Zero gravity | | | | | 1 | Training uses it to teach; cut from World 3 |
+| Refuelling depots | | | | | 1 | Prototype only |
 
 ## Future worlds
 
@@ -126,13 +188,17 @@ combined with keep-out zones and flip burns on a side-thruster budget**.
 | Chapter | Missions | What it adds |
 | --- | --- | --- |
 | *Keep Out* | No-Fly Zone, Patrol, Supply Run, Wide Berth, Hot Moon, Crowded Trojans | Ship-only zones: wait for a gap, drop into a bubble, slingshot or capture outside a zone, drift the other way round |
-| *Weaving* | Asteroid Run, Debris Cloud, Detour, Sentry Field, Moon Maze, Close Quarters | Threading orbiting rocks and fields of moving zones (Sentry Field is the one zero-G mission) |
-| *Flip Burns* | Spin Burn, One Flip, Brake at Luna, Station Stop, Down Through the Gap, Round Trip | Side-thruster budgets: slow, planned turns; holding the keys runs dry |
+| *Weaving* | Asteroid Run, Debris Cloud, Detour, Rubble Survey, Moon Maze, Close Quarters | Threading orbiting rocks and fields of moving zones. Detour and Rubble Survey use a debris field: one zone riding an orbit (the small debris you can't see) around a few big rocks |
+| *Flip Burns* | Spin Burn, One Flip, Brake at Luna, Station Stop, Down Through the Gap, Round Trip | Side-thruster budgets: slow, planned turns; holding the keys runs dry. From Brake at Luna on, each mission has a second part that needs another flip: drop a lander and nudge off its path, climb to a second station, drop under the guards to catch Highport and climb back |
 | *Zone Drops* | Clean Zone, Shielded Moon, Range Safety, Air Drop, Twin Zones, Crossing Traffic | Zones closed to everything (amber): where a probe or spent stage ends up |
 | *Grand missions* | Resupply Run, Blockade Run, Moon Courier, Slingshot Relay, Survey Drop, The Long Haul | Everything at once, every mission on a budget |
 
 The *Fixed Heading* prototype was cut; *Asteroid Run* moved from zero-G into
-gravity (weaving through orbiting rocks). Each mission lives in
+gravity (weaving through orbiting rocks). Later, the two one-off missions
+were rebuilt under the no-one-off rule: *Detour* lost its fuel canister (now
+the long way round a debris field to a relay on your own orbit) and the
+zero-G *Sentry Field* became *Rubble Survey* (drop a beacon into the middle
+of a debris field, between its rocks, then meet a depot above it). Each mission lives in
 `tools/w3/ch*.js` with its scripted proof and the naive plans that must lose
 (`npm test` flies them all); `npm run build:w3` writes the levels into
 `js/levels.js`, and `node tools/w3/check.js chN [id] [iterations] [opt]`

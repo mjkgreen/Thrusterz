@@ -48,7 +48,7 @@
     'test-satellite': 'satellite', 'test-drop': 'releasepoint', 'test-stack': 'threestages', 'test-debris': 'clearstation',
     // Prototypes that became World 3 missions.
     'test-keepout': 'supplyrun', 'test-patrol': 'patrol', 'test-berth': 'wideberth', 'test-spin': 'spinburn',
-    'test-drift': 'asteroidrun', 'test-sentry': 'sentryfield',
+    'test-drift': 'asteroidrun',
   };
   function loadProgress() {
     let raw = null;
@@ -1353,7 +1353,8 @@
         ctx.beginPath(); ctx.arc(sx, sy, kr, 0, TAU); ctx.stroke();
         ctx.setLineDash([]); ctx.lineDashOffset = 0;
         if (all && kr > 8) { ctx.strokeStyle = 'rgba(' + rgb + ',0.25)'; ctx.beginPath(); ctx.arc(sx, sy, kr - 3, 0, TAU); ctx.stroke(); }
-        if (kr > 30) label(all ? 'KEEP OUT · ALL CRAFT' : 'KEEP OUT', sx, sy - kr - 8, 'rgba(' + rgb + ',0.85)');
+        if (b.kind === 'rock') drawDebris(sx, sy, b);
+        if (kr > 30) label((b.kind === 'rock' ? 'DEBRIS · ' : '') + (all ? 'KEEP OUT · ALL CRAFT' : 'KEEP OUT'), sx, sy - kr - 8, 'rgba(' + rgb + ',0.85)');
       }
       if (b.kind === 'station') { drawStation(sx, sy, b); if (b.depot) drawDepot(sx, sy, b); continue; }
       if (b.kind === 'rock') { drawRock(sx, sy, r, b); continue; }
@@ -1766,18 +1767,95 @@
   }
 
   // Irregular asteroid: a lumpy polygon whose shape is fixed per rock.
-  function drawRock(sx, sy, r, b) {
-    const t = state.mission.t, k = b.index;
-    ctx.save(); ctx.translate(sx, sy); ctx.rotate(t * (0.2 + (k % 5) * 0.08) * (k % 2 ? 1 : -1));
-    ctx.fillStyle = shade(b.color, 0.9 + (k % 3) * 0.12);
-    ctx.beginPath();
-    for (let j = 0; j < 9; j++) {
-      const a = j / 9 * TAU, rr = r * (0.75 + 0.25 * Math.sin(k * 12.9898 + j * 4.1414) ** 2);
-      if (j) ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); else ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+  // A repeatable pseudo-random number in [0, 1) from a string and a counter,
+  // so every rock and speck keeps its own look from frame to frame.
+  function hash01(s, n) {
+    let h = 2166136261 ^ n;
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+
+  // Each rock has its own outline (7 to 12 corners, some long and thin),
+  // tumble and craters, picked from its id.
+  function rockShape(id) {
+    const rnd = (n) => hash01(id, n);
+    const corners = 7 + Math.floor(rnd(1) * 6), stretch = 1 + rnd(2) * 0.6, pts = [];
+    for (let j = 0; j < corners; j++) {
+      const a = (j + (rnd(10 + j) - 0.5) * 0.5) / corners * TAU, rr = 0.68 + 0.32 * rnd(30 + j);
+      pts.push([Math.cos(a) * rr * stretch, Math.sin(a) * rr / stretch]);
     }
+    const craters = [0, 1].map(j => [(rnd(50 + j) - 0.5) * 0.8, (rnd(60 + j) - 0.5) * 0.6, 0.12 + rnd(70 + j) * 0.14]);
+    return { pts, craters, spin: (0.15 + rnd(3) * 0.35) * (rnd(4) < 0.5 ? -1 : 1), tone: 0.82 + rnd(5) * 0.3 };
+  }
+  const rockShapes = new Map();
+
+  function drawRock(sx, sy, r, b) {
+    const t = state.mission.t;
+    let s = rockShapes.get(b.id);
+    if (!s) rockShapes.set(b.id, s = rockShape(b.id));
+    ctx.save(); ctx.translate(sx, sy); ctx.rotate(t * s.spin);
+    ctx.fillStyle = shade(b.color, s.tone);
+    ctx.beginPath();
+    s.pts.forEach(([x, y], j) => (j ? ctx.lineTo(x * r, y * r) : ctx.moveTo(x * r, y * r)));
     ctx.closePath(); ctx.fill();
-    ctx.fillStyle = 'rgba(0,0,0,0.22)';
-    ctx.beginPath(); ctx.arc(r * 0.25, r * 0.2, r * 0.22, 0, TAU); ctx.fill();
+    if (r > 3) {
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      for (const [x, y, cr] of s.craters) { ctx.beginPath(); ctx.arc(x * r, y * r, cr * r, 0, TAU); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+
+  // A rock carrying a keep-out zone is a debris field: the zone stands for
+  // the small debris you can't make out, so it is drawn as a drifting cloud
+  // of specks, spread out along the orbit. Its look comes from its id, or
+  // from debris: { stretch, density } on the body.
+  function debrisCloud(b) {
+    const d = b.debris || {}, rnd = (n) => hash01(b.id, 500 + n);
+    const stretch = d.stretch != null ? d.stretch : 1.2 + rnd(0) * 1.2;
+    const n = Math.min(90, Math.round(b.keepOut * 0.9 * (d.density != null ? d.density : 0.7 + rnd(1) * 0.6)));
+    const specks = [];
+    for (let i = 0; i < n; i++) {
+      // Denser toward the middle, a few clumps, each speck circling slowly.
+      const clump = Math.floor(rnd(10 + i * 7) * 3), ca = rnd(2 + clump) * TAU, cd = 0.35 * rnd(5 + clump);
+      const rr = Math.sqrt(rnd(11 + i * 7)) * 0.55, a = rnd(12 + i * 7) * TAU;
+      specks.push({
+        x: Math.cos(ca) * cd + Math.cos(a) * rr, y: Math.sin(ca) * cd + Math.sin(a) * rr,
+        size: 0.5 + rnd(13 + i * 7) ** 2 * 2.2, w: (rnd(14 + i * 7) - 0.5) * 0.08, tone: 0.6 + rnd(15 + i * 7) * 0.5,
+      });
+    }
+    return { stretch, specks };
+  }
+  const debrisClouds = new Map();
+
+  function drawDebris(sx, sy, b) {
+    const sys = state.mission.sys, z = state.cam.zoom, t = state.mission.t, R = b.keepOut;
+    if (R * z < 6) return;
+    let c = debrisClouds.get(b.id);
+    if (!c) debrisClouds.set(b.id, c = debrisCloud(b));
+    // Spread along the way the field is moving (screen y is flipped).
+    const ang = -Math.atan2(sys.vy[b.index], sys.vx[b.index]);
+    const ax = Math.cos(ang), ay = Math.sin(ang), k = 1 / Math.sqrt(c.stretch);
+    ctx.save(); ctx.translate(sx, sy);
+    for (const p of c.specks) {
+      const ca = Math.cos(p.w * t), sa = Math.sin(p.w * t);
+      let x = (p.x * ca - p.y * sa) * c.stretch * k, y = (p.x * sa + p.y * ca) * k;
+      const m = Math.hypot(x, y);
+      if (m > 0.9) { x *= 0.9 / m; y *= 0.9 / m; }
+      const px = (x * ax - y * ay) * R * z, py = (x * ay + y * ax) * R * z, s = Math.max(0.7, p.size * z);
+      ctx.fillStyle = shade(b.color, p.tone);
+      ctx.globalAlpha = 0.55 + p.tone * 0.3;
+      if (s < 1.8) { ctx.fillRect(px - s / 2, py - s / 2, s, s); continue; }
+      // Bigger specks are little jagged shards, tumbling.
+      const r0 = p.w * t * 20 + p.tone * 9;
+      ctx.beginPath();
+      for (let j = 0; j < 4; j++) {
+        const a = r0 + j * TAU / 4, q = s * (j % 2 ? 0.45 : 0.75);
+        if (j) ctx.lineTo(px + Math.cos(a) * q, py + Math.sin(a) * q); else ctx.moveTo(px + Math.cos(a) * q, py + Math.sin(a) * q);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
     ctx.restore();
   }
 

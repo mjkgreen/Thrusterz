@@ -11,6 +11,12 @@ const Phys = require('../../js/physics.js');
 const terra = { id: 'terra', name: 'Terra', gm: 20000, radius: 50, color: C.blue };
 const T = { turn: true, turnRate: 0.1 };
 const R = 0.1; // proof turn rate (rad/s): a few taps
+// Brake at Luna: tank, par and side-thruster budget.
+const BR_DV = 10.3, BR_PAR = 7.6, BR_RCS = 2.5;
+// Down Through the Gap: Highport's phase, tank, par, side-thruster budget.
+const HIGHPORT = 2.0, DG_DV = 10.4, DG_PAR = 7.2, DG_RCS = 2.1;
+// Station Stop: Kepler Depot's phase, the tank and par.
+const KEPLER = 2.73, SS_DV = 6.6, SS_PAR = 4.6;
 
 // Coast without turning: stop any spin and hold the nose still until pred.
 const hold = (pred) => ({ control: (m, c) => pred(m, c) ? { done: true } : { thrust: false, angle: null, dt: 0.25 } });
@@ -117,6 +123,50 @@ const minDist = (m, body, horizon) => {
   sys.update(m.t);
   return best;
 };
+// How far `body` (on a circular orbit of radius a round Terra) leads the
+// ship round Terra, in radians.
+const leadOf = (AP, m, body) => AP.wrap(AP.phase(m, body, 'terra') - AP.shipPhase(m, 'terra'));
+// Climb to `body`'s orbit (radius a) on a transfer: pre-point where prograde
+// will be when it leads by `lead`, hold still, burn there until the high
+// point reaches apo. (A slow turn can't chase prograde round a low orbit:
+// it turns nearly as fast as the turn.)
+const climbTo = (AP, body, a, lead, apo, rate) => [
+  slew(AP, (m, c) => {
+    if (c.tDep == null) {
+      const o = AP.orb(m, 'terra'), wb = Math.sqrt(20000 / a ** 3), ws = o.h / (o.r * o.r);
+      c.tDep = m.t + ((AP.wrap(leadOf(AP, m, body) - lead) + 2 * Math.PI) % (2 * Math.PI)) / (ws - wb);
+    }
+    return retroAt(AP, m, c.tDep) + Math.PI;
+  }, rate),
+  hold((m) => { const d = AP.wrap(leadOf(AP, m, body) - lead); return d < 0 && d > -0.5; }),
+  burnHere((m) => AP.orb(m, 'terra').ap >= apo),
+];
+// Close in on a station already pre-pointed retrograde to it: hold until
+// near (k sets how early, from the closing speed), then brake until the
+// relative speed is below vEnd or stops falling. (If the station is
+// already slipping away, brake now: the closing-in step does the rest.)
+const brakeAt = (AP, id, k, vEnd) => [
+  hold((m) => { const o = AP.orb(m, id); return o.r < k * o.v * o.v / 1.6 + 10 || (o.rising && o.r < 150); }),
+  burnHere((m, c) => { const v = AP.orb(m, id).v, key = 'vMin' + id; c[key] = Math.min(c[key] || 99, v); return v < vEnd || v > c[key] + 0.02; }),
+];
+// Then close the last few k the way a pilot does, watching the station:
+// steer the velocity toward the station's plus a slow approach (k per k of
+// distance, at most vMax), firing only when it is off by more than 0.06 k/s.
+// Ends when the goal is met. (World 4's meet, tools/w4/ch2.js.)
+const meet = (id, k, vMax) => {
+  const st = {};
+  return { control: (m, c) => {
+    if (st.t0 !== c.t0) { st.t0 = c.t0; st.g0 = m.goalIndex; st.burning = false; }
+    if (m.status !== 'flying' || m.goalIndex > st.g0) return { done: true };
+    const sys = m.sys; sys.update(m.t);
+    const i = sys.byId[id].index, s = m.ship;
+    const dx = sys.px[i] - s.x, dy = sys.py[i] - s.y, d = Math.hypot(dx, dy) || 1, sp = Math.min(vMax, k * d);
+    const ex = sys.vx[i] + sp * dx / d - s.vx, ey = sys.vy[i] + sp * dy / d - s.vy, e = Math.hypot(ex, ey);
+    if (st.burning ? e < 0.02 : e < 0.06) { st.burning = false; return { thrust: false, angle: null, dt: 0.05 }; }
+    st.burning = true;
+    return { thrust: true, angle: Math.atan2(ey, ex), tol: 0.1 };
+  } };
+};
 // Burn wherever the nose points (no turning) until pred.
 const burnHere = (until) => ({ control: (m, c) => until(m, c) ? { done: true } : { thrust: true, rotate: 0, angle: null } });
 
@@ -139,46 +189,59 @@ const levels = [
     objective: 'Orbit Terra between 100 and 150 k up with 1.25 s of side-thruster propellant.',
     teaches: 'Turn in time · the marker comes to you',
     bodies: [terra],
-    ship: ship({ start: { conic: { body: 'terra', pe: 30, e: 0.818, nu: -3.1, angle: Math.PI } }, heading: 'retrograde', dv: 7.8, accel: 1, rcs: { fuel: 1.25 } }),
+    ship: ship({ start: { conic: { body: 'terra', pe: 30, e: 0.818, nu: -3.1, angle: Math.PI } }, heading: 'retrograde', dv: 7.15, accel: 1, rcs: { fuel: 1.25 } }),
     goals: [{ type: 'orbit', body: 'terra', rMin: 150, rMax: 200 }],
     par: 5.5, bounds: 2000, tMax: 400, predict: 200, view: { x: 0, y: 0, span: 800 },
   },
   {
     id: 'brake',
     name: 'Brake at Luna',
-    intro: 'Burn prograde to send yourself to Luna, then burn retrograde as you pass Luna to be captured. That capture burn points backwards, and the side thrusters can only afford a slow turn: make it during the long coast out, not in a rush at the last moment. Press V to see your path relative to Luna.',
-    objective: 'Orbit Luna between 12 and 72 k up with 1.8 s of side-thruster propellant.',
+    intro: 'Luna Base needs a lander, and you are to stay on in orbit as its relay. Burn prograde so your path ends on Luna, and drop the lander (E) while it reads DROP NOW → IMPACT. Then nudge yourself onto a path that misses Luna, and burn retrograde as you pass it to be captured. That capture burn points backwards and the side thrusters can only afford slow turns: make each one during the long coast out, not in a rush at the last moment. Press V to see your path relative to Luna.',
+    objective: `Land the lander on Luna, then orbit Luna between 12 and 72 k up, with ${BR_RCS} s of side-thruster propellant.`,
     teaches: 'Pre-pointing during a coast',
     bodies: [terra, { id: 'luna', name: 'Luna', gm: 1500, radius: 18, color: C.grey, orbit: { parent: 'terra', a: 400, phase: 1.75 } }],
-    ship: ship({ start: { orbit: { body: 'terra', r: 90, angle: 0 } }, heading: 'prograde', dv: 11, accel: 1, rcs: { fuel: 1.8 } }),
-    goals: [{ type: 'orbit', body: 'luna', rMin: 30, rMax: 90 }],
-    par: 7.2, bounds: 2500, tMax: 1000, predict: 200, view: { x: 0, y: 0, span: 1000 },
+    ship: ship({ start: { orbit: { body: 'terra', r: 90, angle: 0 } }, heading: 'prograde', dv: BR_DV, accel: 1, rcs: { fuel: BR_RCS }, cargo: [{ id: 'lander', name: 'Lander', mass: 0.2 }] }),
+    goals: [
+      { type: 'hit', body: 'luna', craft: 'lander' },
+      { type: 'orbit', body: 'luna', rMin: 30, rMax: 90 },
+    ],
+    par: BR_PAR, bounds: 2500, tMax: 1000, predict: 200, view: { x: 0, y: 0, span: 1000 },
   },
   {
     id: 'stationstop',
     name: 'Station Stop',
-    intro: 'You are diving at Tycho Station nose first and will hit it in under half a minute. Turn round now and brake to match its speed as you close in. Turn too slowly, or wait, and you arrive nose first; hold the turn keys and the side thrusters run dry before you can stop.',
-    objective: 'Rendezvous with Tycho Station (within 25 k, relative speed under 0.5 k/s) with 0.9 s of side-thruster propellant.',
-    teaches: 'Braking flip under time pressure',
-    bodies: [terra, { id: 'tycho', name: 'Tycho Station', gm: 0, radius: 4, color: C.station, kind: 'station', orbit: { parent: 'terra', a: 130, phase: -3.4 } }],
-    ship: ship({ start: { conic: { body: 'terra', pe: 128, e: 0.34, nu: -2.4 } }, heading: 1.8, dv: 3, accel: 0.8, rcs: { fuel: 0.9 } }),
-    goals: [{ type: 'rendezvous', body: 'tycho', dist: 25, relVel: 0.5 }],
-    par: 2, bounds: 2000, tMax: 400, predict: 160, view: { x: 0, y: 0, span: 640 },
+    intro: 'You are diving at Tycho Station nose first and will hit it in under half a minute. Turn round now and brake to match its speed as you close in. Then the run continues up to Kepler Depot: turn back to prograde while you wait for it to come round, burn to climb to its orbit, and turn again on the way up so you can brake alongside it. Hold the turn keys and the side thrusters run dry long before the second stop.',
+    objective: 'Rendezvous with Tycho Station (within 25 k, relative speed under 0.5 k/s), then with Kepler Depot (within 40 k, under 0.6 k/s), with 2.1 s of side-thruster propellant.',
+    teaches: 'Braking flip under time pressure · flip, climb, flip',
+    bodies: [terra,
+      { id: 'tycho', name: 'Tycho Station', gm: 0, radius: 4, color: C.station, kind: 'station', orbit: { parent: 'terra', a: 130, phase: -3.4 } },
+      { id: 'kepler', name: 'Kepler Depot', gm: 0, radius: 4, color: C.station, kind: 'station', orbit: { parent: 'terra', a: 220, phase: KEPLER } },
+    ],
+    ship: ship({ start: { conic: { body: 'terra', pe: 128, e: 0.34, nu: -2.4 } }, heading: 1.8, dv: SS_DV, accel: 0.8, rcs: { fuel: 2.1 } }),
+    goals: [
+      { type: 'rendezvous', body: 'tycho', dist: 25, relVel: 0.5 },
+      { type: 'rendezvous', body: 'kepler', dist: 40, relVel: 0.6 },
+    ],
+    par: SS_PAR, bounds: 2000, tMax: 450, predict: 160, view: { x: 0, y: 0, span: 640 },
   },
   {
     id: 'downgap',
     name: 'Down Through the Gap',
-    intro: 'Three guard satellites patrol between you and the low orbit you need, each inside a red keep-out zone. Turn round while you wait for a gap, drop through it, and let the nose turn slowly on the way down so it points backwards at the bottom. Dropping as soon as you have turned runs into a guard.',
-    objective: 'Orbit Terra between 60 and 110 k up without entering any keep-out zone, with 0.9 s of side-thruster propellant.',
-    teaches: 'Flip burns · moving keep-out zones',
+    intro: 'Highport is ahead of you on your own orbit, and on the same orbit you will never catch it. Three guard satellites patrol below you, each inside a red keep-out zone. Turn round while you wait for a gap, drop through it to the low orbit (a lower orbit is faster, so you gain on Highport), and let the nose turn slowly on the way down so it points backwards at the bottom. Then turn back to prograde, wait until Highport is far enough ahead and the guards are clear, climb back up through a gap, and brake alongside it.',
+    objective: `Orbit Terra between 60 and 110 k up, then rendezvous with Highport (within 40 k, relative speed under 0.6 k/s), without entering any keep-out zone, with ${DG_RCS} s of side-thruster propellant.`,
+    teaches: 'Flip burns · moving keep-out zones · catch up from below',
     bodies: [terra,
       { id: 'guard1', name: 'Guard 1', gm: 0, radius: 4, color: C.station, kind: 'station', keepOut: 50, orbit: { parent: 'terra', a: 230, phase: 0 } },
       { id: 'guard2', name: 'Guard 2', gm: 0, radius: 4, color: C.station, kind: 'station', keepOut: 50, orbit: { parent: 'terra', a: 230, phase: 2 * Math.PI / 3 } },
       { id: 'guard3', name: 'Guard 3', gm: 0, radius: 4, color: C.station, kind: 'station', keepOut: 50, orbit: { parent: 'terra', a: 230, phase: 4 * Math.PI / 3 } },
+      { id: 'highport', name: 'Highport', gm: 0, radius: 4, color: C.station, kind: 'station', orbit: { parent: 'terra', a: 340, phase: HIGHPORT } },
     ],
-    ship: ship({ start: { orbit: { body: 'terra', r: 340, angle: 0 } }, heading: 'prograde', dv: 6, accel: 1, rcs: { fuel: 0.9 } }),
-    goals: [{ type: 'orbit', body: 'terra', rMin: 110, rMax: 160 }],
-    par: 4, bounds: 2000, tMax: 900, predict: 200, view: { x: 0, y: 0, span: 800 },
+    ship: ship({ start: { orbit: { body: 'terra', r: 340, angle: 0 } }, heading: 'prograde', dv: DG_DV, accel: 1, rcs: { fuel: DG_RCS } }),
+    goals: [
+      { type: 'orbit', body: 'terra', rMin: 110, rMax: 160 },
+      { type: 'rendezvous', body: 'highport', dist: 40, relVel: 0.6 },
+    ],
+    par: DG_PAR, bounds: 2000, tMax: 900, predict: 200, view: { x: 0, y: 0, span: 800 },
   },
   {
     id: 'roundtrip',
@@ -223,29 +286,44 @@ const proofs = {
     ],
   },
   brake: {
-    p: [0.72, 443.458, 275.897, 86.358], scale: [4, 10, 20, 10], opts: T,
+    // Aim the transfer at Luna, drop the lander on the way out, turn slowly
+    // to a sideways nudge that makes the carrier miss, then pre-point
+    // retrograde for the capture at closest approach.
+    p: [6.11, 419.66, 290.435, 1.167, 41.201, 85.518], scale: [4, 10, 20, 0.3, 5, 10], opts: T,
     script: (p, AP, rate = R) => [
       hold((m) => m.t >= p[0]),
       burnTrack(AP, 'pro', null, (m) => AP.orb(m, 'terra').ap >= p[1]),
       hold((m) => AP.orb(m, 'terra').r > p[2]),
+      { drop: true },
+      slew(AP, (m, c) => c.nudge != null ? c.nudge : (c.nudge = AP.aim(m, 'pro', 'terra') + p[3]), rate),
+      burnHere((m) => minDist(m, 'luna', 400) >= p[4]),
       slew(AP, (m) => retroAtPe(m, 'luna'), rate),
       hold((m) => { const o = AP.orb(m, 'luna'); return o.r < 150 && o.rising; }),
-      burnHere((m) => { const o = AP.orb(m, 'luna'); return o.bound && o.ap <= p[3]; }),
+      burnHere((m) => { const o = AP.orb(m, 'luna'); return o.bound && o.ap <= p[5]; }),
     ],
   },
   stationstop: {
     // Flip straight away (fast enough to be round before you reach the
-    // station, slow enough to afford), then brake as you close in.
-    p: [0.2, -0.18, 0.213], scale: [0, 0.2, 0.1], opts: T,
+    // station, slow enough to afford), then brake as you close in. Turn back
+    // to prograde while Kepler comes round, climb when it leads by p[3], turn
+    // during the climb to brake alongside it.
+    p: [0.2, -0.458, -0.151, 0.961, 209.479, -0.118, 0.092], scale: [0, 0.2, 0.1, 0.1, 6, 0.2, 0.1], opts: T,
     script: (p, AP, rate) => [
       slew(AP, (m) => retroAtPe(m, 'tycho', 120), rate || p[0]),
-      hold((m) => { const o = AP.orb(m, 'tycho'); return o.r < p[1] * o.v * o.v / 1.6 + 10; }),
-      burnHere((m, c) => { const v = AP.orb(m, 'tycho').v; c.vMin = Math.min(c.vMin || 99, v); return v < p[2] || v > c.vMin + 0.02; }),
-      hold((m) => m.status !== 'flying'),
+      ...brakeAt(AP, 'tycho', p[1], p[2]),
+      hold((m) => m.goalIndex >= 1),
+      ...climbTo(AP, 'kepler', 220, p[3], p[4], rate || R),
+      slew(AP, (m) => retroAtPe(m, 'kepler', 120), rate || R),
+      ...brakeAt(AP, 'kepler', p[5], p[6]),
+      meet('kepler', 0.02, 0.4),
     ],
   },
   downgap: {
-    p: [85, 150, 335, 152, 0.04], scale: [10, 6, 0, 6, 0.01], opts: T,
+    // Flip while waiting for a gap, drop through it, turn slowly on the way
+    // down and round off below the guards. Then turn to where prograde will
+    // be when Highport leads by p[5], climb through a gap, turn on the way up
+    // and brake alongside it.
+    p: [93.568, 146.761, 335, 149.013, 0.047, 1.187, 331.914, -0.266, 0.083], scale: [10, 6, 0, 6, 0.01, 0.1, 6, 0.2, 0.1], opts: T,
     script: (p, AP, rate = R) => [
       hold((m) => m.t >= p[0] - flipLead(rate)),
       slew(AP, (m) => retroAt(AP, m, p[0]), rate),
@@ -254,7 +332,12 @@ const proofs = {
       hold((m) => AP.orb(m, 'terra').r < p[2]),
       slew(AP, (m) => retroAtPe(m, 'terra'), Math.min(rate, p[4])),
       hold((m) => AP.orb(m, 'terra').rising),
-      burnHere((m) => AP.orb(m, 'terra').ap <= p[3]),
+      burnHere((m) => { const o = AP.orb(m, 'terra'); return o.ap <= Math.max(p[3], o.r + 1.5); }),
+      hold((m) => m.goalIndex >= 1),
+      ...climbTo(AP, 'highport', 340, p[5], p[6], rate),
+      slew(AP, (m) => retroAtPe(m, 'highport', 150), rate),
+      ...brakeAt(AP, 'highport', p[7], p[8]),
+      meet('highport', 0.02, 0.4),
     ],
   },
   roundtrip: {
@@ -302,18 +385,25 @@ const fails = {
     rushed('oneflip', 0.5),
     { name: 'look around for 15 s first', steps: (AP) => [hold((m) => m.t >= 15), ...proofs.oneflip.script(proofs.oneflip.p, AP)], opts: T },
   ],
-  brake: [rushed('brake'), rushed('brake', 0.5)],
+  brake: [
+    rushed('brake'),
+    rushed('brake', 0.5),
+    { name: 'drop the lander, skip the nudge', steps: (AP) => proofs.brake.script(proofs.brake.p.map((v, i) => i === 4 ? 0 : v), AP), opts: T },
+    { name: 'drop the lander on a path that already passes Luna', steps: (AP) => proofs.brake.script(proofs.brake.p.map((v, i) => i === 1 ? 460 : i === 4 ? 0 : v), AP), opts: T },
+  ],
   stationstop: [
     rushed('stationstop'),
     rushed('stationstop', 0.5),
     { name: 'flip slowly, at 0.1 rad/s', steps: (AP) => proofs.stationstop.script(proofs.stationstop.p, AP, 0.1), opts: T },
     { name: 'wait 15 s, then the same flip', steps: (AP) => [hold((m) => m.t >= 15), ...proofs.stationstop.script(proofs.stationstop.p, AP)], opts: T },
+    { name: 'climb to Kepler without waiting for it', steps: (AP) => proofs.stationstop.script(proofs.stationstop.p.map((v, i) => i === 3 ? v + 1.2 : v), AP), opts: T },
   ],
   downgap: [
     rushed('downgap'),
     rushed('downgap', 0.5),
     // the first flip takes about 45 s, so this burns the moment it ends
     { name: 'drop as soon as you have turned', steps: (AP) => proofs.downgap.script([50].concat(proofs.downgap.p.slice(1)), AP), opts: T },
+    { name: 'climb back up as soon as you have turned', steps: (AP) => proofs.downgap.script(proofs.downgap.p.map((v, i) => i === 5 ? v + 1.5 : v), AP), opts: T },
   ],
   roundtrip: [
     rushed('roundtrip'),

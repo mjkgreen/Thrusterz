@@ -8,32 +8,24 @@ const cloudRing = (parent, n, a, phase0, keepOut) => Array.from({ length: n }, (
   orbit: { parent, a, phase: phase0 + k * 2 * Math.PI / n },
 }));
 
-// Zero-G guidance (from tools/proofs.js): fly toward (x, y) at speed V until
-// done(m), burning only along the velocity error when it is worth fixing.
-function goTo(x, y, V, done) {
-  return {
-    control: (m, ctx) => {
-      if (done(m)) return { done: true };
-      const s = m.ship, dx = x - s.x, dy = y - s.y, d = Math.hypot(dx, dy) || 1;
-      const ex = V * dx / d - s.vx, ey = V * dy / d - s.vy, e = Math.hypot(ex, ey);
-      if (ctx.burning ? e < 0.04 : e < 0.3) { ctx.burning = false; return { thrust: false, angle: null, dt: 0.1 }; }
-      ctx.burning = true;
-      return { thrust: true, angle: Math.atan2(ey, ex), tol: 0.1 };
-    },
-  };
-}
-// Zero-G stop: coast in, flip to retrograde once, brake to a crawl, drift the rest.
-function dockAt(x, y, flip) {
-  return {
-    control: (m, ctx) => {
-      if (m.status !== 'flying') return { done: true };
-      const s = m.ship, d = Math.hypot(x - s.x, y - s.y), v = Math.hypot(s.vx, s.vy);
-      if (!ctx.braking && d < v * flip + v * v / 1.6 + 10) ctx.braking = true;
-      if (!ctx.braking || v < 0.3) return { thrust: false, angle: ctx.braking ? Math.atan2(-s.vy, -s.vx) : null, dt: 0.1 };
-      return { thrust: true, angle: Math.atan2(-s.vy, -s.vx), tol: 0.08 };
-    },
-  };
-}
+// A debris field: one keep-out zone riding an orbit (the small debris you
+// can't make out, drawn as a cloud of specks), with a few big rocks
+// tumbling slowly inside it. look: { stretch, density } sets the cloud's
+// shape (stretch > 1 spreads it along the orbit) and how thick it is.
+const debrisField = (id, name, parent, a, phase, keepOut, seed, look) => {
+  let r = seed;
+  const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  const rocks = [0, 1, 2].map(k => ({
+    id: id + 'Rock' + k, name: 'Boulder', kind: 'rock', gm: 0, radius: 6 + Math.round(rnd() * 4), color: C.rock, noRail: true,
+    orbit: { parent: id, a: 18 + k * 9 + Math.round(rnd() * 5), n: 0.04 * (k % 2 ? -1 : 1), phase: k * 2.1 + rnd() },
+  }));
+  return [{ id, name, kind: 'rock', gm: 0, radius: 1, color: C.rock, keepOut, debris: look, orbit: { parent, a, phase } }, ...rocks];
+};
+
+// Detour: the relay's starting angle.
+const RELAY = 1.6;
+// Rubble Survey: where the field and the depot start.
+const RUBBLE = 1.96, DEPOT2 = 2.72;
 
 // Close Quarters: the depot's starting angle.
 const DEPOT = 1.6;
@@ -99,38 +91,35 @@ const levels = [
   {
     id: 'detour',
     name: 'Detour',
-    intro: 'Your tank can\'t reach the high orbit on its own, but a fuel canister circles 170 k up. It floats just above a tanker\'s keep-out zone, so the cheap climb straight up into it is closed. Aim a little higher than the canister and let it drift in under you from ahead (it glows green when your path will collect it), then push on up.',
-    objective: 'Collect the fuel canister without entering the tanker\'s keep-out zone, then orbit Terra between 350 and 410 k up.',
-    teaches: 'Is the detour worth the fuel?',
+    intro: 'The relay you need to meet shares your orbit, a little way ahead, but a debris field sits on the orbit between you: a few big rocks and a cloud of smaller ones you can\'t see. The usual way to catch up, a lower and faster orbit, takes you up into the field as you come round. Go the long way instead: climb, and let the relay lap round to you from behind.',
+    objective: 'Rendezvous with the relay (within 12 k, relative speed under 0.3 k/s) without entering the debris field.',
+    teaches: 'The long way round',
     bodies: [
       { id: 'terra', name: 'Terra', gm: 20000, radius: 50, color: C.blue },
-      { id: 'canister', name: 'Fuel', gm: 0, radius: 7, color: '#ffb35a', kind: 'fuel', pickup: true, dv: 5, orbit: { parent: 'terra', a: 220, phase: 1.6 } },
-      { id: 'tanker', name: 'Tanker', gm: 0, radius: 4, color: C.station, kind: 'station', keepOut: 22, orbit: { parent: 'canister', a: 32, n: Math.sqrt(20000 / 220 ** 3), phase: 1.6 + Math.PI } },
+      { id: 'relay', name: 'Relay', gm: 0, radius: 4, color: C.station, kind: 'station', orbit: { parent: 'terra', a: 260, phase: RELAY } },
+      ...debrisField('field', 'Debris Field', 'terra', 260, RELAY - 0.8, 55, 11, { stretch: 2.4, density: 1 }),
     ],
-    ship: ship({ start: { orbit: { body: 'terra', r: 100, angle: 0 } }, heading: 'prograde', dv: 3.5, accel: 1 }),
-    goals: [{ type: 'orbit', body: 'terra', rMin: 400, rMax: 460 }],
-    par: 7.6, bounds: 2500, tMax: 600, predict: 220, view: { x: 0, y: 0, span: 1000 },
+    ship: ship({ start: { orbit: { body: 'terra', r: 260, angle: 0 } }, heading: 'prograde', dv: 4, accel: 1 }),
+    goals: [{ type: 'rendezvous', body: 'relay', dist: 12, relVel: 0.3 }],
+    par: 2.6, bounds: 2500, tMax: 900, predict: 260, view: { x: 0, y: 0, span: 900 },
   },
   {
-    id: 'sentryfield',
-    name: 'Sentry Field',
-    intro: 'Zero gravity, and a field of sentries you may not come near: two stand still, one circles. The survey beacon has to go to the marker in the middle of the closed zone, where you can\'t follow. Line up so your path runs through the marker, drop the beacon (E), then steer clear of the zone and stop at the depot. Turning costs propellant you don\'t have much of.',
-    objective: 'Drop the beacon into the marked spot inside the closed zone, then park beside the depot (within 25 k, relative speed under 0.6 k/s) without entering any keep-out zone.',
-    teaches: 'Zero-G · keep-out zones · drops',
-    zeroG: true,
+    id: 'rubble',
+    name: 'Rubble Survey',
+    intro: 'A survey beacon has to go to the heart of a debris field, where your ship can\'t follow: the zone marks a cloud of small debris, and the big rocks inside would smash the beacon too. Climb so your path runs into the middle between the rocks, drop the beacon (E), then burn again to pass above the field and meet the depot at the top of your climb. Your dashed path is exactly where the beacon will go.',
+    objective: 'Drop the beacon into the middle of the debris field, then rendezvous with the depot (within 15 k, relative speed under 0.4 k/s) without entering the field yourself.',
+    teaches: 'Send it where you can\'t go',
     bodies: [
-      { id: 'depot', name: 'Depot', gm: 1e-6, radius: 6, color: C.station, kind: 'station', x: 900, y: 0 },
-      { id: 'closed', name: 'Closed Zone', gm: 0, radius: 3, color: '#ff8a8a', kind: 'station', keepOut: 90, x: 450, y: 0 },
-      { id: 'sentryA', name: 'Sentry A', gm: 0, radius: 4, color: C.station, kind: 'station', keepOut: 55, x: 250, y: 200 },
-      { id: 'sentryB', name: 'Sentry B', gm: 0, radius: 4, color: C.station, kind: 'station', keepOut: 55, x: 650, y: -200 },
-      { id: 'sentryC', name: 'Sentry C', gm: 0, radius: 4, color: C.station, kind: 'station', keepOut: 45, orbit: { parent: 'depot', a: 170, n: 0.03, phase: 2.2 } },
+      { id: 'terra', name: 'Terra', gm: 20000, radius: 50, color: C.blue },
+      ...debrisField('rubble', 'Debris Field', 'terra', 260, RUBBLE, 46, 29, { stretch: 1.2, density: 1.3 }),
+      { id: 'depot', name: 'Depot', gm: 0, radius: 4, color: C.station, kind: 'station', orbit: { parent: 'terra', a: 340, phase: DEPOT2 } },
     ],
-    ship: ship({ start: { free: { x: 0, y: 0 } }, heading: 0, dv: 7, accel: 1, rcs: { fuel: 5 }, cargo: [{ id: 'beacon', name: 'Beacon', mass: 0.2 }] }),
+    ship: ship({ start: { orbit: { body: 'terra', r: 140, angle: 0 } }, heading: 'prograde', dv: 6.6, accel: 1, cargo: [{ id: 'beacon', name: 'Beacon', mass: 0.2 }] }),
     goals: [
-      { type: 'reach', body: 'closed', craft: 'beacon', r: 15, label: 'Survey mark' },
-      { type: 'rendezvous', body: 'depot', dist: 25, relVel: 0.6 },
+      { type: 'reach', body: 'rubble', craft: 'beacon', r: 16, label: 'Survey mark' },
+      { type: 'rendezvous', body: 'depot', dist: 15, relVel: 0.4 },
     ],
-    par: 5.5, bounds: 2500, tMax: 1500, predict: 250, view: { x: 450, y: 0, span: 1200 }, startCam: 'overview',
+    par: 4.4, bounds: 2500, tMax: 300, predict: 260, view: { x: 0, y: 0, span: 900 },
   },
   {
     id: 'moonmaze',
@@ -189,15 +178,15 @@ proofs.debriscloud = {
 };
 
 proofs.detour = {
-  p: [3.704, 234.193, 400.25, 7.038, 399.82], scale: [0.2, 4, 10, 5, 10],
+  // Climb to a slower orbit and drift back two laps while the relay comes
+  // round from behind, round off again at the low point, then close in.
+  p: [5.356, 382.494, 477.755, 0.014, 1.442], scale: [3, 6, 10, 0.02, 0.3],
   script: (p, AP) => [
-    { wait: p[0] },
+    { wait: Math.max(0, p[0]) },
     { burn: 'pro', until: (m) => AP.orb(m, 'terra').ap >= p[1] },
-    { coast: (m) => m.collected.size > 0 || m.t > 250 },
-    { wait: Math.max(0, p[3]) },
-    { burn: 'pro', until: (m) => AP.orb(m, 'terra').ap >= p[2] },
-    { coast: (m) => !AP.orb(m, 'terra').rising },
-    { burn: 'pro', until: (m) => AP.orb(m, 'terra').pe >= p[4] },
+    { coast: (m) => m.t > p[2] && AP.orb(m, 'terra').rising },
+    { burn: 'retro', until: (m) => AP.orb(m, 'terra').ap <= 266 },
+    approach('relay', p[3], p[4]),
   ],
 };
 
@@ -223,16 +212,20 @@ proofs.closequarters = {
   ],
 };
 
-proofs.sentryfield = {
-  // Head for the survey mark, drop the beacon on the way in, swerve below
-  // the closed zone through waypoint (p[1], p[2]), then stop at the depot.
-  p: [1.5, 450, -150, 200], scale: [0.3, 40, 20, 30], opts: { turn: true, turnRate: 0.15 },
-  script: (p) => [
-    goTo(450, 0, p[0], (m) => m.ship.x > 450 - 90 - p[3]),
+proofs.rubble = {
+  // Climb so the high point lands in the middle of the field, drop the
+  // beacon on the way up, raise the high point above the field, round off
+  // at the top beside the depot and close in.
+  p: [22.123, 280.018, -4.895, 337.054, 328.777, 0.066, 0.971], scale: [2, 4, 8, 6, 8, 0.02, 0.3],
+  script: (p, AP) => [
+    { wait: Math.max(0, p[0]) },
+    { burn: 'pro', until: (m) => AP.orb(m, 'terra').ap >= p[1] },
+    { coast: (m) => m.t > p[0] + p[2] },
     { drop: true },
-    goTo(p[1], p[2], p[0], (m) => Math.hypot(m.ship.x - p[1], m.ship.y - p[2]) < 40),
-    goTo(885, -12, p[0], (m) => Math.hypot(m.ship.x - 885, m.ship.y + 12) < 120),
-    dockAt(885, -12, 25),
+    { burn: 'pro', until: (m) => AP.orb(m, 'terra').ap >= p[3] },
+    { coast: (m) => !AP.orb(m, 'terra').rising },
+    { burn: 'pro', until: (m) => AP.orb(m, 'terra').pe >= p[4] },
+    approach('depot', p[5], p[6]),
   ],
 };
 
@@ -252,14 +245,15 @@ const fails = {
     { name: 'chase it on this pass', steps: () => [{ wait: 40 }, approach('depot', 0.2, 4)] },
   ],
   detour: [
-    // Skip the canister: the tank alone runs dry on the way up.
-    { name: 'skip the canister', steps: (AP) => [
-      { burn: 'pro', until: (m) => AP.orb(m, 'terra').ap >= 430 },
-      { coast: (m) => !AP.orb(m, 'terra').rising },
-      { burn: 'pro', until: (m) => AP.orb(m, 'terra').pe >= 420 },
+    // The usual catch-up: a lower, faster orbit gains on the relay, but
+    // comes back up into the field on the way.
+    { name: 'catch up from below', steps: (AP) => [
+      { burn: 'retro', until: (m) => AP.orb(m, 'terra').pe <= 225 },
+      { coast: (m) => m.t > 60 && distTo(m, 'relay') < 60 },
+      approach('relay', 0.04, 1.2),
     ] },
-    // The cheap way up to the canister rises right through the tanker's zone.
-    { name: 'straight up into the canister', steps: (AP) => proofs.detour.script([3.0, 221, 430, 0, 420], AP) },
+    // Chase it straight along the orbit: right through the field.
+    { name: 'chase it', steps: () => [approach('relay', 0.05, 1.5)] },
   ],
   debriscloud: [
     // Coast and think about it: your high point carries you into the ring.
@@ -267,14 +261,11 @@ const fails = {
     // A full Moon Shot burn right away runs into a cloud.
     { name: 'burn for Luna at once', steps: (AP) => proofs.debriscloud.script([0, 400], AP) },
   ],
-  sentryfield: [
-    // Straight down the middle: drop on the way and keep going.
-    { name: 'straight through', opts: { turn: true, turnRate: 0.15 }, steps: () => [
-      goTo(450, 0, 1.5, (m) => m.ship.x > 260),
-      { drop: true },
-      goTo(885, -12, 1.5, (m) => Math.hypot(m.ship.x - 885, m.ship.y + 12) < 120),
-      dockAt(885, -12, 25),
-    ] },
+  rubble: [
+    // Fly in with the beacon and let it go at the last moment: you follow it in.
+    { name: 'follow it in', steps: (AP) => proofs.rubble.script([23.5, 281, 170, 281, 318, 0.028, 0.4], AP) },
+    // Aim the beacon at the field but not at the middle: it hits a big rock.
+    { name: 'aim a little high', steps: (AP) => proofs.rubble.script([23, 287, -3, 342.34, 318.503, 0.028, 0.397], AP) },
   ],
   asteroidrun: [
     { name: 'climb at once', steps: (AP) => proofs.asteroidrun.script([0, 290, 285], AP) },

@@ -36,10 +36,14 @@ combined with keep-out zones and flip burns** (turning round with a limited
 side-thruster budget). Everything builds up to that:
 
 1. **Keep Out** — zones on their own (ship only). Gentle start.
-2. **Weaving** — threading through objects: rocks and fields of zones, in
-   gravity (not zero-G, except *Sentry Field*).
+2. **Weaving** — threading through objects: rocks, debris fields and fields
+   of zones, in gravity.
 3. **Flip Burns** — side-thruster (RCS) budgets: every turn costs, flips are
-   precious. Retrograde burns need a flip.
+   precious. Retrograde burns need a flip. Spin Burn and One Flip teach it on
+   one goal; the next three add a second part that needs another planned
+   flip (a lander drop at Luna, a second station, catching Highport from
+   below), and they reuse earlier tools: drops, rendezvous, catch-up phasing,
+   guard gaps. Their proofs close on a station with `meet`, as a pilot does.
 4. **Zone Drops** — probes and spent stages with zones. Introduces zones closed
    to everything (`zone: 'all'`), so where a probe or booster drifts matters.
 5. **Grand Missions** — all of it: stages + probes + zones + flips on a budget.
@@ -64,7 +68,12 @@ in the simplest possible setting. Every mission should have one clear "aha"
 - **Rocks:** `kind: 'rock', gm: 0, radius` bodies, fixed (`x, y`) or on
   orbits; touching one crashes ship or cargo. `belt(parent, n, rMin, rMax, seed, prefix)`
   makes a ring of them. Prefer orbiting rocks in gravity.
-- **Fuel pickups:** see `test-fuel`.
+- **Debris field:** `debrisField(id, name, parent, a, phase, keepOut, seed)`
+  in `ch2.js`: one keep-out zone on an orbit with a few boulders tumbling
+  inside. The ship may not enter; dropped cargo may, but the boulders still
+  smash it.
+- No fuel pickups or zero-G: they were one-offs (see the roadmap's
+  "No one-off mechanics").
 - **RCS budget:** `rcs: { fuel: seconds }` in `ship({...})`. Default is 60 s
   (no constraint). Proofs for budget levels must use `opts: { turn: true }`
   (honest turning) and use **≤ 80%** of the budget. A budget should be about

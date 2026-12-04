@@ -68,7 +68,7 @@ const levels = [
       { id: 'calor', name: 'Calor', gm: 100000, radius: 60, color: C.sun2, kind: 'star', radiation: { rate: 0.12, at: 1200, dose: 30.6 } },
       { id: 'nyx', name: 'Nyx', gm: 20000, radius: 40, color: '#5a6b8c', orbit: { parent: 'calor', a: 1200, phase: 0 } },
     ],
-    ship: ship({ start: { orbit: { body: 'nyx', r: 110, angle: 0 } }, heading: 'prograde', dv: 21.6, accel: 1, cargo: [
+    ship: ship({ start: { orbit: { body: 'nyx', r: 110, angle: 0 } }, heading: 'prograde', dv: 24.6, accel: 1, cargo: [
       { id: 'relay', name: 'Shade relay', mass: 0.2 },
       { id: 'd1', name: 'Sat 1', mass: 0.2, dose: 10.5 }, { id: 'd2', name: 'Sat 2', mass: 0.2, dose: 10.5 }, { id: 'd3', name: 'Sat 3', mass: 0.2, dose: 10.5 },
     ] }),
@@ -117,7 +117,7 @@ const levels = [
       { id: 'kore', name: 'Kore', gm: 300, radius: 12, color: C.red, keepOut: 55, orbit: { parent: 'argus', a: 570, phase: 3.147 } },
       { id: 'tyche', name: 'Tyche', gm: 800, radius: 14, color: C.ice, spin: Math.sqrt(40800 / 720 ** 3), orbit: { parent: 'argus', a: 720, phase: 3.795 } },
     ],
-    ship: ship({ start: { orbit: { body: 'argus', r: 244.4, angle: 5.55 } }, heading: 'prograde', dv: 15.2, accel: 1, cargo: [{ id: 'probe', name: 'Lander', mass: 0.1, dose: 1 }] }),
+    ship: ship({ start: { orbit: { body: 'argus', r: 244.4, angle: 5.55 } }, heading: 'prograde', dv: 17.4, accel: 1, cargo: [{ id: 'probe', name: 'Lander', mass: 0.1, dose: 1 }] }),
     goals: [
       { type: 'orbit', body: 'tyche', rMin: 30, rMax: 87 },
       { type: 'hit', body: 'tyche', craft: 'probe', site: { angle: 3.795, width: 0.45 }, label: 'Night side' },
@@ -176,7 +176,7 @@ const levels = [
     ],
     ship: ship({ start: { conic: { body: 'lumen', pe: 150, e: 1.15, nu: -1.9, angle: 0 } }, heading: 'prograde', rcs: { fuel: 5.6 }, stack: [
       { id: 'booster', name: 'Booster', dv: 3, accel: 1.2 },
-      { name: 'Capsule', dv: 9.2, accel: 1, dry: 0.4, sprite: 'satellite' },
+      { name: 'Capsule', dv: 10.7, accel: 1, dry: 0.4, sprite: 'satellite' },
     ], cargo: [{ id: 'lark', name: 'Lark probe', mass: 0.2, dose: 2.3 }] }),
     goals: [
       { type: 'escape', body: 'lumen', craft: 'booster', r: 907.5 },
@@ -318,7 +318,7 @@ proofs.sentrypulsar = {
   // Lander: once in orbit, p[5] s after a sweep passes brake until the
   // path ends on Tyche and p[6] more, drop it, and lift the low point back
   // to p[7]. L2: fly onto it (closing speed at most p[8]).
-  p: [84, 45, 84, 30, 45, -1.25, 0.6, 50, 6, 244, 248], scale: [3, 8, 4, 5, 5, 0.1, 0.1, 3, 3, 3, 3], tol: [2, 12, 4, 5, 6, 0.15, 0.1, 3, 2, 8, 8],
+  p: [84, 45, 84, 30, 45, -1.25, 0.6, 50, 6, 226, 248, 244], scale: [3, 8, 4, 5, 5, 0.1, 0.1, 3, 3, 3, 3, 3], tol: [2, 12, 4, 5, 6, 0.15, 0.1, 3, 2, 8, 8, 4],
   script: (p, AP) => [
     { wait: Math.max(0, p[0]) },
     { burn: 'pro', rel: 'argus', until: (m, c) => {
@@ -341,12 +341,13 @@ proofs.sentrypulsar = {
     { drop: true },
     { burn: (m) => { const o = AP.orb(m, 'tyche'); return o.theta + m._lift * Math.PI / 2; }, until: (m) => { const o = AP.orb(m, 'tyche'); return o.dir === m._lift && o.pe >= Math.min(p[7], o.r - 1.5); } },
     // Home: p[8] s after the landing, brake (against Argus) until the
-    // path's low point is p[9]; at the low point brake until the high point
-    // is p[10].
+    // path's low point is roughly p[9] (a quick aim under the lane, while
+    // Tyche still pulls on you), trim it onto the lane (p[11]) once clear of
+    // Tyche, and at the low point brake until the high point is p[10].
     { coast: (m, c) => { if (m.goalIndex < 2) return false; const o = AP.orb(m, 'tyche'), q = bodyPt('tyche')(m); if (c.tl == null && Math.cos(o.pro - Math.atan2(q.vy, q.vx)) < -0.95) c.tl = m.t; return c.tl != null && m.t - c.tl >= p[8]; } },
     { burn: 'retro', rel: 'argus', until: (m, c) => { if (c.tc != null && m.t - c.tc < 0.05) return false; c.tc = m.t; return predMin(m, 'argus', 250) <= p[9]; } },
     { coast: (m) => dist(m, 'tyche') > 150 },
-    fixLow('argus', p[9], 4, 250, AP),
+    fixLow('argus', p[11], 4, 250, AP),
     { coast: (m) => { const o = AP.orb(m, 'argus'); return o.r < 300 && o.rising; } },
     { burn: 'retro', rel: 'argus', until: (m) => { const o = AP.orb(m, 'argus'); return o.ap <= Math.max(p[10], o.r + 1.5); } },
   ],
