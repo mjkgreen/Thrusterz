@@ -81,8 +81,11 @@ below the size at which a naive plan wins (Sunburn's at 1.3 × par, Patrol
 Shift's at 1.4 ×). World 4 also caps it from the other side:
 `tools/w4/robust.js` wants an average player to win at most 35%, which
 holds Wrong Way Round at 1.10 × and Pocket, Needle Dive and Retro Whirl at
-their original tanks; Sentry Pulsar stops at 1.14 ×, where a naive plan
-would win at 1.2 ×.
+their original tanks. When a naive plan starts winning only because the
+tank grew, fix the mission so the naive plan fails for its real reason:
+Sentry Pulsar's "skip the low-point trim" landed 1 k from the band, so
+its proof now aims home roughly and trims onto the lane, and skipping the
+trim fails on dose at any tank (it is at 1.2 ×).
 
 ## The record's format
 

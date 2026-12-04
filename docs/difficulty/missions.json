@@ -3229,13 +3229,13 @@
    "chapter": 5,
    "label": "4·5",
    "fingerprint": {
-    "level": "1ooc1l1",
-    "proof": "1wq1om7",
+    "level": "19foayu",
+    "proof": "jk2n4b",
     "model": "cwq8ul"
    },
    "measures": {
-    "tankPerPar": 1.1448,
-    "windowLoss": 0.875,
+    "tankPerPar": 1.2,
+    "windowLoss": 0.7917,
     "steps": 10,
     "goals": 3,
     "constraints": [
@@ -3245,20 +3245,21 @@
     ],
     "unstable": false,
     "plan": [
-     84.2321,
-     47.4457,
-     84.0633,
-     30.1877,
-     44.0232,
-     -1.2943,
-     0.6075,
-     49.1237,
-     4.6634,
-     242.993,
-     248.6458
+     82.5373,
+     48.315,
+     85.24,
+     31.3221,
+     45.2633,
+     -1.23,
+     0.5603,
+     50.2,
+     6.9849,
+     225.0489,
+     249.3693,
+     244.3429
     ]
    },
-   "score": 76.8
+   "score": 73.75
   },
   "pulsarsupply": {
    "name": "Pulsar Supply Run",
