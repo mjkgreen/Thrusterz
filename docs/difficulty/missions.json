@@ -1051,13 +1051,13 @@
    "chapter": 2,
    "label": "2·2",
    "fingerprint": {
-    "level": "ca1t7r",
+    "level": "x0nlby",
     "proof": "1tj9smt",
     "model": "cwq8ul"
    },
    "measures": {
-    "tankPerPar": 1.0625,
-    "windowLoss": 0.9167,
+    "tankPerPar": 1.2,
+    "windowLoss": 1,
     "steps": 11,
     "goals": 2,
     "constraints": [],
@@ -1071,7 +1071,7 @@
      289.5772
     ]
    },
-   "score": 65.1
+   "score": 63.33
   },
   "threestages": {
    "name": "Three Stages",
@@ -2447,12 +2447,12 @@
    "chapter": 1,
    "label": "4·1",
    "fingerprint": {
-    "level": "hw4dsg",
+    "level": "1izugem",
     "proof": "1pcxy1z",
     "model": "cwq8ul"
    },
    "measures": {
-    "tankPerPar": 1.0761,
+    "tankPerPar": 1.1957,
     "windowLoss": 0.7917,
     "steps": 3,
     "goals": 2,
@@ -2467,7 +2467,7 @@
      767
     ]
    },
-   "score": 51.73
+   "score": 48.74
   },
   "sendrelease": {
    "name": "Send and Release",
@@ -2475,13 +2475,13 @@
    "chapter": 1,
    "label": "4·1",
    "fingerprint": {
-    "level": "295n7s",
+    "level": "1pmoedj",
     "proof": "iavsej",
     "model": "cwq8ul"
    },
    "measures": {
-    "tankPerPar": 1.1475,
-    "windowLoss": 0.5833,
+    "tankPerPar": 1.2459,
+    "windowLoss": 0.625,
     "steps": 3,
     "goals": 2,
     "constraints": [
@@ -2497,7 +2497,7 @@
      -1.3
     ]
    },
-   "score": 59.53
+   "score": 57.9
   },
   "hotbooster": {
    "name": "Hot Booster",
@@ -2505,12 +2505,12 @@
    "chapter": 1,
    "label": "4·1",
    "fingerprint": {
-    "level": "14qzpcy",
+    "level": "urqb04",
     "proof": "evchya",
     "model": "cwq8ul"
    },
    "measures": {
-    "tankPerPar": 1.1014,
+    "tankPerPar": 1.2029,
     "windowLoss": 0.7917,
     "steps": 5,
     "goals": 3,
@@ -2528,7 +2528,7 @@
      1190.9765
     ]
    },
-   "score": 67.64
+   "score": 65.11
   },
   "retrorelay": {
    "name": "Retrograde Relay",
@@ -2536,13 +2536,13 @@
    "chapter": 1,
    "label": "4·1",
    "fingerprint": {
-    "level": "brdxk4",
+    "level": "d215sq",
     "proof": "vquwmu",
     "model": "cwq8ul"
    },
    "measures": {
-    "tankPerPar": 1.0714,
-    "windowLoss": 0.3333,
+    "tankPerPar": 1.2,
+    "windowLoss": 0.2917,
     "steps": 7,
     "goals": 3,
     "constraints": [
@@ -2550,15 +2550,15 @@
     ],
     "unstable": true,
     "plan": [
-     1.75,
-     999.4048,
-     2.1663,
-     221.8533,
-     425.92,
-     419.6326
+     1.139,
+     995.5287,
+     2.3113,
+     220.4023,
+     428.8182,
+     420.1209
     ]
    },
-   "score": 67.44
+   "score": 63.39
   },
   "patrolshift": {
    "name": "Patrol Shift",
@@ -2566,13 +2566,13 @@
    "chapter": 1,
    "label": "4·1",
    "fingerprint": {
-    "level": "1gc6ehx",
+    "level": "uq8q3h",
     "proof": "15xlym8",
     "model": "cwq8ul"
    },
    "measures": {
-    "tankPerPar": 1.0833,
-    "windowLoss": 0.0417,
+    "tankPerPar": 1.2083,
+    "windowLoss": 0,
     "steps": 8,
     "goals": 2,
     "constraints": [
@@ -2588,7 +2588,7 @@
      614
     ]
    },
-   "score": 54.58
+   "score": 50.63
   },
   "solarsurvey": {
    "name": "Solar Survey",
@@ -2596,13 +2596,13 @@
    "chapter": 1,
    "label": "4·1",
    "fingerprint": {
-    "level": "1xdgj5a",
+    "level": "19x737m",
     "proof": "s7naf5",
     "model": "cwq8ul"
    },
    "measures": {
-    "tankPerPar": 1.0625,
-    "windowLoss": 0.625,
+    "tankPerPar": 1.2031,
+    "windowLoss": 0.6667,
     "steps": 10,
     "goals": 3,
     "constraints": [
@@ -2611,15 +2611,15 @@
     ],
     "unstable": true,
     "plan": [
-     411.7625,
-     202.1999,
-     217.1084,
-     845.5465,
-     821.1949,
-     4.7049
+     411.826,
+     202.968,
+     216.8804,
+     842.0002,
+     818.7397,
+     4.4482
     ]
    },
-   "score": 80.1
+   "score": 77.42
   },
   "shadedrop": {
    "name": "Shade Drop",

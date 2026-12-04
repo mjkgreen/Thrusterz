@@ -124,7 +124,7 @@ const levels = [
     bodies: [
       { id: 'ardent', name: 'Ardent', gm: 40000, radius: 45, color: C.sun, kind: 'star', radiation: { rate: 0.6, at: 300, dose: 160 } },
     ],
-    ship: ship({ start: { orbit: { body: 'ardent', r: 240, angle: 0 } }, heading: 'retrograde', dv: 9.9, accel: 1 }),
+    ship: ship({ start: { orbit: { body: 'ardent', r: 240, angle: 0 } }, heading: 'retrograde', dv: 11, accel: 1 }),
     goals: [
       { type: 'reach', body: 'ardent', r: 145, label: 'Corona sample' },
       { type: 'orbit', body: 'ardent', rMin: 745, rMax: 805, label: 'Cool parking orbit' },
@@ -141,7 +141,7 @@ const levels = [
       { id: 'pyra', name: 'Pyra', gm: 40000, radius: 40, color: C.sun2, kind: 'star', radiation: { rate: 1, at: 300, dose: 16 } },
       { id: 'cinder', name: 'Cinder', gm: 60, radius: 9, color: C.red, orbit: { parent: 'pyra', a: 150, phase: 3.45 } },
     ],
-    ship: ship({ start: { conic: { body: 'pyra', pe: 110, e: 0.85, nu: -2.85, angle: 0 } }, heading: 'prograde', dv: 7, accel: 1, cargo: [{ id: 'sundrop', name: 'Sundrop', mass: 0.3, dose: 55 }] }),
+    ship: ship({ start: { conic: { body: 'pyra', pe: 110, e: 0.85, nu: -2.85, angle: 0 } }, heading: 'prograde', dv: 7.6, accel: 1, cargo: [{ id: 'sundrop', name: 'Sundrop', mass: 0.3, dose: 55 }] }),
     goals: [
       { type: 'hit', body: 'cinder', craft: 'sundrop' },
       { type: 'orbit', body: 'pyra', rMin: 840, rMax: 2040, label: 'Cool orbit' },
@@ -161,7 +161,7 @@ const levels = [
     ],
     ship: ship({ start: { orbit: { body: 'kiln', r: 600, angle: 0 } }, heading: 'retrograde', stack: [
       { id: 'booster', name: 'Booster', dv: 5.8, accel: 0.15 },
-      { name: 'Sunskipper', dv: 9.4, accel: 1.5, dry: 0.4 },
+      { name: 'Sunskipper', dv: 10.8, accel: 1.5, dry: 0.4 },
     ] }),
     goals: [
       { type: 'reach', x: -110, y: 0, r: 5, label: 'Corona sample' },
@@ -180,7 +180,7 @@ const levels = [
       { id: 'brand', name: 'Brand', gm: 40000, radius: 45, color: C.sun2, kind: 'star', radiation: { rate: 1, at: 300, dose: 260 } },
       { id: 'tern', name: 'Relay Tern', gm: 0, radius: 4, color: C.station, kind: 'station', orbit: { parent: 'brand', a: 220, dir: -1, phase: 6.1248 } },
     ],
-    ship: ship({ start: { conic: { body: 'brand', pe: 600, e: 1.1, nu: -1.2, angle: 2.4, dir: -1 } }, heading: 'retrograde', dv: 15, accel: 1.5 }),
+    ship: ship({ start: { conic: { body: 'brand', pe: 600, e: 1.1, nu: -1.2, angle: 2.4, dir: -1 } }, heading: 'retrograde', dv: 16.8, accel: 1.5 }),
     goals: [
       { type: 'orbit', body: 'brand', rMin: 200, rMax: 1100, label: 'Capture' },
       { type: 'rendezvous', body: 'tern', dist: 12, relVel: 0.5 },
@@ -201,7 +201,7 @@ const levels = [
       { id: 'pat2', name: 'Patrol 2', gm: 0, radius: 4, color: C.station, kind: 'station', keepOut: 40, orbit: { parent: 'forge', a: 700, dir: -1, phase: 1.8 + 2 * Math.PI / 3 } },
       { id: 'pat3', name: 'Patrol 3', gm: 0, radius: 4, color: C.station, kind: 'station', keepOut: 40, orbit: { parent: 'forge', a: 700, dir: -1, phase: 1.8 + 4 * Math.PI / 3 } },
     ],
-    ship: ship({ start: { orbit: { body: 'forge', r: 500, angle: 0 } }, heading: 'prograde', dv: 5.2, accel: 1 }),
+    ship: ship({ start: { orbit: { body: 'forge', r: 500, angle: 0 } }, heading: 'prograde', dv: 5.8, accel: 1 }),
     goals: [
       { type: 'rendezvous', body: 'outpost', dist: 15, relVel: 0.6 },
       { type: 'orbit', body: 'forge', rMin: 604, rMax: 632, label: 'Inner lane' },
@@ -217,7 +217,7 @@ const levels = [
     bodies: [
       { id: 'lumen', name: 'Lumen', gm: 40000, radius: 45, color: '#fff1b0', kind: 'star', radiation: { rate: 0.5, at: 300, dose: 242 } },
     ],
-    ship: ship({ start: { conic: { body: 'lumen', pe: 210, e: 0.3115, nu: 2.5, angle: 0 } }, heading: 'prograde', dv: 13.6, accel: 1, cargo: [
+    ship: ship({ start: { conic: { body: 'lumen', pe: 210, e: 0.3115, nu: 2.5, angle: 0 } }, heading: 'prograde', dv: 15.4, accel: 1, cargo: [
       { id: 'sv1', name: 'Survey 1', mass: 0.2, dose: 192 }, { id: 'sv2', name: 'Survey 2', mass: 0.2, dose: 192 }, { id: 'sv3', name: 'Survey 3', mass: 0.2, dose: 192 },
     ] }),
     goals: [

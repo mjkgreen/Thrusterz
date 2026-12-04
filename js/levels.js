@@ -782,7 +782,7 @@
       bodies: [
         { id: 'terra', name: 'Terra', gm: 20000, radius: 50, color: C.blue },
       ],
-      ship: ship({ start: { orbit: { body: 'terra', r: 120, angle: 0 } }, heading: 'prograde', dv: 8.5, accel: 1, cargo: [
+      ship: ship({ start: { orbit: { body: 'terra', r: 120, angle: 0 } }, heading: 'prograde', dv: 9.6, accel: 1, cargo: [
         { id: 's1', name: 'Sat 1', mass: 0.2 }, { id: 's2', name: 'Sat 2', mass: 0.2 }, { id: 's3', name: 'Sat 3', mass: 0.2 },
       ] }),
       goals: [
@@ -4804,8 +4804,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 1.6912344723492625,
-            "thrust": 2.6912344723492625,
+            "fuel": 2.0041660239464334,
+            "thrust": 3.0041660239464334,
             "ve": 10
           }
         ],
@@ -4889,8 +4889,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 1.3178785197116196,
-            "thrust": 2.6178785197116197,
+            "fuel": 1.479759086645864,
+            "thrust": 2.779759086645864,
             "ve": 10
           }
         ],
@@ -4997,16 +4997,16 @@
             "name": "Booster",
             "sprite": "booster",
             "dryMass": 1,
-            "fuel": 1.5909359414752284,
-            "thrust": 0.5422392763210405,
+            "fuel": 1.7118909481026232,
+            "thrust": 0.5834644152793249,
             "ve": 10
           },
           {
             "name": "Sunskipper",
             "sprite": "satellite",
             "dryMass": 0.4,
-            "fuel": 0.6239925673317087,
-            "thrust": 1.5359888509975632,
+            "fuel": 0.7778718204262095,
+            "thrust": 1.7668077306393144,
             "ve": 10
           }
         ],
@@ -5100,8 +5100,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 3.4816890703380645,
-            "thrust": 6.722533605507097,
+            "fuel": 4.365555971121975,
+            "thrust": 8.048333956682963,
             "ve": 10
           }
         ],
@@ -5237,8 +5237,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 0.6820276496988864,
-            "thrust": 1.6820276496988864,
+            "fuel": 0.7860384307500734,
+            "thrust": 1.7860384307500734,
             "ve": 10
           }
         ],
@@ -5310,8 +5310,8 @@
         "stages": [
           {
             "dryMass": 1,
-            "fuel": 4.6339092828723425,
-            "thrust": 6.233909282872343,
+            "fuel": 5.863344433581002,
+            "thrust": 7.4633444335810015,
             "ve": 10
           }
         ],
