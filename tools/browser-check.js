@@ -35,18 +35,7 @@ setTimeout(() => {
   URL = 'http://127.0.0.1:' + server.address().port + '/index.html';
   // BROWSER=webkit runs the same checks in Safari's engine (where installed).
   const engine = process.env.BROWSER === 'webkit' ? 'webkit' : 'chromium';
-  // WebKit on Linux draws canvases on the GPU through Skia, and with no GPU
-  // (CI's container, Mesa's software GL) that path now and then dies on an
-  // internal assertion while making a canvas's GPU buffer: the page's
-  // process is killed with SIGILL (backtrace: LayerFlushTimerFired ->
-  // ImageBufferSkiaAcceleratedBackend::create -> Skia GL). The game makes a
-  // fresh backdrop canvas for every mission, so a run of 140 missions hit it
-  // most times, at a random mission. Skia's CPU renderer is the same engine
-  // without that GPU path (Safari itself draws with CoreGraphics, not Skia).
-  const launch = engine === 'chromium'
-    ? (process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
-    : { env: { ...process.env, WEBKIT_SKIA_ENABLE_CPU_RENDERING: '1' } };
-  const browser = await playwright[engine].launch(launch);
+  const browser = await playwright[engine].launch(engine === 'chromium' && process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   console.log('engine: ' + engine);
   const errors = [];
   const watch = (p) => {
