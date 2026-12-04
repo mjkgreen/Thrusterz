@@ -1,6 +1,6 @@
 {
   "name": "thrusterz",
-  "version": "0.1.0",
+  "version": "1.3.1",
   "private": true,
   "description": "Orbital mechanics flight game — pilot a rocket with a main engine and side thrusters under real gravity.",
   "scripts": {
