@@ -209,7 +209,7 @@
   <div id="world-grid" class="level-grid"></div>
   <div class="menu-foot">
     <button id="btn-hangar-menu" class="ghost">Hangar<span id="hangar-new" class="newtag hidden">New</span></button>
-    <button id="btn-shop-menu" class="ghost">Shop</button>
+    <button id="btn-shop-menu" class="ghost">Shop<span id="menu-bux" class="menu-bux"></span></button>
     <button id="btn-boards-menu" class="ghost online-only">Leaderboards</button>
     <button id="btn-help-menu" class="ghost">Controls</button>
     <button id="btn-settings-menu" class="ghost">Settings</button>
@@ -321,8 +321,9 @@
 <div id="shop" class="screen hidden">
   <div class="card hangar-card">
     <div class="eyebrow">Shop</div>
-    <h1>Shop</h1>
-    <p class="small">Every mission is free, and every world opens with stars. The Shop sells extra looks for your rocket, and opens a world early if you'd rather not wait. One-off purchases: no ads, no loot boxes, nothing that changes how your rocket flies.</p>
+    <div class="shop-head"><h1>Shop</h1><span class="bux-bal" id="shop-bal">✦ 0</span><button id="btn-shop-getbux" class="ghost">Get STARBUX</button></div>
+    <p class="small">Every mission is free, and every world opens with stars. Spend STARBUX on extra looks for your rocket, or to open a world early. No ads, no loot boxes, nothing that changes how your rocket flies.</p>
+    <p class="small" id="shop-earn"></p>
     <div class="hg-h">Skins</div>
     <div id="shop-skins" class="skin-grid"></div>
     <div class="hg-h gold-h">Gold</div>
@@ -330,9 +331,11 @@
     <div id="shop-gold" class="skin-grid"></div>
     <div class="hg-h">Worlds</div>
     <div id="shop-worlds" class="skin-grid"></div>
+    <div class="hg-h bux-h">Get STARBUX</div>
+    <div id="shop-packs" class="skin-grid"></div>
     <p class="small" id="shop-note"></p>
     <p class="small" id="shop-status"></p>
-    <div class="buttons"><button id="btn-shop-restore" class="ghost">Restore purchases</button><button id="btn-shop-close" class="primary">Done</button></div>
+    <div class="buttons"><button id="btn-shop-close" class="primary">Done</button></div>
   </div>
 </div>
 
@@ -464,6 +467,7 @@
 <script src="js/replay.js"></script>
 <script src="js/sync.js"></script>
 <script src="js/skins.js"></script>
+<script src="js/economy.js"></script>
 <script src="js/online.js"></script>
 <script src="js/game.js"></script>
 </body>

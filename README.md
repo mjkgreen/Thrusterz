@@ -90,9 +90,11 @@ you do it, and stops appearing after you've mastered it.
   trails and thruster puffs. Pick them in the **Hangar** on the menu. Your
   rocket shows beside your name on the leaderboards, and the server only shows
   skins it has granted, so they can't be faked. Skins are looks only.
-- **Shop** — optional one-off App Store purchases: extra skins, and opening a
-  world before you have its stars. Every mission stays free. See
-  [docs/SHOP.md](docs/SHOP.md); `?shopdev` on a local server buys for free.
+- **Shop and STARBUX** — the Shop sells extra skins and early world openings
+  for STARBUX, the in-game currency (`js/economy.js`). Pilots earn STARBUX by
+  flying (first clears, stars, finished worlds) and can buy packs of it from
+  the App Store, the only in-app purchases. Every mission stays free. See
+  [docs/SHOP.md](docs/SHOP.md); `?shopdev` on a local server buys packs for free.
   par, speed, and flying without gyro assist. Personal bests are saved locally.
 - **Stages** (World 2) — rockets are stacks of stages, each with its own
   tank and engine, and each stage's Δv counts everything above it. `E` /

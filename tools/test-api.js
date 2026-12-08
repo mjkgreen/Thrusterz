@@ -194,23 +194,55 @@ function signedTxn(payload, pki) {
   // test makes its own root, intermediate and leaf (with Apple's OIDs).
   const pki = makeTestPki();
   process.env.APPLE_ROOT_SHA256 = pki.rootSha;
-  const txn = (fields, chain = pki) => signedTxn(Object.assign({ bundleId: 'com.thrusterz.app', productId: 'com.thrusterz.app.hull.tiger', transactionId: '2000001', originalTransactionId: '2000001', type: 'Non-Consumable', signedDate: Date.now() }, fields), chain);
+  const Economy = require('../js/economy.js');
+  const PACK1 = 'com.thrusterz.app.starbux.tier1', PACK2 = 'com.thrusterz.app.starbux.tier2';
+  const txn = (fields, chain = pki) => signedTxn(Object.assign({ bundleId: 'com.thrusterz.app', productId: PACK1, transactionId: '2000001', originalTransactionId: '2000001', type: 'Consumable', signedDate: Date.now() }, fields), chain);
+  const bal = async (tok) => (await call('GET', 'player', null, tok)).body.player.bux;
+
+  // STARBUX for flying: paid once per verified star, never twice.
+  const vsB = (await store.get('vstars:' + b.body.player.id)) || {};
+  const startB = await bal(b.body.token);
+  check('flying earns STARBUX from verified stars', startB === Economy.flightBux(vsB, LEVELS) && startB > 0, JSON.stringify({ startB, vsB }));
+  const balA = await bal(tokA);
+  check('a world cleared pays its bonus', balA === Economy.flightBux((await store.get('vstars:' + a.body.player.id)), LEVELS) && balA >= Economy.EARN.worldClear, String(balA));
+  const flyAgain = await call('POST', 'runs', { log: win.log }, tokA);
+  check('flying the same mission again pays nothing more', flyAgain.status === 200 && flyAgain.body.bux.earned === 0 && flyAgain.body.bux.balance === balA, JSON.stringify(flyAgain.body.bux));
+
+  // Buying STARBUX: signed App Store transactions, checked against a pinned
+  // root. The test makes its own root, intermediate and leaf (with Apple's OIDs).
   check('purchases need an account', (await call('POST', 'purchase', { transactions: [txn({})] })).status === 401);
   const buy = await call('POST', 'purchase', { transactions: [txn({})] }, b.body.token);
-  check('a signed purchase is verified and owned', buy.status === 200 && buy.body.player.owns.includes('com.thrusterz.app.hull.tiger') && buy.body.player.skins.includes('tiger'), JSON.stringify(buy.body));
+  check('a signed STARBUX pack is verified and credited', buy.status === 200 && buy.body.credited === Economy.PACK[PACK1].bux && buy.body.player.bux === startB + Economy.PACK[PACK1].bux && buy.body.claimed[0] === '2000001', JSON.stringify(buy.body));
+  const twice = await call('POST', 'purchase', { transactions: [txn({})] }, b.body.token);
+  check('the same transaction is never credited twice', twice.status === 200 && twice.body.credited === 0 && twice.body.claimed[0] === '2000001' && twice.body.player.bux === buy.body.player.bux, JSON.stringify(twice.body));
+  check('another account cannot claim it again', (await call('POST', 'purchase', { transactions: [txn({})] }, tokA)).body.credited === 0);
+  const forgedTxn = txn({}).split('.'); forgedTxn[1] = Buffer.from(JSON.stringify({ bundleId: 'com.thrusterz.app', productId: 'com.thrusterz.app.starbux.tier4', transactionId: '9', signedDate: Date.now() })).toString('base64url');
+  check('an edited transaction is refused', (await call('POST', 'purchase', { transactions: [forgedTxn.join('.')] }, b.body.token)).status === 422);
+  check('a purchase for another app is refused', (await call('POST', 'purchase', { transactions: [txn({ bundleId: 'com.other.app', transactionId: '3' })] }, b.body.token)).status === 422);
+  check('a refunded purchase is refused', (await call('POST', 'purchase', { transactions: [txn({ revocationDate: Date.now(), transactionId: '4' })] }, b.body.token)).status === 422);
+  check('an unknown product is refused', (await call('POST', 'purchase', { transactions: [txn({ productId: 'com.thrusterz.app.free.money', transactionId: '5' })] }, b.body.token)).status === 422);
+  const other = makeTestPki();
+  check('a chain not ending at the pinned root is refused', (await call('POST', 'purchase', { transactions: [txn({ transactionId: '6' }, other)] }, b.body.token)).status === 422);
+  check('certificates without the App Store OIDs are refused', (await call('POST', 'purchase', { transactions: [txn({ transactionId: '7' }, makeTestPki({ oids: false, root: pki }))] }, b.body.token)).status === 422);
+  const big = await call('POST', 'purchase', { transactions: [txn({ productId: PACK2, transactionId: '2000002', originalTransactionId: '2000002' })] }, b.body.token);
+  check('a second purchase of a pack is credited too', big.body.credited === Economy.PACK[PACK2].bux, JSON.stringify(big.body));
+
+  // Spending STARBUX in the Shop.
+  const before = big.body.player.bux;
+  const tiger = await call('POST', 'purchase', { item: 'tiger' }, b.body.token);
+  check('a skin bought with STARBUX is owned and paid for', tiger.status === 200 && tiger.body.player.skins.includes('tiger') && tiger.body.player.bux === before - Economy.priceOf('tiger'), JSON.stringify(tiger.body));
+  check('a skin cannot be bought twice', (await call('POST', 'purchase', { item: 'tiger' }, b.body.token)).status === 409);
+  check('earned skins are not for sale', (await call('POST', 'purchase', { item: 'checker' }, b.body.token)).status === 404 && (await call('POST', 'purchase', { item: '__proto__' }, b.body.token)).status === 404);
+  const poor = await call('POST', 'purchase', { item: 'gold' }, tokA);
+  check('a skin you cannot afford is refused, and costs nothing', poor.status === 402 && (await bal(tokA)) === balA, JSON.stringify(poor.body));
   await call('PATCH', 'player', { look: { hull: 'tiger' } }, b.body.token);
   lb = await call('GET', 'board', null, tokA, { level: 'deorbit', kind: 'score' });
   check('a bought skin shows on the leaderboard', look(lb.body, b.body.player.id).hull === 'tiger', JSON.stringify(look(lb.body, b.body.player.id)));
-  const forgedTxn = txn({}).split('.'); forgedTxn[1] = Buffer.from(JSON.stringify({ bundleId: 'com.thrusterz.app', productId: 'com.thrusterz.app.world.all', signedDate: Date.now() })).toString('base64url');
-  check('an edited transaction is refused', (await call('POST', 'purchase', { transactions: [forgedTxn.join('.')] }, b.body.token)).status === 422);
-  check('a purchase for another app is refused', (await call('POST', 'purchase', { transactions: [txn({ bundleId: 'com.other.app' })] }, b.body.token)).status === 422);
-  check('a refunded purchase is refused', (await call('POST', 'purchase', { transactions: [txn({ revocationDate: Date.now() })] }, b.body.token)).status === 422);
-  check('an unknown product is refused', (await call('POST', 'purchase', { transactions: [txn({ productId: 'com.thrusterz.app.free.money' })] }, b.body.token)).status === 422);
-  const other = makeTestPki();
-  check('a chain not ending at the pinned root is refused', (await call('POST', 'purchase', { transactions: [txn({}, other)] }, b.body.token)).status === 422);
-  check('certificates without the App Store OIDs are refused', (await call('POST', 'purchase', { transactions: [txn({}, makeTestPki({ oids: false, root: pki }))] }, b.body.token)).status === 422);
-  const dev = await call('POST', 'purchase', { dev: 'com.thrusterz.app.world.all' }, b.body.token);
-  check('test purchases work on a local server', dev.status === 200 && dev.body.player.owns.includes('com.thrusterz.app.world.all'));
+  const w2 = await call('POST', 'purchase', { item: 'world.2' }, b.body.token);
+  check('a world can be opened early with STARBUX', w2.status === 200 && w2.body.player.owns.includes('world.2') && w2.body.player.bux === tiger.body.player.bux - Economy.WORLD_PRICE, JSON.stringify(w2.body));
+  check('world 1 is not for sale', (await call('POST', 'purchase', { item: 'world.1' }, b.body.token)).status === 404);
+  const dev = await call('POST', 'purchase', { dev: PACK1 }, b.body.token);
+  check('test purchases work on a local server', dev.status === 200 && dev.body.credited === Economy.PACK[PACK1].bux);
   check('test purchases of unknown products are refused', (await call('POST', 'purchase', { dev: 'nope' }, b.body.token)).status === 404);
 
   // Reporting a pilot name: once per reporter; three different reporters

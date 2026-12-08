@@ -143,20 +143,11 @@ export default function App() {
           if (iap.current.buying.get(String(msg.sku)) === msg.id) { iap.current.buying.delete(String(msg.sku)); reply(msg.id, false, (e && e.message) || 'Purchase failed'); }
         }
         break;
-      case 'iapRestore':
-        try {
-          await iap.current.ready;
-          await IAP.restorePurchases().catch(() => {});
-          const list = await IAP.getAvailablePurchases();
-          const owned = (list || []).filter(p => p.purchaseToken);
-          for (const p of owned) iap.current.held.set(p.id, p);
-          reply(msg.id, true, owned.map(signed));
-        } catch (e) { reply(msg.id, false, (e && e.message) || 'Restore failed'); }
-        break;
       case 'iapFinish': {
-        // The server has the purchase: tell StoreKit we're done with it.
+        // The server has credited the STARBUX: tell StoreKit we're done with
+        // it. Packs are consumables, so finishing lets the pilot buy again.
         const p = iap.current.held.get(msg.transactionId);
-        if (p) { iap.current.held.delete(msg.transactionId); IAP.finishTransaction({ purchase: p, isConsumable: false }).catch(() => {}); }
+        if (p) { iap.current.held.delete(msg.transactionId); IAP.finishTransaction({ purchase: p, isConsumable: true }).catch(() => {}); }
         break;
       }
       case 'open':

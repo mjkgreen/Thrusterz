@@ -812,6 +812,27 @@ html.short #hangar-preview { height: 70px; }
 .skin-tile.shop.locked .sk-state { color: var(--gold); }
 #world-info .wi-shop { display: inline-block; margin: 6px 0 0 12px; padding: 6px 12px; border-radius: 9px; border: 1px solid rgba(255, 209, 102, 0.5); background: rgba(255, 209, 102, 0.08); color: var(--gold); font: 700 13px var(--sans); cursor: pointer; }
 .hg-h.gold-h { color: var(--gold); }
+/* STARBUX */
+.shop-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.shop-head h1 { margin-right: auto; }
+.bux-bal { padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(124, 247, 212, 0.5); background: rgba(124, 247, 212, 0.1); color: var(--accent); font: 800 18px var(--mono); white-space: nowrap; }
+#btn-shop-getbux { padding: 6px 12px; font-size: 13px; }
+.hg-h.bux-h { color: var(--accent); }
+.menu-bux { margin-left: 8px; color: var(--accent); font: 700 12px var(--mono); }
+.menu-bux:empty { display: none; }
+#res-online .bux-earned { display: block; margin-top: 4px; color: var(--accent); font-weight: 700; }
+.rarity { font: 700 10px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.rarity.r-common { color: #b9c4dc; }
+.rarity.r-rare { color: #6ab8ff; }
+.rarity.r-epic { color: #c08cff; }
+.rarity.r-legendary { color: var(--gold); }
+.shop-tile .buy.short:not(:disabled) { border-color: var(--panel-border); background: rgba(255, 255, 255, 0.04); color: var(--muted); }
+.shop-tile .buy.confirm { border-color: var(--gold); background: rgba(255, 209, 102, 0.2); color: var(--gold); }
+.shop-tile.pack { align-items: center; text-align: center; padding-top: 28px; border-color: rgba(124, 247, 212, 0.35); background: rgba(124, 247, 212, 0.05); }
+.shop-tile.pack .sk-name { margin-bottom: 8px; color: var(--muted); font-size: 13px; }
+.pack-amt { font: 800 24px var(--mono); color: var(--accent); }
+.shop-tile.pack .pack-tag { top: 8px; right: 8px; background: var(--gold); color: #3a2800; }
+
 .shop-tile.gold { border-color: rgba(255, 209, 102, 0.55); background: linear-gradient(160deg, rgba(255, 215, 110, 0.12), rgba(255, 255, 255, 0.02) 60%); }
 .shop-tile.gold .sk-name { color: var(--gold); }
 .shop-tile.gold .buy:not(:disabled) { border-color: rgba(255, 209, 102, 0.7); background: rgba(255, 209, 102, 0.16); }

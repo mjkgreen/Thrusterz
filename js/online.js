@@ -119,6 +119,12 @@
 
   // ------------------------------------------------------------ runs
   // Every win is queued, then submitted; the server re-flies it and ranks it.
+  // A verified run reports the pilot's STARBUX balance (flying pays some).
+  function noteBux(r) {
+    const p = state.account && state.account.player;
+    if (r && r.bux && p && p.bux !== r.bux.balance) saveAccount(Object.assign({}, state.account, { player: Object.assign({}, p, { bux: r.bux.balance }) }));
+  }
+
   async function submitRun(log) {
     if (apiBase() == null) return { queued: false, unavailable: true };
     state.queue.push(log);
@@ -129,6 +135,7 @@
         await ensureAccount();
         const r = await api('POST', 'runs', { log });
         state.queue = state.queue.filter(x => x !== log); Store.set(QUEUE, state.queue);
+        noteBux(r);
         return r;
       });
     } catch (e) {
@@ -139,7 +146,7 @@
 
   async function flushRuns() {
     for (const log of state.queue.slice()) {
-      try { await api('POST', 'runs', { log }); } catch (e) { if (e.offline) return; }
+      try { noteBux(await api('POST', 'runs', { log })); } catch (e) { if (e.offline) return; }
       state.queue = state.queue.filter(x => x !== log); Store.set(QUEUE, state.queue);
     }
   }
@@ -176,20 +183,26 @@
   const setLook = () => (apiBase() == null ? Promise.resolve() : guard(async () => { await ensureAccount(); await pushLook(); }));
 
   // ------------------------------------------------------------ shop
-  // In the app, purchases go through the App Store (the shell's StoreKit
-  // bridge); the server verifies each signed transaction. On a local dev
-  // server, ?shopdev buys for free, to try the Shop out.
+  // STARBUX (js/economy.js): the balance lives on the pilot's account, so it
+  // follows the pilot to any device. Packs are bought through the App Store
+  // (the shell's StoreKit bridge) and the server verifies each signed
+  // transaction before crediting it; spending happens on the server too. On
+  // a local dev server, ?shopdev buys packs for free, to try the Shop out.
   const iapAvailable = () => native() && !!Bridge.iap;
   const devShop = () => !native() && /[?&]shopdev/.test(location.search);
-  const shopAvailable = () => iapAvailable() || devShop();
+  // Can this device buy packs? (Spending only needs the server.)
+  const packsAvailable = () => iapAvailable() || devShop();
+  const shopAvailable = () => apiBase() != null;
+  const balance = () => { const p = state.account && state.account.player; return (p && p.bux) || 0; };
   const savePending = () => { Store.set(IAP, state.pendingIap); emit(); };
   function addPending(t) {
     if (!t || !t.jws || state.pendingIap.some(x => x.transactionId === t.transactionId)) return;
     state.pendingIap.push({ productId: t.productId, jws: t.jws, transactionId: t.transactionId });
     savePending();
   }
-  // Hand transactions to the server. Confirmed ones are finished with the
-  // store (so it stops replaying them); ones the server rejects are dropped.
+  // Hand transactions to the server. Ones it has credited (now or before)
+  // are finished with the store, so it stops replaying them; ones it
+  // rejects are dropped. Anything else is kept and sent again next sync.
   async function claimPurchases(list) {
     if (!list.length) return null;
     await ensureAccount();
@@ -197,44 +210,58 @@
     try { r = await api('POST', 'purchase', { transactions: list.map(t => t.jws) }); }
     catch (e) { if (e.status !== 422) throw e; rejected = true; }
     if (r) saveAccount(Object.assign({}, state.account, { player: r.player }));
-    const owns = new Set((r && r.player.owns) || []);
+    const done = new Set(((r && r.claimed) || []).map(String));
     for (const t of list) {
-      if (owns.has(t.productId)) Bridge.send('iapFinish', { transactionId: t.transactionId });
-      if (owns.has(t.productId) || rejected) state.pendingIap = state.pendingIap.filter(x => x.transactionId !== t.transactionId);
+      const claimed = done.has(String(t.transactionId));
+      if (claimed) Bridge.send('iapFinish', { transactionId: t.transactionId });
+      if (claimed || rejected) state.pendingIap = state.pendingIap.filter(x => x.transactionId !== t.transactionId);
     }
     savePending();
     return r;
   }
-  // Products the account owns or has bought on this device.
-  function ownedProducts() {
-    const p = state.account && state.account.player;
-    return [...new Set(((p && p.owns) || []).concat(state.pendingIap.map(t => t.productId)))];
-  }
+  // STARBUX packs bought on this device that the server hasn't credited yet.
+  const pendingBux = () => state.pendingIap.length;
   // Localized prices from the App Store: { productId: '$0.99' }.
   async function prices(ids) {
     if (!iapAvailable()) return {};
     const list = await Bridge.call('iapProducts', { skus: ids });
     return Object.fromEntries((list || []).map(x => [x.id, x.displayPrice]));
   }
-  async function buy(productId) {
+  // Buy a STARBUX pack. Resolves with the STARBUX credited (0 if the server
+  // couldn't be reached: the purchase is kept and credited on the next sync).
+  async function buyPack(productId) {
     if (devShop()) {
       return guard(async () => {
         await ensureAccount();
         const r = await api('POST', 'purchase', { dev: productId });
         saveAccount(Object.assign({}, state.account, { player: r.player }));
+        return r.credited;
       });
     }
     const t = await Bridge.call('iapBuy', { sku: productId });
     addPending(t);
-    try { await guard(() => claimPurchases([t])); } catch (e) { /* counted here; claimed on the next sync */ }
+    try { const r = await guard(() => claimPurchases([t])); return (r && r.credited) || 0; } catch (e) { return 0; }
   }
-  // Restore purchases (a new device, or after reinstalling).
-  async function restorePurchases() {
-    const list = await Bridge.call('iapRestore');
-    for (const t of list || []) addPending(t);
-    await guard(() => claimPurchases(state.pendingIap.slice()));
-    return (list || []).length;
+  // Spend STARBUX on a Shop item (a skin id, or 'world.<n>').
+  function spend(item) {
+    return guard(async () => {
+      await ensureAccount();
+      const r = await api('POST', 'purchase', { item });
+      saveAccount(Object.assign({}, state.account, { player: r.player }));
+      return r.player;
+    });
   }
+  // Worlds opened early with STARBUX ('world.<n>' ids on the account).
+  function ownedItems() {
+    const p = state.account && state.account.player;
+    return (p && p.owns) || [];
+  }
+  // Fetch the account again (to pick up STARBUX earned from runs sent
+  // while the Shop was closed, say).
+  const refreshAccount = () => (apiBase() == null || !state.account ? Promise.resolve() : guard(async () => {
+    const r = await api('GET', 'player');
+    saveAccount(Object.assign({}, state.account, { player: r.player }));
+  }));
   // The store replays transactions it hasn't seen finished (a purchase that
   // completed while the game was closed, say). The shell passes them here.
   root.__iapUpdate = (t) => { addPending(t); if (apiBase() != null) guard(() => claimPurchases([t])).catch(() => {}); };
@@ -310,7 +337,7 @@
   const Online = {
     state, Store, start, bindProgress, bindLook, setLook, saveProgressSoon, syncNow, submitRun, board, rename, restore, report, crash,
     signInWithApple, appleAvailable, ensureAccount, deleteAccount, pilot,
-    shopAvailable, iapAvailable, ownedProducts, prices, buy, restorePurchases,
+    shopAvailable, packsAvailable, iapAvailable, balance, pendingBux, ownedItems, prices, buyPack, spend, refreshAccount,
     available: () => apiBase() != null,
     onChange: (f) => listeners.push(f),
     native,

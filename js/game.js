@@ -95,20 +95,19 @@
 
   // ---------------------------------------------------------------- skins
   // The rocket's look (js/skins.js): hull, flame, trail and thruster puffs,
-  // earned by finishing worlds and collecting stars, or bought in the Shop.
+  // earned by finishing worlds and collecting stars, or bought in the Shop
+  // with STARBUX.
   // Kept on this device and on the pilot's account, which shows it on the
   // leaderboards. Null until a pilot picks one.
   const LOOK = 'thrusterz.look', SEEN = 'thrusterz.skinsSeen';
   let look = Online.Store.get(LOOK);
   let ownedCache = null;
-  // What the Shop has sold this pilot (on the account, or bought on this
-  // device and not yet confirmed by the server).
-  const bought = () => Skins.entitlements(Online.ownedProducts());
-  // Skins earned here, bought, or granted to this account by the server.
+  // Skins earned here, or granted to this account by the server (earned in
+  // verified runs, or bought in the Shop).
   function owned() {
     if (!ownedCache) {
       const a = Online.state.account, server = (a && a.player && a.player.skins) || [];
-      ownedCache = new Set(Skins.earned(progress.stars, LEVELS).concat(bought().skins, server.filter(id => Skins.byId(id))));
+      ownedCache = new Set(Skins.earned(progress.stars, LEVELS).concat(server.filter(id => Skins.byId(id))));
     }
     return ownedCache;
   }
@@ -3445,8 +3444,8 @@
     if (!w || !w.unlock || UNLOCK_ALL || worldBought(n)) return true;
     return worldOpen(n - 1) && worldStars(n - 1) >= w.unlock;
   }
-  // Bought early in the Shop (the stars still count, and still open it).
-  function worldBought(n) { const b = bought(); return b.allWorlds || b.worlds.includes(n); }
+  // Opened early in the Shop (the stars still count, and still open it).
+  function worldBought(n) { return Economy.worldsOwned(Online.ownedItems()).includes(n); }
   function levelOpen(i) { return LEVELS[i].test || worldOpen(worldOf(LEVELS[i])); }
 
   function defaultTab() {
@@ -3502,6 +3501,7 @@
     $('menu-pilot').textContent = p ? p.name : 'Pilot';
     const ls = LEVELS.filter(l => !l.test), got = ls.reduce((x, l) => x + (progress.stars[l.id] || 0), 0);
     $('menu-stars').innerHTML = `★ ${got} <span class="of">/ ${ls.length * 3}</span>`;
+    $('menu-bux').textContent = Online.shopAvailable() && p ? Economy.fmt(Online.balance()) : '';
   }
 
   function selectTab(t) {
@@ -3522,7 +3522,7 @@
       info.innerHTML = `<span class="lock">🔒 Earn ${w.unlock} ★ in ${worldName(t - 1)} to open ${w.name}</span>`
         + `<div class="unlockbar"><div style="width:${Math.min(100, 100 * have / w.unlock)}%"></div></div>`
         + `<span class="k">${have} / ${w.unlock} ★ · ${Math.max(0, w.unlock - have)} to go</span>`
-        + (Skins.PRODUCTS.some(p => p.world === t) ? '<button class="wi-shop">Open it now in the Shop</button>' : '');
+        + (Economy.item('world.' + t) ? `<button class="wi-shop online-only">Open it now for ${Economy.fmt(Economy.priceOf('world.' + t))}</button>` : '');
     }
     if (t !== TEST_TAB && Skins.ALL.some(x => x.world === t)) info.appendChild(worldRewards(t));
     if (t !== TEST_TAB) {
@@ -3532,7 +3532,7 @@
       info.prepend(b);
     }
     const wiShop = info.querySelector('.wi-shop');
-    if (wiShop) wiShop.onclick = () => showShop('menu', Skins.PRODUCTS.find(p => p.world === t).id);
+    if (wiShop) wiShop.onclick = () => showShop('menu', 'world.' + t);
     grid.classList.toggle('locked', !open);
     const nextUp = open ? list.find(([L]) => !progress.stars[L.id]) : null;
     for (const [L, i] of list) {
@@ -3819,6 +3819,12 @@
     if (state.screen !== 'result') return;
     if (r.run) {
       el.innerHTML = `Leaderboard: <b>#${r.rank.score}</b> of ${r.total} by score · <b>#${r.rank.time}</b> fastest (${fmtT(r.best.time)})`;
+      if (r.bux && r.bux.earned > 0) {
+        const b = document.createElement('span');
+        b.className = 'bux-earned';
+        b.textContent = `+${Economy.fmt(r.bux.earned)} ${Economy.NAME} · you have ${Economy.fmt(r.bux.balance)}`;
+        el.appendChild(b);
+      }
     } else if (r.queued) el.textContent = 'Offline: your run will be submitted when you reconnect.';
     else if (r.unavailable) el.textContent = '';
     else el.textContent = 'Leaderboard: ' + r.error;
@@ -3989,7 +3995,7 @@
   const SLOT_TITLES = { hull: 'Hulls', flame: 'Flames', trail: 'Trails', rcs: 'Thrusters', sat: 'Satellites' };
   // How an item is earned, in words.
   function howToEarn(it) {
-    if (it.shop) return 'In the Shop';
+    if (it.shop) return `${Economy.fmt(Economy.priceOf(it.id))} in the Shop`;
     if (it.stars != null) return `Collect ${it.stars} ★`;
     if (it.world == null) return 'Standard issue';
     return (it.need === 'three' ? '★★★ every mission in ' : 'Clear every mission in ') + worldName(it.world);
@@ -4034,80 +4040,131 @@
     else showMenu();
   };
 
-  // Shop: skins and early world openings, bought once each through the App
-  // Store (js/online.js; the server verifies every purchase). Everything in
-  // the game can still be earned by flying: worlds open with stars, and the
-  // skins sold here are extras, never the ones earned in play.
-  let shopReturn = null, shopPrices = {}, shopBusy = null;
+  // Shop: skins and early world openings, bought with STARBUX
+  // (js/economy.js), which pilots earn by flying or buy in packs from the App
+  // Store (js/online.js; the server verifies every purchase and keeps the
+  // balance). Everything in the game can still be earned by flying: worlds
+  // open with stars, and the skins sold here are extras, never the ones
+  // earned in play.
+  let shopReturn = null, shopPrices = {}, shopBusy = null, shopConfirm = null;
   function showShop(from, focus) {
     if (from !== 'hangar' || !shopReturn) shopReturn = from;
     if (from === 'hangar') hide('hangar');
     else hide(from);
     show('shop');
-    $('shop-status').className = 'small'; $('shop-status').textContent = '';
+    shopConfirm = null;
+    shopStatus('');
     renderShop();
     startIcons();
-    if (focus) { const el = document.querySelector(`#shop [data-product="${focus}"]`); if (el) el.scrollIntoView({ block: 'center' }); }
-    const ids = Skins.PRODUCTS.map(p => p.id);
-    Online.prices(ids).then((p) => { shopPrices = p; if (!$('shop').classList.contains('hidden')) renderShop(); }).catch(() => {});
+    if (focus) { const el = document.querySelector(`#shop [data-item="${focus}"]`); if (el) el.scrollIntoView({ block: 'center' }); }
+    Online.prices(Economy.PACKS.map(p => p.id)).then((p) => { shopPrices = p; if (!$('shop').classList.contains('hidden')) renderShop(); }).catch(() => {});
+    Online.refreshAccount().catch(() => {});
   }
+  function shopStatus(text, warn) { const st = $('shop-status'); st.className = 'small' + (warn ? ' warn' : ''); st.textContent = text; }
+  const RARITY_ORDER = Object.keys(Economy.RARITIES);
   function renderShop() {
-    const mine = new Set(Online.ownedProducts()), can = Online.shopAvailable();
-    $('btn-shop-restore').style.display = Online.iapAvailable() ? '' : 'none';
-    $('shop-note').textContent = can ? '' : Bridge.inApp ? 'Purchases aren\'t available on this device.' : 'Purchases are made in the Thrusterz app for iPhone and iPad. Anything you buy there shows up here once you restore your account.';
-    const kindOf = (p) => (p.gold ? 'gold' : p.skins ? 'skins' : 'worlds');
-    for (const kind of ['skins', 'gold', 'worlds']) {
+    const can = Online.shopAvailable(), bal = Online.balance(), mine = new Set(Online.ownedItems());
+    $('shop-bal').textContent = Economy.fmt(bal);
+    $('shop-bal').title = `${bal.toLocaleString()} ${Economy.NAME}`;
+    const E = Economy.EARN, f = Economy.fmt;
+    $('shop-earn').textContent = `Earn ${Economy.NAME} by flying: ${f(E.clear)} the first time you clear a mission, ${f(E.star)} for each star, ${f(E.worldClear)} for clearing every mission in a world and ${f(E.worldThree)} more for three stars on all of them.`;
+    $('shop-note').textContent = !can ? `The Shop needs a connection to your pilot account.`
+      : Online.packsAvailable() ? (Online.pendingBux() ? `Adding ${Economy.NAME} from your last purchase…` : '')
+      : Bridge.inApp ? 'Purchases aren\'t available on this device.'
+      : `${Economy.NAME} packs are sold in the Thrusterz app for iPhone and iPad. ${Economy.NAME} you buy or earn there can be spent here once you restore your account.`;
+    // Skins and worlds, bought with STARBUX.
+    const skins = Economy.SHOP_SKINS.slice().sort((x, y) => x.price - y.price || RARITY_ORDER.indexOf(x.rarity) - RARITY_ORDER.indexOf(y.rarity));
+    const worlds = WORLDS.filter(w => Economy.item('world.' + w.n)).map(w => Economy.item('world.' + w.n));
+    const groups = { skins: skins.filter(x => !x.skin.gold), gold: skins.filter(x => x.skin.gold), worlds };
+    for (const [kind, list] of Object.entries(groups)) {
       const grid = $('shop-' + kind);
       grid.innerHTML = '';
-      for (const pr of Skins.PRODUCTS.filter(p => kindOf(p) === kind)) {
-        const have = mine.has(pr.id), alreadyOpen = pr.world != null && worldOpen(pr.world) && !have;
+      for (const it of list) {
+        const have = it.kind === 'world' ? mine.has(it.id) : owned().has(it.id);
+        const alreadyOpen = it.kind === 'world' && !have && worldOpen(it.world);
         const t = document.createElement('div');
-        t.className = 'skin-tile shop-tile' + (have ? ' on' : '') + (pr.bundle ? ' bundle' : '') + (pr.gold ? ' gold' : '');
-        t.dataset.product = pr.id;
-        const sub = pr.desc || (pr.skins ? Skins.byId(pr.skins[0]).desc : `Every mission in ${worldName(pr.world)}, without waiting for the stars`);
-        t.innerHTML = (pr.skins ? '<canvas class="sk-icon"></canvas>' : `<span class="shop-world w${pr.world != null ? pr.world : 'all'}">${pr.world != null ? pr.world : '∞'}</span>`)
-          + '<span class="sk-name"></span><span class="sk-req"></span>'
-          + `<button class="buy">${have ? '✓ Owned' : alreadyOpen ? '✓ Open' : shopBusy === pr.id ? '…' : (shopPrices[pr.id] || pr.price)}</button>`;
-        t.querySelector('.sk-name').textContent = pr.name;
+        t.className = 'skin-tile shop-tile' + (have ? ' on' : '') + (kind === 'gold' ? ' gold' : '');
+        t.dataset.item = it.id;
+        const name = it.kind === 'world' ? `Open ${worldName(it.world)} now` : it.skin.name;
+        const sub = it.kind === 'world' ? `Every mission in ${worldName(it.world)} · ${WORLDS.find(w => w.n === it.world).name}, without waiting for the stars` : it.skin.desc;
+        const label = have ? '✓ Owned' : alreadyOpen ? '✓ Open' : shopBusy === it.id ? '…' : shopConfirm === it.id ? `Buy for ${f(it.price)}?` : f(it.price);
+        t.innerHTML = (it.kind === 'world' ? `<span class="shop-world w${it.world}">${it.world}</span>` : '<canvas class="sk-icon"></canvas>')
+          + '<span class="sk-name"></span>'
+          + (it.kind === 'skin' ? `<span class="rarity r-${it.rarity}">${Economy.RARITIES[it.rarity].name} ${SLOT_NAME[Skins.slotOf(it.id)]}</span>` : '')
+          + '<span class="sk-req"></span>'
+          + `<button class="buy${shopConfirm === it.id ? ' confirm' : ''}${!have && !alreadyOpen && bal < it.price ? ' short' : ''}"></button>`;
+        t.querySelector('.sk-name').textContent = name;
         t.querySelector('.sk-req').textContent = sub;
         const btn = t.querySelector('.buy');
+        btn.textContent = label;
         btn.disabled = have || alreadyOpen || !can || !!shopBusy;
-        btn.onclick = () => buyProduct(pr);
+        btn.onclick = () => spendOn(it);
         grid.appendChild(t);
-        // A gold set shows all its pieces together; other bundles their first skin.
-        if (pr.skins) requestAnimationFrame(() => skinIcon(t.querySelector('canvas'), pr.gold && pr.bundle ? pr.skins.join(',') : pr.skins[0]));
+        if (it.kind === 'skin') requestAnimationFrame(() => skinIcon(t.querySelector('canvas'), it.id));
       }
     }
+    // STARBUX packs, bought with real money.
+    const packs = $('shop-packs');
+    packs.innerHTML = '';
+    for (const pk of Economy.PACKS) {
+      const t = document.createElement('div');
+      t.className = 'skin-tile shop-tile pack' + (pk.tag ? ' tagged' : '');
+      t.dataset.item = pk.id;
+      t.innerHTML = '<span class="pack-amt"></span><span class="sk-name"></span>' + (pk.tag ? '<span class="newtag pack-tag"></span>' : '') + '<button class="buy"></button>';
+      t.querySelector('.pack-amt').textContent = f(pk.bux);
+      t.querySelector('.sk-name').textContent = pk.name;
+      if (pk.tag) t.querySelector('.pack-tag').textContent = pk.tag;
+      const btn = t.querySelector('.buy');
+      btn.textContent = shopBusy === pk.id ? '…' : (shopPrices[pk.id] || pk.price);
+      btn.disabled = !Online.packsAvailable() || !!shopBusy;
+      btn.onclick = () => buyPack(pk);
+      packs.appendChild(t);
+    }
   }
-  async function buyProduct(pr) {
-    const st = $('shop-status');
-    shopBusy = pr.id; renderShop();
-    st.className = 'small'; st.textContent = '';
+  // Spending asks once: the first tap turns the price into "Buy for …?".
+  async function spendOn(it) {
+    const bal = Online.balance();
+    if (bal < it.price) {
+      shopConfirm = null; renderShop();
+      shopStatus(`You need ${Economy.fmt(it.price - bal)} more. Earn them by flying, or get a pack below.`, true);
+      $('shop-packs').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
+    if (shopConfirm !== it.id) { shopConfirm = it.id; shopStatus(''); renderShop(); return; }
+    shopConfirm = null; shopBusy = it.id; shopStatus(''); renderShop();
     try {
       const wasOpen = WORLDS.map(w => worldOpen(w.n));
-      await Online.buy(pr.id);
+      await Online.spend(it.id);
       ownedCache = null;
-      const opened = WORLDS.find((w, k) => !wasOpen[k] && worldOpen(w.n));
-      if (opened) { progress.tab = opened.n; saveProgress(); }
-      toast(pr.skins ? `Thanks! ${pr.name} is in your Hangar.` : opened ? `Thanks! ${worldName(opened.n)} · ${opened.name} is open.` : 'Thanks!', 2.5);
+      if (it.kind === 'skin') {
+        equip(it.id);
+        toast(`${it.skin.name} is yours, and on your rocket.`, 2.5);
+      } else {
+        const opened = WORLDS.find((w, k) => !wasOpen[k] && worldOpen(w.n));
+        if (opened) { progress.tab = opened.n; saveProgress(); }
+        toast(opened ? `${worldName(opened.n)} · ${opened.name} is open.` : 'Done!', 2.5);
+      }
       if (Bridge.inApp) Bridge.haptic('success');
     } catch (e) {
-      if (!/cancel/i.test(e.message)) { st.className = 'small warn'; st.textContent = e.offline ? 'You\'re offline. Try again when you\'re connected.' : e.message; }
+      shopStatus(e.offline ? 'You\'re offline. Try again when you\'re connected.' : e.message, true);
+    }
+    shopBusy = null; renderShop();
+  }
+  async function buyPack(pk) {
+    shopConfirm = null; shopBusy = pk.id; shopStatus(''); renderShop();
+    try {
+      const n = await Online.buyPack(pk.id);
+      toast(n ? `Thanks! ${Economy.fmt(n)} added.` : `Thanks! Your ${Economy.NAME} will be added as soon as you're connected.`, 2.5);
+      if (Bridge.inApp) Bridge.haptic('success');
+    } catch (e) {
+      if (!/cancel/i.test(e.message)) shopStatus(e.offline ? 'You\'re offline. Try again when you\'re connected.' : e.message, true);
     }
     shopBusy = null; renderShop();
   }
   $('btn-shop-menu').onclick = () => showShop('menu');
   $('btn-shop-hangar').onclick = () => showShop('hangar');
-  $('btn-shop-restore').onclick = async () => {
-    const st = $('shop-status'), btn = $('btn-shop-restore');
-    btn.disabled = true; st.className = 'small'; st.textContent = 'Restoring…';
-    try {
-      const n = await Online.restorePurchases();
-      ownedCache = null;
-      st.textContent = n ? `✓ Restored ${n} purchase${n === 1 ? '' : 's'}.` : 'No purchases to restore on this Apple ID.';
-    } catch (e) { st.className = 'small warn'; st.textContent = e.message; }
-    btn.disabled = false; renderShop();
-  };
+  $('btn-shop-getbux').onclick = () => $('shop-packs').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  Online.onChange(() => { if (!$('shop').classList.contains('hidden') && !shopBusy) renderShop(); });
   $('btn-shop-close').onclick = () => {
     hide('shop');
     if (shopReturn === 'hangar') { showHangar('shop'); shopReturn = null; }

@@ -13,6 +13,7 @@ const { LEVELS } = require('../../js/levels.js');
 const Replay = require('../../js/replay.js');
 const { mergeProgress } = require('../../js/sync.js');
 const Skins = require('../../js/skins.js');
+const Economy = require('../../js/economy.js');
 const AppleIap = require('./apple-iap.js');
 
 const LEVEL_BY_ID = Object.fromEntries(LEVELS.filter(l => !l.test).map(l => [l.id, l]));
@@ -110,7 +111,7 @@ function cleanName(name) {
   return n;
 }
 
-function publicPlayer(p) { return { id: p.id, name: p.name, code: p.code, apple: !!p.appleSub, created: p.created, skins: p.skins || [], owns: p.owns || [], look: Skins.cleanLook(p.look) }; }
+function publicPlayer(p) { return { id: p.id, name: p.name, code: p.code, apple: !!p.appleSub, created: p.created, skins: p.skins || [], owns: p.owns || [], bux: p.bux || 0, look: Skins.cleanLook(p.look) }; }
 
 // ----------------------------------------------------------------- skins
 // Skins are earned by finishing worlds (js/skins.js). The server keeps each
@@ -123,6 +124,25 @@ async function grantSkins(store, p, vstars) {
   const fresh = Skins.earned(vstars, LEVEL_LIST).filter(id => !Skins.standard(Skins.byId(id)) && !have.has(id));
   if (fresh.length) { p.skins = [...have, ...fresh]; await store.set('player:' + p.id, p); }
   return fresh;
+}
+
+// ------------------------------------------------------------- STARBUX
+// A pilot's balance ("bux" on the account), with the last few changes kept
+// for support. Flying pays from verified stars (Economy.flightBux): the
+// server keeps the total it has paid for flying and pays the difference, so
+// every reward is paid once, and pilots with stars from before STARBUX get
+// theirs the first time they're settled.
+function addBux(p, amount, why) {
+  p.bux = Math.max(0, (p.bux || 0) + amount);
+  p.buxLog = (p.buxLog || []).concat({ at: Date.now(), amount, why }).slice(-50);
+}
+async function settleFlightBux(store, p, vstars) {
+  const total = Economy.flightBux(vstars, LEVEL_LIST), paid = p.buxFlown || 0;
+  if (total <= paid) return 0;
+  p.buxFlown = total;
+  addBux(p, total - paid, 'flying');
+  await store.set('player:' + p.id, p);
+  return total - paid;
 }
 
 // A device session: "<playerId>.<secret>". Only the secret's hash is stored.
@@ -270,6 +290,7 @@ const routes = {
       }
       await store.set('player:' + p.id, p);
     }
+    if (req.method === 'GET') await settleFlightBux(store, p, await verifiedStars(store, p));
     return { player: publicPlayer(p) };
   }),
 
@@ -340,8 +361,9 @@ const routes = {
     const vstars = await verifiedStars(store, p);
     if (!(vstars[L.id] >= run.stars)) { vstars[L.id] = run.stars; await store.set('vstars:' + p.id, vstars); }
     const skins = await grantSkins(store, p, vstars);
+    const earned = await settleFlightBux(store, p, vstars);
     const rank = async (kind) => { const r = await store.zrank(key + ':' + kind, p.id, kind === 'score'); return r == null ? null : r + 1; };
-    return { world, run, skins, best: { score: Math.max(run.score, prevScore || 0), time: prevTime == null ? run.time : Math.min(prevTime, run.time) }, rank: { score: await rank('score'), time: await rank('time') }, total: await store.zcard(key + ':score') };
+    return { world, run, skins, bux: { earned, balance: p.bux || 0 }, best: { score: Math.max(run.score, prevScore || 0), time: prevTime == null ? run.time : Math.min(prevTime, run.time) }, rank: { score: await rank('score'), time: await rank('time') }, total: await store.zcard(key + ':score') };
   }),
 
   // Leaderboard for one mission (?level=id) or a whole world (?world=n),
@@ -401,44 +423,61 @@ routes.pilot = route(['GET'], async ({ req, query, store }) => {
   };
 });
 
-// Shop purchases. The app sends the signed App Store transactions it holds
-// (after a purchase, at launch for unfinished ones, and on Restore); each is
-// verified (api/_lib/apple-iap.js) and its product added to the pilot's
-// account, with the skins it brings. Locally (the in-memory store, never on
-// a real server) { dev: productId } grants a product without paying, for
-// building and testing the Shop.
+// The Shop, in STARBUX (js/economy.js). One route, three requests:
+//   { transactions: [jws] }: STARBUX packs bought from the App Store. The app
+//     sends the signed transactions it holds (after a purchase, and at launch
+//     for unfinished ones); each is verified (api/_lib/apple-iap.js) and its
+//     STARBUX credited once, however often it's sent. `claimed` lists every
+//     transaction the server has, so the app can finish it with the store.
+//   { item: id }: spend STARBUX on a Shop item (a skin, or 'world.<n>').
+//   { dev: packId }: locally only (the in-memory store, never on a real
+//     server), a pack without paying, for building and testing the Shop.
 routes.purchase = route(['POST'], async ({ req, body, store }) => {
   const p = await authed(req, store);
   await limit(store, 'purchase:' + p.id, 30, 600);
+  await settleFlightBux(store, p, await verifiedStars(store, p));
   const bundleId = process.env.APPLE_BUNDLE_ID || 'com.thrusterz.app';
-  const granted = [], rejected = [];
-  const give = async (productId, txn) => {
-    if (txn) p.txns = [...new Set((p.txns || []).concat(String(txn)))].slice(-200); // for support
-    p.owns = [...new Set((p.owns || []).concat(productId))];
-    granted.push(productId);
+  const claimed = [], rejected = [];
+  let credited = 0, changed = false;
+  const credit = (pack, txn) => {
+    addBux(p, pack.bux, pack.id + (txn ? ' ' + txn : ''));
+    credited += pack.bux; changed = true;
   };
   if (body.dev !== undefined) {
     if (store.kind !== 'memory') throw new HttpError(403, 'Test purchases only work on a local server');
-    if (!Object.hasOwn(Skins.PRODUCT, body.dev)) throw new HttpError(404, 'Unknown product');
-    await give(body.dev, null);
+    if (!Object.hasOwn(Economy.PACK, body.dev)) throw new HttpError(404, 'Unknown product');
+    credit(Economy.PACK[body.dev], null);
   }
   const list = Array.isArray(body.transactions) ? body.transactions.slice(0, 50) : [];
   for (const jws of list) {
     try {
-      const t = AppleIap.verifyTransaction(jws, { bundleId, products: Skins.PRODUCT });
-      await give(t.productId, t.originalTransactionId || t.transactionId);
+      const t = AppleIap.verifyTransaction(jws, { bundleId, products: Economy.PACK });
+      const txn = String(t.transactionId);
+      // Each transaction pays out once, to the first account that claims it.
+      if (await store.setnx('iaptx:' + txn, { player: p.id, at: Date.now() })) credit(Economy.PACK[t.productId], txn);
+      claimed.push(txn);
     } catch (e) {
       if (!(e instanceof AppleIap.IapError)) throw e;
       rejected.push(e.message);
     }
   }
-  if (granted.length) {
-    const skins = Skins.entitlements(p.owns).skins;
-    p.skins = [...new Set((p.skins || []).concat(skins))];
-    await store.set('player:' + p.id, p);
+  // Credited STARBUX are saved before anything is spent, so a refused spend
+  // can't lose them.
+  if (changed) { await store.set('player:' + p.id, p); changed = false; }
+  if (body.item !== undefined) {
+    const it = Economy.item(body.item);
+    if (!it) throw new HttpError(404, 'That isn\'t in the Shop');
+    const have = it.kind === 'world' ? (p.owns || []).includes(it.id) : (p.skins || []).includes(it.id);
+    if (have) throw new HttpError(409, 'You already have that');
+    if ((p.bux || 0) < it.price) throw new HttpError(402, `That costs ${it.price} ${Economy.NAME}; you have ${p.bux || 0}`);
+    addBux(p, -it.price, it.id);
+    if (it.kind === 'world') p.owns = [...new Set((p.owns || []).concat(it.id))];
+    else p.skins = [...new Set((p.skins || []).concat(it.id))];
+    changed = true;
   }
-  if (!granted.length && rejected.length) throw new HttpError(422, rejected[0]);
-  return { player: publicPlayer(p), granted, rejected };
+  if (changed) await store.set('player:' + p.id, p);
+  if (!claimed.length && rejected.length && body.item === undefined) throw new HttpError(422, rejected[0]);
+  return { player: publicPlayer(p), credited, claimed, rejected };
 });
 
 // Pilot names other players find offensive: each account may report a name

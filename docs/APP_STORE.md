@@ -102,7 +102,7 @@ just run the build and submit commands again.
 - **Privacy policy URL:** `https://thrusterz.com/privacy.html`.
 - **Support URL:** `https://thrusterz.com/support.html`.
 - **App Privacy:** data collected = *User ID*, *Gameplay Content*, *Other
-  User Content* (the pilot name), *Purchase History* (Shop items owned), all
+  User Content* (the pilot name), *Purchase History* (STARBUX packs bought, Shop items owned), all
   linked to the user; and *Crash Data*, not linked. All for App Functionality, none used for tracking. (Matches
   the privacy manifest.)
 - **Review notes:** "No login required; an anonymous account is created
@@ -112,8 +112,10 @@ just run the build and submit commands again.
   for the reporter at once, and reset after several reports), and players can
   reach us at the support URL. The whole game is bundled and plays offline;
   it uses Sign in with Apple, haptics and native storage. The Shop (menu →
-  Shop) sells non-consumable cosmetic skins and early access to worlds that
-  also open free with stars; Restore purchases is in the Shop."
+  Shop) sells cosmetic skins and early access to worlds (which also open free
+  with stars) for STARBUX, an in-game currency earned by flying or bought in
+  consumable packs. STARBUX are kept on the pilot account, which moves to a new
+  device with the restore code or Sign in with Apple."
 - Export compliance is already answered in the app (`ITSAppUsesNonExemptEncryption = NO`).
 
 Then **Add for Review → Submit**.

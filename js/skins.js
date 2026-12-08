@@ -1,9 +1,10 @@
 // Rocket skins: hull, engine flame, trail and side-thruster (RCS) puffs.
 // Most are earned: clearing every mission in a world earns its hull, three
 // stars on every mission earns its flame, and total-star milestones earn
-// trails and thruster puffs. A few are sold in the Shop (see PRODUCTS).
+// trails and thruster puffs. The rest are bought in the Shop with STARBUX
+// (js/economy.js has their prices).
 // Shared by the game (drawing, the Hangar, the Shop) and the server, which
-// grants skins from verified runs and verified purchases, so the
+// grants skins from verified runs and from STARBUX spent in the Shop, so the
 // leaderboards only show real ones. Skins are looks only: nothing here
 // touches the physics.
 (function (root) {
@@ -12,7 +13,8 @@
   const TAU = Math.PI * 2;
 
   // How an item is earned: { world, need: 'clear' | 'three' } finishes a
-  // world; { stars: n } is n stars in total; { shop: true } is bought.
+  // world; { stars: n } is n stars in total; { shop: true } is bought with
+  // STARBUX.
   // No rule: standard issue.
 
   // Hulls. `fill` is the hull's top-to-bottom gradient; `pattern` is painted
@@ -97,63 +99,9 @@
   const DEFAULT = Object.fromEntries(Object.entries(SLOTS).map(([k, list]) => [k, list[0].id]));
   const ALL = [].concat(...Object.values(SLOTS));
   const SLOT_OF = Object.fromEntries(Object.entries(SLOTS).flatMap(([k, list]) => list.map(it => [it.id, k])));
-  const byId = (id) => (SLOT_OF[id] ? TABLE[SLOT_OF[id]][id] : null);
-  const slotOf = (id) => SLOT_OF[id] || null;
+  const byId = (id) => (Object.hasOwn(SLOT_OF, id) ? TABLE[SLOT_OF[id]][id] : null);
+  const slotOf = (id) => (Object.hasOwn(SLOT_OF, id) ? SLOT_OF[id] : null);
   const standard = (it) => it.world == null && it.stars == null && !it.shop;
-
-  // ------------------------------------------------------------- shop
-  // Products sold in the Shop (non-consumable App Store in-app purchases;
-  // the ids are the App Store Connect product ids). `skins`: skins it
-  // grants. `world`: opens that world now. `worlds: 'all'`: opens every
-  // world, future ones too. `price` is a fallback label; the store's own
-  // localized price is shown when the store is reachable.
-  const P = 'com.thrusterz.app.';
-  // The Hangar Pack is every Shop skin except gold; gold is only sold on its own.
-  const SHOP_SKINS = ALL.filter(it => it.shop && !it.gold).map(it => it.id);
-  const GOLD_SKINS = ALL.filter(it => it.gold).map(it => it.id);
-  const PRODUCTS = [
-    { id: P + 'hull.cadet', name: 'Cadet hull', skins: ['cadet'], price: '$0.99' },
-    { id: P + 'hull.retro', name: 'Retro Red hull', skins: ['retro'], price: '$0.99' },
-    { id: P + 'hull.stealth', name: 'Stealth hull', skins: ['stealth'], price: '$0.99' },
-    { id: P + 'hull.tiger', name: 'Tiger hull', skins: ['tiger'], price: '$0.99' },
-    { id: P + 'hull.shuttle', name: 'Space Shuttle hull', skins: ['shuttle'], price: '$1.99' },
-    { id: P + 'flame.blue', name: 'Cold Blue flame', skins: ['blue'], price: '$0.99' },
-    { id: P + 'flame.sunset', name: 'Sunset flame', skins: ['sunset'], price: '$0.99' },
-    { id: P + 'flame.ghost', name: 'Ghost flame', skins: ['ghost'], price: '$0.99' },
-    { id: P + 'trail.neon', name: 'Neon trail', skins: ['neon'], price: '$0.99' },
-    { id: P + 'rcs.rings', name: 'Halo Rings thrusters', skins: ['rings'], price: '$0.99' },
-    { id: P + 'rcs.neondust', name: 'Neon Dust thrusters', skins: ['neondust'], price: '$0.99' },
-    { id: P + 'sat.silver', name: 'Silver Foil satellite', skins: ['silver'], price: '$0.99' },
-    { id: P + 'sat.hubble', name: 'Hubble satellite', skins: ['hubble'], price: '$0.99' },
-    { id: P + 'sat.iss', name: 'ISS satellite', skins: ['iss'], price: '$1.99' },
-    { id: P + 'sat.jwst', name: 'James Webb satellite', skins: ['jwst'], price: '$1.99' },
-    { id: P + 'sat.voyager', name: 'Voyager satellite', skins: ['voyager'], price: '$0.99' },
-    { id: P + 'pack.hangar', name: 'Hangar Pack', desc: 'Every skin in the Shop except gold', skins: SHOP_SKINS, price: '$14.99', bundle: true },
-    { id: P + 'gold.hull', name: 'Solid Gold hull', skins: ['gold'], price: '$4.99', gold: true },
-    { id: P + 'gold.flame', name: 'Gold Rush flame', skins: ['goldflame'], price: '$2.99', gold: true },
-    { id: P + 'gold.trail', name: 'Gold Leaf trail', skins: ['goldtrail'], price: '$2.99', gold: true },
-    { id: P + 'gold.rcs', name: 'Gold Dust thrusters', skins: ['golddust'], price: '$2.99', gold: true },
-    { id: P + 'gold.sat', name: 'Gold Standard satellite', skins: ['goldsat'], price: '$2.99', gold: true },
-    { id: P + 'pack.gold', name: 'Gold Set', desc: 'The gold hull, flame, trail, thrusters and satellite together. Not part of the Hangar Pack.', skins: GOLD_SKINS, price: '$11.99', gold: true, bundle: true },
-    { id: P + 'world.2', name: 'Open World 2 now', world: 2, price: '$1.99' },
-    { id: P + 'world.3', name: 'Open World 3 now', world: 3, price: '$1.99' },
-    { id: P + 'world.4', name: 'Open World 4 now', world: 4, price: '$1.99' },
-    { id: P + 'world.all', name: 'Open every world', desc: 'Worlds 2, 3 and 4, and every world still to come', worlds: 'all', price: '$3.99', bundle: true },
-  ];
-  const PRODUCT = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
-  // What a set of owned product ids adds up to.
-  function entitlements(owns) {
-    const skins = new Set(), worlds = new Set();
-    let allWorlds = false;
-    for (const id of owns || []) {
-      const p = PRODUCT[id];
-      if (!p) continue;
-      for (const s of p.skins || []) skins.add(s);
-      if (p.world != null) worlds.add(p.world);
-      if (p.worlds === 'all') allWorlds = true;
-    }
-    return { skins: [...skins], worlds: [...worlds], allWorlds };
-  }
 
   // ------------------------------------------------------------- unlocks
   const worldOf = (L) => (L.world != null ? L.world : 1);
@@ -621,8 +569,8 @@
   }
 
   const Skins = {
-    HULLS, FLAMES, TRAILS, RCSES, SATS, SLOTS, HULL, FLAME, TRAIL, RCS, SAT, ALL, DEFAULT, PRODUCTS, PRODUCT,
-    byId, slotOf, standard, entitlements, progressOf, earned, cleanLook, shownLook,
+    HULLS, FLAMES, TRAILS, RCSES, SATS, SLOTS, HULL, FLAME, TRAIL, RCS, SAT, ALL, DEFAULT,
+    byId, slotOf, standard, progressOf, earned, cleanLook, shownLook,
     drawRocket, drawFlame, drawTrail, drawSatellite, piecesFor, drawRcsParticle, sparkColor, drawIcon,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Skins;
