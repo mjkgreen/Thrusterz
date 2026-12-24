@@ -1,164 +1,121 @@
-# Skins and the Shop
+# Skins, coins and the Shop
 
-How Thrusterz makes money: a free game, with rocket skins to earn and to buy
-with STARBUX, the in-game currency, and the option to open a world early. No ads yet, no loot boxes, nothing that
-changes how a rocket flies, and every mission can be reached for free.
+A free game with rocket skins to earn, and ships to buy with coins. Coins are
+earned by flying or bought in packs. No ads, no loot boxes, one currency, and
+nothing that changes how a rocket flies. Every mission stays free, and worlds
+open only with stars.
 
-## What's built
+## Changing the numbers
 
-### Skins (`js/skins.js`)
+Everything is in **`js/economy-config.js`**: the currency's name and symbol,
+what flying pays, what each rarity costs, the packs, and every ship's name and
+rarity. The server pays and charges from its own copy, and the game downloads
+that copy (`GET /api/shop`) at launch and when the Shop opens. So a change is
+live for everyone, app included, once the server is deployed.
 
-A rocket's look has five slots. Each item is earned, bought, or standard issue.
+Things to know before changing one:
 
-| Slot | Earned | Shop (STARBUX) | Gold (STARBUX) |
+- **Rewards** are paid once per pilot by id (`clear:<mission>`,
+  `star:<mission>:<n>`, `mastery:<world>`). Raising an amount pays only
+  rewards that haven't been paid yet.
+- **Pack ids** must match App Store Connect and can never be reused. `usd` is
+  only shown until the App Store's own price loads.
+- **Ship ids** are saved on accounts: never rename one. Taking away a ship's
+  `rarity` stops selling it, and whoever has it keeps it.
+- **A new ship** needs a picture: put `<id>.png` in `tools/skins/src/`, run
+  `npm run build:skins`, add it to `ships`, and ship an app update.
+- **Mission ids** are part of the reward ids. Renaming one would pay it again.
+
+## Coins
+
+| World | Each clear, and each new star | Three stars on every mission |
+| --- | --- | --- |
+| Training | 10 | 100, and the Bubblebolt ship |
+| 1 | 15 | 1,000 |
+| 2 | 20 | 1,250 |
+| 3 | 30 | 1,500 |
+| 4 | 40 | 1,750 |
+| 5 (not built yet) | 50 | 2,000 |
+
+A perfect run through everything built today earns 18,300. Pilots who already
+have verified stars are paid for them the first time they come back.
+
+| Rarity | Price | Ships |
+| --- | --- | --- |
+| Common | 200 | 7 |
+| Rare | 500 | 32 |
+| Epic | 1,200 | 13 |
+| Legendary | 2,500 | 19 |
+| Greatest Ship | 7,000 | 1, sold only to pilots with three stars on every mission of its world |
+
+| Product id | Name | Coins | Price |
 | --- | --- | --- | --- |
-| Hull | Clear every mission in a world: Checkerboard (1), Nebula (2), Hazard (3), Chrome Needle (4); 250 ★ Saturn V | Cadet, Retro Red, Stealth, Tiger, Space Shuttle | Solid Gold |
-| Flame | Three stars on every mission in a world: Strontium Red (1), Plasma (2), Boron Green (3), Pulsar (4) | Cold Blue, Sunset, Ghost | Gold Rush |
-| Trail | 100 ★ Comet, 300 ★ Aurora | Neon | Gold Leaf |
-| Thrusters (RCS puffs) | 200 ★ Ember Sparks | Halo Rings, Neon Dust | Gold Dust |
-| Satellite (the craft you fly after delivering one) | 150 ★ Sputnik | Silver Foil, Hubble, ISS, James Webb, Voyager | Gold Standard |
+| `com.thrusterz.app.coins.tier1` | Puff | 200 | $1.99 |
+| `com.thrusterz.app.coins.tier2` | Burn | 550 | $4.99 |
+| `com.thrusterz.app.coins.tier3` | Booster | 1,200 | $9.99 |
+| `com.thrusterz.app.coins.tier4` | Stage | 2,600 | $19.99 |
+| `com.thrusterz.app.coins.tier5` | Heavy Lift | 7,000 | $49.99 |
+| `com.thrusterz.app.coins.tier6` | Mothership | 15,000 | $99.99 |
 
-Earned skins are never sold, so they stay a sign of skill. Training earns
-no skins; rewards start with the real worlds. Shop skins are
-extras, never better versions of earned ones. Gold skins are the same
-rockets in gold, priced higher purely for showing off. The Hangar lists each slot as standard issue, then earned, then
-Shop, then gold. A rocket carrying a payload wears a fairing in its hull's
-accent colour (gold on the Classic hull).
+Beside each price the Shop shows roughly what it is in real money, at the
+rate of the pack that covers it. Buying takes two taps. The Shop opens from
+the menu and the Hangar, never from the end of a mission.
 
-What players see:
+## Skins (`js/skins.js`)
 
-- **Hangar** (menu): every skin, how to earn it and progress towards it. Tap to
-  equip, or tap a locked one to preview it.
-- **World tabs**: each world's two rewards and how close you are.
-- **Result screen**: announces a new skin.
-- **Leaderboards**: hull and flame beside each name. The server only shows
-  skins it has granted (from verified runs or verified purchases).
+A rocket has a hull, flame, trail, thruster puffs and satellite. The earned
+ones are never sold: clearing a world earns its hull, three stars on every
+mission in it earns its flame, and total stars earn the rest. The Shop's ships
+are hulls drawn from pictures (`img/skins.webp`). The Hangar shows the earned
+skins and the ships you own.
 
-### STARBUX (`js/economy.js`)
+## How the server keeps it
 
-STARBUX is the in-game currency. The Shop sells skins and early world
-openings for STARBUX; the App Store sells only STARBUX packs. A new Shop skin
-is one line in `js/economy.js` (its rarity), never a new App Store product.
-Every number below is a **placeholder** until the economy is settled: change
-them in `js/economy.js` (the game and the server both read it).
+All in `api/_lib/core.js` and `api/_lib/store.js`.
 
-**Prices, by rarity:**
-
-| Rarity | Price | Skins |
-| --- | --- | --- |
-| Common | ✦ 100 | Cadet, Retro Red, Cold Blue, Halo Rings, Neon Dust, Silver Foil |
-| Rare | ✦ 200 | Stealth, Tiger, Sunset, Ghost, Neon, Hubble, Voyager |
-| Epic | ✦ 500 | Space Shuttle, ISS, James Webb |
-| Legendary | ✦ 1,000 | The five gold skins |
-
-Opening World 2, 3 or 4 early costs ✦ 400.
-
-**Earning, by flying** (paid once each, from the server's verified runs):
-
-| For | STARBUX |
+| Key | What |
 | --- | --- |
-| Clearing a mission for the first time | ✦ 10 |
-| Each star on a mission (best run) | ✦ 5 |
-| Clearing every mission in a world | ✦ 50 |
-| Three stars on every mission in a world | ✦ 150 more |
+| `stars:<pilot>` | Best stars per mission, only from runs the server has re-flown |
+| `coins:<pilot>` | The balance |
+| `ledger:<pilot>` | Every coin earned or spent and every skin gained, oldest first |
+| `paid:<pilot>` | Rewards already paid |
+| `items:<pilot>` | Skins owned |
+| `iaptx:<transaction>` | An App Store transaction already credited, and to whom |
 
-Training missions pay per mission but have no world bonus. A pilot who
-two-stars all of World 1 has about ✦ 590; three-starring the whole game pays
-✦ 3,900, against ✦ 8,500 for everything in the Shop. So flying alone buys the
-commons and rares and a few epics; gold mostly takes packs. Pilots with stars
-from before STARBUX are paid for them the first time the server settles their
-account (opening the Shop, or the next run).
+- **Earning.** A submitted run is re-flown (`js/replay.js`). Its stars go into
+  `stars:`, and whatever those stars are worth and hasn't been paid is paid.
+  Stars a device merely claims in its cloud save never count.
+- **Atomic.** Every change to a balance goes through one Redis script
+  (`POST_LUA`): it checks the thing hasn't happened before, checks the balance,
+  moves the coins and writes the ledger in one step. Two requests at once
+  can't spend the same coins or credit a purchase twice.
+- **Spending.** The request carries the price the pilot was shown. If the
+  server's price is different, nothing is charged.
+- **Packs.** StoreKit 2 gives the app a transaction signed by Apple. The
+  server checks the signature up to Apple's root certificate, the app and the
+  product (`api/_lib/apple-iap.js`), and credits it once, ever. Only then does
+  the app finish it with StoreKit. Until then it is kept and sent again, so
+  losing the connection or closing the app loses nothing.
+- **The phone** only keeps a copy to show. Coins never expire, and follow the
+  pilot through the restore code or Sign in with Apple. Coins stay with a
+  pilot: switching to another one doesn't move them, and the game says so first.
+- **Deleting an account** deletes all of it but `iaptx:`, so a transaction
+  can't be credited again to a new account.
 
-**Packs** (consumable App Store products, ids fixed once live; the amounts
-can change any time, the server credits whatever a pack gives when bought):
+Sandbox purchases (TestFlight and App Review) are credited like real ones,
+marked `"env": "Sandbox"` in the ledger.
 
-| Product id | STARBUX | Price |
-| --- | --- | --- |
-| `com.thrusterz.app.starbux.tier1` | 120 | $0.99 |
-| `com.thrusterz.app.starbux.tier2` | 650 (Popular) | $4.99 |
-| `com.thrusterz.app.starbux.tier3` | 1,400 | $9.99 |
-| `com.thrusterz.app.starbux.tier4` | 3,000 (Best value) | $19.99 |
+## Trying it
 
-The Shop shows the App Store's localized price when it can reach the store,
-and the price above otherwise. Offers (a bonus weekend, a first-purchase
-deal) are changes to these packs, not to the skins.
+`npm run dev`, then open `/?shopdev`: packs are free there (only ever with the
+in-memory store). `npm test` covers the server with that store, and `npm run
+test:redis` runs the same tests against a real `redis-server`. Real purchases
+need a TestFlight build and a sandbox Apple account: see
+[APP_STORE.md](APP_STORE.md).
 
-### Shop (menu → Shop, or "Open it now" on a locked world)
+## Not built
 
-The balance shows at the top and on the menu's Shop button; STARBUX earned by
-a run show on its result screen. Buying asks once ("Buy for ✦ 200?"). Too few
-STARBUX says how many more are needed and points to the packs. On the web,
-STARBUX can be earned and spent (they're on the pilot account); packs are
-sold in the iOS app only.
-
-### How it flows
-
-**Balance.** The server keeps it (`bux` on the pilot account, with the last
-50 changes in `buxLog` for support). Every credit and spend happens on the
-server; the game only shows it.
-
-**Earning.** `Economy.flightBux(verified stars)` is the total a pilot has
-earned by flying. The server keeps what it has paid (`buxFlown`) and pays the
-difference after each verified run, so replays never pay twice and claimed
-(unverified) stars never pay.
-
-**Buying a pack:**
-
-1. **Game → app shell** (`js/online.js` → `mobile/App.js`, through
-   `expo-iap`/StoreKit 2): `iapBuy` returns the signed transaction (JWS). It
-   is kept in `thrusterz.iap.v1` until the server has it, so a purchase made
-   offline is never lost.
-2. **Server** (`POST /api/purchase { transactions }`, `api/_lib/apple-iap.js`)
-   checks it: the certificate chain ends at Apple Root CA - G3 (pinned
-   fingerprint) and carries Apple's App Store OIDs; the ES256 signature is
-   valid; the bundle id matches and the product is a pack; it hasn't been
-   refunded. Each transaction id is recorded (`iaptx:<id>`) and credited once,
-   to the first account that claims it. Sandbox transactions (TestFlight, App
-   Review) are accepted.
-3. **App shell** finishes the transaction (as a consumable) once the server
-   lists it as claimed. Unfinished ones replay at launch and are claimed again.
-
-**Spending:** `POST /api/purchase { item }` with a skin id or `world.<n>`.
-The server checks the price and balance, takes the STARBUX and adds the skin
-to the account (or the world to `owns`).
-
-Consumables can't be restored from the App Store, so there's no Restore
-purchases button: STARBUX and everything bought with them live on the pilot
-account and come back with it (restore code or Sign in with Apple).
-
-**Local testing:** with `npm run dev`, open `/?shopdev` and buy packs for
-free. The server only allows this on its in-memory store, never on a real
-deployment.
-
-## To launch it
-
-In App Store Connect, create the four packs above as **Consumable** in-app
-purchases with those exact ids, then follow the build, TestFlight and
-submission steps in [`APP_STORE.md`](APP_STORE.md). The App Store needs a
-screenshot of the Shop for each product's review.
-
-## Not built yet (next steps)
-
-- **Refunds:** subscribe to App Store Server Notifications v2 (`REFUND`) and
-  take the refunded pack's STARBUX back off the account (`iaptx:<id>` says
-  which account claimed it). Today a refunded transaction is refused if it
-  hasn't been claimed yet, but STARBUX already credited stay.
-- **Concurrent writes:** the balance is part of the player record, so two
-  requests for one pilot at the same instant (a run and a purchase) could
-  overwrite each other's change. Rare in practice; an atomic balance key would
-  close it.
-- **Daily or weekly missions:** a small STARBUX reward for a rotating goal
-  (fly three missions, earn a three-star run) would give replays something to
-  pay for. Today only new stars pay.
-- **Web purchases:** the website shows the Shop with a note that purchases are
-  in the iOS app. Stripe Checkout could sell the same STARBUX packs on the
-  web, credited to the pilot account in the same way.
-- **Android:** `expo-iap` covers Google Play too. It needs Play Console products
-  and server-side Play purchase verification.
-- **More Shop content:** more real spacecraft (Vostok, Mir, a heavy-lift triple-core rocket,
-  Cassini, a lunar lander), seasonal skins. Each is one entry in `js/skins.js`
-  and its rarity in `js/economy.js`; no App Store change.
-- **Ads (optional, later):** rewarded only (try a Shop skin for three
-  missions, or open the next world a few stars early), plus a "Remove ads"
-  product. Never during a flight or after a crash. Needs App Tracking
-  Transparency and privacy label changes.
+- **Refunds.** A refunded transaction is refused if it hasn't been credited
+  yet, but coins already credited stay. Taking them back needs App Store
+  Server Notifications.
+- Buying packs on the web or on Android. (Coins can be earned and spent there.)

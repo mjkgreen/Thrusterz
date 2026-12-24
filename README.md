@@ -84,18 +84,17 @@ you do it, and stops appearing after you've mastered it.
 - **Stars** — 3★ for finishing under the mission's par Δv without gyro assist,
   2★ under 1.4× par.
 - **Score** — up to 6,500 per mission for finishing, fuel efficiency against
-- **Skins** — a rocket has a hull, flame, trail and thruster puffs
-  (`js/skins.js`). Clearing every mission in a world earns its hull, three
-  stars on every mission earns its flame, and total-star milestones earn
-  trails and thruster puffs. Pick them in the **Hangar** on the menu. Your
-  rocket shows beside your name on the leaderboards, and the server only shows
-  skins it has granted, so they can't be faked. Skins are looks only.
-- **Shop and STARBUX** — the Shop sells extra skins and early world openings
-  for STARBUX, the in-game currency (`js/economy.js`). Pilots earn STARBUX by
-  flying (first clears, stars, finished worlds) and can buy packs of it from
-  the App Store, the only in-app purchases. Every mission stays free. See
-  [docs/SHOP.md](docs/SHOP.md); `?shopdev` on a local server buys packs for free.
   par, speed, and flying without gyro assist. Personal bests are saved locally.
+- **Skins** — a rocket has a hull, flame, trail, thruster puffs and satellite
+  (`js/skins.js`). Clearing every mission in a world earns its hull, three
+  stars on every mission earns its flame, and total stars earn the rest. Pick
+  them in the **Hangar**. Your rocket shows beside your name on the
+  leaderboards. Skins are looks only.
+- **Coins and the Shop** — new stars pay coins, which buy more ships. Stars,
+  coins and ships are kept on the server and come only from runs it has
+  re-flown or purchases it has verified. The iOS app also sells coin packs,
+  the only in-app purchases. Names, prices and rewards are all in
+  `js/economy-config.js`. See [docs/SHOP.md](docs/SHOP.md).
 - **Stages** (World 2) — rockets are stacks of stages, each with its own
   tank and engine, and each stage's Δv counts everything above it. `E` /
   DEPLOY drops the spent stage and lights the next one.

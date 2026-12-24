@@ -37,6 +37,7 @@ const applyAudio = () => setAudioModeAsync({ playsInSilentMode: ignoreSilent, in
 // replayed at launch because it was never finished. The game sends each to
 // the server, which verifies Apple's signature, then asks us to finish it.
 const iapOn = Platform.OS === 'ios';
+const IAP_ERRORS = { 'user-cancelled': 'Purchase cancelled', 'deferred-payment': 'Waiting for approval. Your purchase will arrive once it is approved.' };
 const signed = (p) => ({ productId: p.productId, jws: p.purchaseToken, transactionId: p.id });
 
 export default function App() {
@@ -47,13 +48,12 @@ export default function App() {
   useEffect(() => {
     if (!iapOn) return undefined;
     const st = iap.current;
-    st.ready = IAP.initConnection().catch(() => false);
     const toGame = (t) => {
       if (st.gameReady) web.current?.injectJavaScript(`window.__iapUpdate && window.__iapUpdate(${JSON.stringify(t)}); true;`);
       else st.queue.push(t);
     };
     const ok = IAP.purchaseUpdatedListener((p) => {
-      if (!p || !p.purchaseToken) return;
+      if (!p || !p.purchaseToken || p.purchaseState === 'pending') return;
       st.held.set(p.id, p);
       const t = signed(p), id = st.buying.get(p.productId);
       if (id != null) { st.buying.delete(p.productId); reply(id, true, t); } else toGame(t);
@@ -64,9 +64,15 @@ export default function App() {
         const id = st.buying.get(sku);
         if (id == null) continue;
         st.buying.delete(sku);
-        reply(id, false, e && e.code === 'user-cancelled' ? 'Purchase cancelled' : (e && e.message) || 'Purchase failed');
+        reply(id, false, (e && (IAP_ERRORS[e.code] || e.message)) || 'Purchase failed');
       }
     });
+    // Listening first, then connecting. StoreKit offers unfinished purchases to
+    // the listener at launch; asking for them too means none can be missed.
+    st.ready = IAP.initConnection().catch(() => false);
+    st.ready.then(() => IAP.getPendingTransactionsIOS()).then((list) => {
+      for (const p of list || []) if (p.purchaseToken && !st.held.has(p.id)) { st.held.set(p.id, p); toGame(signed(p)); }
+    }).catch(() => {});
     return () => { ok.remove(); bad.remove(); IAP.endConnection().catch(() => {}); };
   }, []);
 
@@ -130,7 +136,7 @@ export default function App() {
         try {
           await iap.current.ready;
           const list = await IAP.fetchProducts({ skus: (msg.skus || []).map(String), type: 'in-app' });
-          reply(msg.id, true, (list || []).map(p => ({ id: p.id, displayPrice: p.displayPrice })));
+          reply(msg.id, true, (list || []).map(p => ({ id: p.id, displayPrice: p.displayPrice, price: p.price, currency: p.currency })));
         } catch (e) { reply(msg.id, false, (e && e.message) || 'The App Store is unavailable'); }
         break;
       case 'iapBuy':
@@ -144,7 +150,7 @@ export default function App() {
         }
         break;
       case 'iapFinish': {
-        // The server has credited the STARBUX: tell StoreKit we're done with
+        // The server has credited the coins: tell StoreKit we're done with
         // it. Packs are consumables, so finishing lets the pilot buy again.
         const p = iap.current.held.get(msg.transactionId);
         if (p) { iap.current.held.delete(msg.transactionId); IAP.finishTransaction({ purchase: p, isConsumable: true }).catch(() => {}); }

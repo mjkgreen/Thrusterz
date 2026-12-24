@@ -209,7 +209,7 @@
   <div id="world-grid" class="level-grid"></div>
   <div class="menu-foot">
     <button id="btn-hangar-menu" class="ghost">Hangar<span id="hangar-new" class="newtag hidden">New</span></button>
-    <button id="btn-shop-menu" class="ghost">Shop<span id="menu-bux" class="menu-bux"></span></button>
+    <button id="btn-shop-menu" class="ghost">Shop<span id="menu-coins" class="menu-coins"></span></button>
     <button id="btn-boards-menu" class="ghost online-only">Leaderboards</button>
     <button id="btn-help-menu" class="ghost">Controls</button>
     <button id="btn-settings-menu" class="ghost">Settings</button>
@@ -321,17 +321,11 @@
 <div id="shop" class="screen hidden">
   <div class="card hangar-card">
     <div class="eyebrow">Shop</div>
-    <div class="shop-head"><h1>Shop</h1><span class="bux-bal" id="shop-bal">✦ 0</span><button id="btn-shop-getbux" class="ghost">Get STARBUX</button></div>
-    <p class="small">Every mission is free, and every world opens with stars. Spend STARBUX on extra looks for your rocket, or to open a world early. No ads, no loot boxes, nothing that changes how your rocket flies.</p>
+    <div class="shop-head"><h1>Shop</h1><span class="coin-bal" id="shop-bal"></span><button id="btn-shop-packs" class="ghost">Get <span class="coin-name"></span></button></div>
+    <p class="small">Every mission is free, and every world opens with stars. Ships are looks only: nothing here changes how your rocket flies. What you see is what you get, and what you buy stays on your pilot account.</p>
     <p class="small" id="shop-earn"></p>
-    <div class="hg-h">Skins</div>
-    <div id="shop-skins" class="skin-grid"></div>
-    <div class="hg-h gold-h">Gold</div>
-    <p class="small">The same rockets, in gold. They cost more and do nothing extra: they're for showing off on the leaderboards.</p>
-    <div id="shop-gold" class="skin-grid"></div>
-    <div class="hg-h">Worlds</div>
-    <div id="shop-worlds" class="skin-grid"></div>
-    <div class="hg-h bux-h">Get STARBUX</div>
+    <div id="shop-ships"></div>
+    <div class="hg-h coin-h">Get <span class="coin-name"></span></div>
     <div id="shop-packs" class="skin-grid"></div>
     <p class="small" id="shop-note"></p>
     <p class="small" id="shop-status"></p>
@@ -466,6 +460,9 @@
 <script src="js/levels.js"></script>
 <script src="js/replay.js"></script>
 <script src="js/sync.js"></script>
+<img id="skin-atlas" data-src="img/skins.webp" alt="" hidden>
+<script src="js/economy-config.js"></script>
+<script src="js/skin-atlas.js"></script>
 <script src="js/skins.js"></script>
 <script src="js/economy.js"></script>
 <script src="js/online.js"></script>

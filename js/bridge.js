@@ -7,25 +7,31 @@
   const host = root.__THRUSTERZ_NATIVE || null;
   const rn = root.ReactNativeWebView || null;
   const inApp = !!(host && rn);
-  let seq = 0;
+  // Not from 0: an answer meant for a page that has since been reloaded must
+  // not match one of this page's requests.
+  let seq = Date.now();
   const pending = new Map();
 
   // The shell calls this with the answer to a request.
   root.__nativeReply = (id, ok, value) => {
     const p = pending.get(id);
-    if (!p) return;
+    if (!p) {
+      // A purchase that finished after we stopped waiting still counts.
+      if (ok && value && value.jws && root.__iapUpdate) root.__iapUpdate(value);
+      return;
+    }
     pending.delete(id);
     if (ok) p.resolve(value); else p.reject(new Error(value || 'Request failed'));
   };
 
   // Request with an answer (e.g. Sign in with Apple).
-  function call(type, payload) {
+  function call(type, payload, wait = 120000) {
     if (!inApp) return Promise.reject(new Error('Only available in the app'));
     const id = ++seq;
     return new Promise((resolve, reject) => {
       pending.set(id, { resolve, reject });
       rn.postMessage(JSON.stringify(Object.assign({ id, type }, payload)));
-      setTimeout(() => { if (pending.has(id)) { pending.delete(id); reject(new Error('The app did not answer')); } }, 120000);
+      setTimeout(() => { if (pending.has(id)) { pending.delete(id); reject(new Error('The app did not answer')); } }, wait);
     });
   }
 
@@ -45,5 +51,6 @@
     open: (url) => send('open', { url }),
     audio: (ignoreSilent) => send('audio', { ignoreSilent }),
     call,
+    send,
   };
 })(window);

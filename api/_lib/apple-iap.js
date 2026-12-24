@@ -46,7 +46,7 @@ function verifyChain(x5c, now) {
 }
 
 // Check one signed transaction; returns its payload.
-// opts: { bundleId, products: { id: ... } }
+// opts: { bundleId, sells: (productId) => boolean }
 function verifyTransaction(jws, opts) {
   const parts = String(jws || '').split('.');
   if (parts.length !== 3) throw new IapError('Not a signed transaction');
@@ -62,7 +62,8 @@ function verifyTransaction(jws, opts) {
   const ok = crypto.verify('sha256', Buffer.from(parts[0] + '.' + parts[1]), { key: leaf.publicKey, dsaEncoding: 'ieee-p1363' }, Buffer.from(parts[2], 'base64url'));
   if (!ok) throw new IapError('Bad signature');
   if (payload.bundleId !== opts.bundleId) throw new IapError('Purchase is for another app');
-  if (!Object.hasOwn(opts.products, payload.productId)) throw new IapError('Unknown product');
+  if (!opts.sells(payload.productId)) throw new IapError('Unknown product');
+  if (!payload.transactionId) throw new IapError('Not a purchase');
   if (payload.revocationDate) throw new IapError('Purchase was refunded');
   return payload;
 }

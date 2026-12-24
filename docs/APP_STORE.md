@@ -93,17 +93,40 @@ than your app.
 Next builds: bump nothing by hand (`autoIncrement` raises the build number),
 just run the build and submit commands again.
 
-## 5. App Store listing (App Store Connect, in the browser)
+## 5. In-app purchases (App Store Connect)
 
-- **Category:** Games → Simulation (secondary: Puzzle). **Age rating:** 4+.
+1. **Business → Agreements:** accept the *Paid Apps* agreement and fill in the
+   bank account and tax forms. Until it's active, the App Store returns no
+   products and every pack fails to load.
+2. **Your app → In-App Purchases → +**, six times, type **Consumable**, with
+   the product ids, names and prices from the pack table in
+   [SHOP.md](SHOP.md). The ids must match exactly and can't be changed or
+   reused. Each needs a display name, a description and a review screenshot
+   (the Shop, scrolled to the packs).
+3. The first in-app purchases are reviewed together with an app version: on
+   the version's page, add all six under *In-App Purchases* before submitting.
+4. **Users and Access → Sandbox:** create a test account. Purchases in the
+   TestFlight build are free with it. Try a purchase, a cancelled one, one
+   with the connection off (the coins must arrive after reconnecting), and
+   buying the same pack twice.
+
+The in-app purchase code is native, so this needs a new build (step 3), not
+just a server deploy. The server needs no new environment variables; if the
+bundle ID ever changes from `com.thrusterz.app`, set `APPLE_BUNDLE_ID`.
+
+## 6. App Store listing (App Store Connect, in the browser)
+
+- **Category:** Games → Simulation (secondary: Puzzle). **Age rating:** 4+
+  (answer the questionnaire again now that the app has in-app purchases).
 - **Screenshots:** landscape, iPhone 6.9" or 6.5" display and iPad 13".
   Screenshots taken on your own iPhone from the TestFlight build are fine
   for the iPhone size; for iPad, borrow one or ask (the app supports iPad).
 - **Privacy policy URL:** `https://thrusterz.com/privacy.html`.
 - **Support URL:** `https://thrusterz.com/support.html`.
 - **App Privacy:** data collected = *User ID*, *Gameplay Content*, *Other
-  User Content* (the pilot name), *Purchase History* (STARBUX packs bought, Shop items owned), all
-  linked to the user; and *Crash Data*, not linked. All for App Functionality, none used for tracking. (Matches
+  User Content* (the pilot name) and *Purchase History* (coin packs bought),
+  all linked to the user; and *Crash Data*, not linked. All for App
+  Functionality, none used for tracking. (Matches
   the privacy manifest.)
 - **Review notes:** "No login required; an anonymous account is created
   automatically. Sign in with Apple is optional (Pilot screen). Account
@@ -112,10 +135,11 @@ just run the build and submit commands again.
   for the reporter at once, and reset after several reports), and players can
   reach us at the support URL. The whole game is bundled and plays offline;
   it uses Sign in with Apple, haptics and native storage. The Shop (menu →
-  Shop) sells cosmetic skins and early access to worlds (which also open free
-  with stars) for STARBUX, an in-game currency earned by flying or bought in
-  consumable packs. STARBUX are kept on the pilot account, which moves to a new
-  device with the restore code or Sign in with Apple."
+  Shop) sells ships, which are looks only, for coins earned by flying or
+  bought in consumable packs. There are no random items. Coins are kept on
+  the pilot account, never expire, and move to a new device with the restore
+  code or Sign in with Apple. One ship (marked Locked) also needs three stars
+  on every mission of a world."
 - Export compliance is already answered in the app (`ITSAppUsesNonExemptEncryption = NO`).
 
 Then **Add for Review → Submit**.

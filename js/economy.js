@@ -1,109 +1,73 @@
-// STARBUX: the in-game currency. Players buy STARBUX packs from the App
-// Store (the only in-app purchases), earn a few by flying, and spend them in
-// the Shop on skins and on opening a world early. Adding a skin to the Shop
-// is one line in RARITY below: no new App Store product.
-//
-// Every number here is a placeholder until the economy is settled. The
-// server reads this same file, so balances, prices and rewards always agree
-// between the game and the server. See docs/SHOP.md.
+// The in-game economy: what a pilot's verified stars have earned, what ships
+// cost and what packs give. Pure logic over js/economy-config.js, shared by
+// the game (to show it) and the server (to do it).
 (function (root) {
   'use strict';
-  const Skins = typeof module !== 'undefined' && module.exports ? require('./skins.js') : root.Skins;
+  const node = typeof module !== 'undefined' && module.exports;
+  let C = node ? require('./economy-config.js') : root.EconomyConfig;
 
-  const NAME = 'STARBUX';
-  const SYMBOL = '✦';
-
-  // ------------------------------------------------------------- prices
-  // What each rarity costs, in STARBUX.
-  const RARITIES = {
-    common: { name: 'Common', price: 100 },
-    rare: { name: 'Rare', price: 200 },
-    epic: { name: 'Epic', price: 500 },
-    legendary: { name: 'Legendary', price: 1000 },
-  };
-  // Every Shop skin (skins with `shop: true` in js/skins.js) and its rarity.
-  // A Shop skin missing here is priced as common.
-  const RARITY = {
-    // Hulls
-    cadet: 'common', retro: 'common', stealth: 'rare', tiger: 'rare', shuttle: 'epic', gold: 'legendary',
-    // Flames
-    blue: 'common', sunset: 'rare', ghost: 'rare', goldflame: 'legendary',
-    // Trails
-    neon: 'rare', goldtrail: 'legendary',
-    // Thrusters
-    rings: 'common', neondust: 'common', golddust: 'legendary',
-    // Satellites
-    silver: 'common', hubble: 'rare', voyager: 'rare', iss: 'epic', jwst: 'epic', goldsat: 'legendary',
-  };
-  // Opening a world early, without waiting for the stars it needs.
-  const WORLD_PRICE = 400;
-
-  // ------------------------------------------------------------- earning
-  // STARBUX for flying, paid once each from the server's verified runs, so
-  // replaying a mission never pays twice:
-  //   clear: the first time a mission is cleared
-  //   star: each star earned on a mission (best run)
-  //   worldClear: every mission in a world cleared
-  //   worldThree: three stars on every mission in a world
-  const EARN = { clear: 10, star: 5, worldClear: 50, worldThree: 150 };
-
-  // ------------------------------------------------------------- packs
-  // The STARBUX packs sold through the App Store: consumable in-app
-  // purchases, so they can be bought again. The ids are the App Store Connect
-  // product ids and must not change once live; the amounts can change at any
-  // time (the server credits whatever the pack gives when it's bought).
-  // `price` is a fallback label: the App Store's localized price is shown
-  // whenever the store can be reached.
-  const P = 'com.thrusterz.app.starbux.';
-  const PACKS = [
-    { id: P + 'tier1', bux: 120, price: '$0.99', name: 'Handful' },
-    { id: P + 'tier2', bux: 650, price: '$4.99', name: 'Pouch', tag: 'Popular' },
-    { id: P + 'tier3', bux: 1400, price: '$9.99', name: 'Crate' },
-    { id: P + 'tier4', bux: 3000, price: '$19.99', name: 'Vault', tag: 'Best value' },
-  ];
-  const PACK = Object.fromEntries(PACKS.map(p => [p.id, p]));
-
-  // ------------------------------------------------------------- the shop
-  // What can be bought with STARBUX. Ids: a skin id, or 'world.<n>'.
-  const WORLD_ITEM = /^world\.(\d+)$/;
-  function item(id) {
-    const s = typeof id === 'string' ? id : '';
-    const w = WORLD_ITEM.exec(s);
-    if (w) return +w[1] >= 2 ? { id: s, kind: 'world', world: +w[1], price: WORLD_PRICE } : null;
-    const it = Skins.byId(s);
-    if (!it || !it.shop) return null;
-    const rarity = RARITIES[RARITY[s]] ? RARITY[s] : 'common';
-    return { id: s, kind: 'skin', skin: it, rarity, price: RARITIES[rarity].price };
+  // The game replaces its built-in numbers with the server's, so prices on
+  // screen are the ones that will be charged. Anything malformed is ignored.
+  function configure(cfg) {
+    const ok = cfg && cfg.currency && typeof cfg.currency.name === 'string' && cfg.rewards && cfg.rarities && Array.isArray(cfg.packs) && cfg.ships;
+    if (ok) C = cfg;
+    return !!ok;
   }
-  const SHOP_SKINS = Skins.ALL.filter(it => it.shop).map(it => item(it.id));
-  const priceOf = (id) => { const it = item(id); return it ? it.price : null; };
-  // Worlds opened early, from the ids on a pilot's account.
-  const worldsOwned = (owns) => (owns || []).map(id => WORLD_ITEM.exec(id)).filter(Boolean).map(m => +m[1]);
 
-  // STARBUX earned by flying, from best stars per mission ({ levelId: stars }).
-  // A total, not a delta: the server pays the difference from what it has
-  // already paid.
-  function flightBux(stars, levels) {
-    const s = stars || {}, worlds = {};
-    let total = 0;
+  const own = (o, k) => (typeof k === 'string' && Object.hasOwn(o, k) ? o[k] : null);
+  const worldOf = (L) => (L.world != null ? L.world : 1);
+  const pack = (id) => C.packs.find(p => p.id === id) || null;
+
+  // A ship that's for sale, or null.
+  function item(id) {
+    const ship = own(C.ships, id), rarity = ship && own(C.rarities, ship.rarity);
+    if (!rarity) return null;
+    return { id, name: ship.name, rarity: ship.rarity, price: rarity.price, masterWorld: rarity.mastery ? ship.masterWorld : null };
+  }
+  const items = () => Object.keys(C.ships).map(item).filter(Boolean);
+
+  // Has every mission in a world got three stars? `stars`: { levelId: best }.
+  function mastered(world, stars, levels) {
+    const ls = levels.filter(L => !L.test && worldOf(L) === world);
+    return ls.length > 0 && ls.every(L => stars[L.id] >= 3);
+  }
+
+  // Every reward these stars are worth. Each has an id that is paid at most
+  // once per pilot, so this can be recomputed from scratch at any time.
+  function rewards(stars, levels) {
+    const out = [], worlds = new Set();
     for (const L of levels) {
       if (L.test) continue;
-      const n = Math.max(0, Math.min(3, s[L.id] | 0)), w = L.world != null ? L.world : 1;
-      if (n) total += EARN.clear + n * EARN.star;
-      const k = worlds[w] || (worlds[w] = { missions: 0, cleared: 0, three: 0 });
-      k.missions++; if (n) k.cleared++; if (n === 3) k.three++;
+      const w = worldOf(L), pay = C.rewards[w], n = Math.max(0, Math.min(3, stars[L.id] | 0));
+      worlds.add(w);
+      if (!pay || !n) continue;
+      out.push({ id: 'clear:' + L.id, amount: pay.each });
+      for (let k = 1; k <= n; k++) out.push({ id: 'star:' + L.id + ':' + k, amount: pay.each });
     }
-    for (const [w, k] of Object.entries(worlds)) {
-      if (+w < 1 || !k.missions) continue; // Training pays per mission only
-      if (k.cleared === k.missions) total += EARN.worldClear;
-      if (k.three === k.missions) total += EARN.worldThree;
-    }
-    return total;
+    for (const w of worlds) if (C.rewards[w] && mastered(w, stars, levels)) out.push({ id: 'mastery:' + w, amount: C.rewards[w].mastery });
+    return out;
   }
 
-  const fmt = (n) => SYMBOL + ' ' + Math.round(n || 0).toLocaleString('en-US');
+  // Roughly what an item costs in real money, at the rate of the pack that
+  // covers it. `store`: the App Store's own prices, { packId: { price,
+  // currency } }, used when they're known.
+  function estimate(id, store) {
+    const it = item(id), p = it && pack(C.rarities[it.rarity].pack);
+    if (!p) return '';
+    const live = store && store[p.id], known = live && live.price > 0 && live.currency;
+    const amount = it.price * (known ? live.price : p.usd) / p.coins;
+    try { return '≈ ' + amount.toLocaleString(undefined, { style: 'currency', currency: known ? live.currency : 'USD' }); } catch (e) { return ''; }
+  }
 
-  const Economy = { NAME, SYMBOL, RARITIES, RARITY, WORLD_PRICE, EARN, PACKS, PACK, SHOP_SKINS, item, priceOf, worldsOwned, flightBux, fmt };
-  if (typeof module !== 'undefined' && module.exports) module.exports = Economy;
+  const fmt = (n) => C.currency.symbol + ' ' + Math.round(n || 0).toLocaleString('en-US');
+
+  const Economy = {
+    configure, item, items, pack, mastered, rewards, estimate, fmt,
+    get config() { return C; },
+    get name() { return C.currency.name; },
+    get rarities() { return C.rarities; },
+    get packs() { return C.packs; },
+  };
+  if (node) module.exports = Economy;
   else root.Economy = Economy;
 })(typeof window !== 'undefined' ? window : globalThis);

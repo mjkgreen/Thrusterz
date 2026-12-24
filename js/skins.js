@@ -1,20 +1,22 @@
 // Rocket skins: hull, engine flame, trail and side-thruster (RCS) puffs.
-// Most are earned: clearing every mission in a world earns its hull, three
+// Some are earned: clearing every mission in a world earns its hull, three
 // stars on every mission earns its flame, and total-star milestones earn
-// trails and thruster puffs. The rest are bought in the Shop with STARBUX
-// (js/economy.js has their prices).
+// trails and thruster puffs. The ships in js/economy-config.js are hulls too,
+// drawn from pictures (img/skins.webp); most of those are sold in the Shop.
 // Shared by the game (drawing, the Hangar, the Shop) and the server, which
-// grants skins from verified runs and from STARBUX spent in the Shop, so the
-// leaderboards only show real ones. Skins are looks only: nothing here
-// touches the physics.
+// keeps what each pilot really has, so the leaderboards only show real ones.
+// Skins are looks only: nothing here touches the physics.
 (function (root) {
   'use strict';
+  const node = typeof module !== 'undefined' && module.exports;
+  const SHIPS = (node ? require('./economy-config.js') : root.EconomyConfig).ships;
+  const ATLAS = node ? require('./skin-atlas.js') : root.SkinAtlas;
 
   const TAU = Math.PI * 2;
 
   // How an item is earned: { world, need: 'clear' | 'three' } finishes a
-  // world; { stars: n } is n stars in total; { shop: true } is bought with
-  // STARBUX.
+  // world; { stars: n } is n stars in total; { shop: true } is bought in
+  // the Shop, or no longer sold.
   // No rule: standard issue.
 
   // Hulls. `fill` is the hull's top-to-bottom gradient; `pattern` is painted
@@ -22,33 +24,27 @@
   // bigger fins.
   const HULLS = [
     { id: 'classic', name: 'Classic', desc: 'The white rocket every pilot starts with.', cap: '#e8c45a', capLine: '#8a6a1a', fill: ['#ffffff', '#eef2fa', '#b9c4dc'], line: '#7f8aa8', fin: '#d9e0ee', nozzle: '#3a4a72' },
-    { id: 'cadet', name: 'Cadet', desc: 'Flight-school white with safety-orange bands and fins.', shop: true, fill: ['#ffffff', '#eef2fa', '#b9c4dc'], line: '#7f8aa8', fin: '#ff8a3d', finLine: '#a8501a', nozzle: '#3a4a72', pattern: 'bands', ink: '#ff8a3d' },
     { id: 'checker', name: 'Checkerboard', desc: 'Black and white checks, like 1940s test rockets painted so the cameras could see them roll.', world: 1, need: 'clear', fill: ['#ffffff', '#f2f4f8', '#c9cfdc'], line: '#3a3f4c', fin: '#262a33', finLine: '#0e1015', nozzle: '#262a33', pattern: 'checker', ink: '#262a33' },
     { id: 'nebula', name: 'Nebula', desc: 'Deep violet, dusted with stars.', world: 2, need: 'clear', fill: ['#f0c8ff', '#a45cf0', '#4b1f8f'], line: '#2e1260', fin: '#f78cff', finLine: '#7a2a90', nozzle: '#241046', pattern: 'stars', ink: '#ffffff' },
     { id: 'hazard', name: 'Hazard', desc: 'Caution yellow with black stripes, built for the no-fly zones.', world: 3, need: 'clear', fill: ['#ffe97a', '#ffcc33', '#c89400'], line: '#5a4300', fin: '#1e1e22', finLine: '#000000', nozzle: '#1e1e22', pattern: 'hazard', ink: '#1e1e22' },
     { id: 'saturnv', name: 'Saturn V', desc: 'The Moon rocket: three white stages with black roll markings, the Apollo spacecraft and its red escape tower. In multi-stage missions it drops its stages one by one.', stars: 250, custom: 'saturn', line: '#4a4f5c', fin: '#1c1e24' },
     { id: 'chrome', name: 'Chrome Needle', desc: 'A longer nose, bigger swept fins and a mirror finish.', world: 4, need: 'clear', shape: 'needle', fill: ['#ffffff', '#9aa6bd', '#eef2fa', '#5d6a85'], line: '#4a5570', fin: '#c8a8ff', finLine: '#5b3f99', nozzle: '#2a3150', pattern: 'pinstripe', ink: '#8cf0ff' },
-    // Shop
-    { id: 'retro', name: 'Retro Red', desc: 'Red and cream, straight off a 1950s pulp magazine cover.', shop: true, fill: ['#ffffff', '#f4f1ea', '#cfc8b8'], line: '#7a2020', fin: '#d62828', finLine: '#7a1010', nozzle: '#3a3a3a', pattern: 'bands', ink: '#d62828' },
-    { id: 'stealth', name: 'Stealth', desc: 'Matte black with a red visor and a red pinstripe.', shop: true, fill: ['#4a4f5c', '#2a2e38', '#14161c'], line: '#0a0b0f', fin: '#22252e', finLine: '#000000', nozzle: '#0a0b0f', window: '#ff4040', pattern: 'pinstripe', ink: '#ff4040' },
-    { id: 'gold', name: 'Solid Gold', gold: true, shop: true, desc: 'Polished gold from nose to nozzle. It flies exactly the same; everyone will know you paid for it.', fill: ['#fff6c8', '#ffd34d', '#fff0a0', '#b8860b'], line: '#6e4e00', fin: '#e6b422', finLine: '#6e4e00', nozzle: '#5a4000', window: '#fff3b0', pattern: 'pinstripe', ink: '#fffbe6' },
-    { id: 'shuttle', name: 'Space Shuttle', desc: 'The orbiter riding its orange fuel tank between two white boosters. Stage it and the tank and boosters fall away.', shop: true, custom: 'shuttle', line: '#5a5f6a', fin: '#2a2d36' },
-    { id: 'tiger', name: 'Tiger', desc: 'Burnt orange with black tiger stripes.', shop: true, fill: ['#ffc070', '#ff8c1a', '#b85a00'], line: '#4a2400', fin: '#1a1410', finLine: '#000000', nozzle: '#1a1410', pattern: 'tiger', ink: '#1a1410' },
   ];
+
+  // The picture ships. One whose picture isn't in the atlas is left out.
+  for (const [id, sh] of Object.entries(SHIPS)) {
+    if (!Object.hasOwn(ATLAS, id)) continue;
+    HULLS.push(Object.assign({ id, name: sh.name, desc: '', sprite: ATLAS[id], facing: sh.facing || 'up' }, sh.earn || { shop: true }));
+  }
 
   // Flames: outer plume, pale core, and the exhaust particles' colour from
   // `hot` (just out of the nozzle) to `cool` (fading). `pulse` throbs.
   const FLAMES = [
     { id: 'standard', name: 'Standard', desc: 'Orange and gold: the classic burn.', outer: [[255, 200, 70, 0.95], [255, 122, 26, 0.85], [255, 90, 20, 0]], core: [[255, 248, 200, 0.95], [255, 230, 140, 0]], hot: [255, 250, 60], cool: [255, 150, 0] },
-    { id: 'blue', name: 'Cold Blue', desc: 'A clean blue burn, like a methane engine.', shop: true, outer: [[140, 210, 255, 0.95], [50, 120, 255, 0.85], [30, 60, 255, 0]], core: [[235, 250, 255, 0.95], [170, 220, 255, 0]], hot: [210, 240, 255], cool: [60, 120, 255] },
     { id: 'crimson', name: 'Strontium Red', desc: 'Deep red, the colour strontium burns in a flame test.', world: 1, need: 'three', outer: [[255, 110, 110, 0.95], [220, 20, 50, 0.85], [160, 0, 40, 0]], core: [[255, 225, 225, 0.95], [255, 140, 150, 0]], hot: [255, 200, 200], cool: [210, 20, 50] },
     { id: 'plasma', name: 'Plasma', desc: 'A hot magenta plume.', world: 2, need: 'three', outer: [[255, 150, 255, 0.95], [190, 60, 255, 0.85], [110, 30, 255, 0]], core: [[255, 240, 255, 0.95], [255, 170, 255, 0]], hot: [255, 220, 255], cool: [170, 60, 255] },
     { id: 'boron', name: 'Boron Green', desc: 'Bright green, the colour boron burns in a flame test.', world: 3, need: 'three', outer: [[190, 255, 120, 0.95], [60, 220, 80, 0.85], [20, 160, 60, 0]], core: [[240, 255, 225, 0.95], [190, 255, 160, 0]], hot: [230, 255, 190], cool: [40, 200, 70] },
     { id: 'pulsar', name: 'Pulsar', desc: 'White-hot and pulsing, like the star it\'s named for.', world: 4, need: 'three', pulse: true, outer: [[140, 245, 255, 0.95], [120, 120, 255, 0.85], [200, 120, 255, 0]], core: [[255, 255, 255, 1], [190, 250, 255, 0]], hot: [235, 255, 255], cool: [170, 110, 255] },
-    // Shop
-    { id: 'sunset', name: 'Sunset', desc: 'Peach at the nozzle, fading through pink to violet.', shop: true, outer: [[255, 170, 120, 0.95], [255, 80, 140, 0.85], [160, 60, 220, 0]], core: [[255, 240, 210, 0.95], [255, 190, 150, 0]], hot: [255, 220, 160], cool: [230, 60, 150] },
-    { id: 'goldflame', name: 'Gold Rush', gold: true, shop: true, desc: 'A molten-gold plume with a white-hot core.', outer: [[255, 236, 140, 0.98], [240, 180, 30, 0.9], [200, 130, 0, 0]], core: [[255, 255, 235, 1], [255, 230, 150, 0]], hot: [255, 250, 200], cool: [235, 170, 20] },
-    { id: 'ghost', name: 'Ghost', desc: 'Pale and see-through, as if it\'s barely there.', shop: true, outer: [[235, 240, 255, 0.7], [190, 200, 255, 0.45], [160, 170, 255, 0]], core: [[255, 255, 255, 0.95], [230, 235, 255, 0]], hot: [250, 250, 255], cool: [170, 180, 240] },
   ];
 
   // Trails: the line behind the ship showing where it has been. `fade`
@@ -58,8 +54,6 @@
     { id: 'faint', name: 'Standard', desc: 'A faint amber line.', color: [255, 190, 110], alpha: 0.35, width: 1.5 },
     { id: 'comet', name: 'Comet', desc: 'A bright cyan tail that glows, then fades behind you.', stars: 100, color: [120, 230, 255], alpha: 0.85, width: 2, fade: true, glow: true },
     { id: 'aurora', name: 'Aurora', desc: 'Shifts through every colour along your path.', stars: 300, color: [140, 255, 200], alpha: 0.8, width: 2.2, fade: true, glow: true, rainbow: true },
-    { id: 'goldtrail', name: 'Gold Leaf', gold: true, shop: true, desc: 'A glowing gold line, so everyone can see where you have been.', color: [255, 205, 70], alpha: 0.95, width: 2.2, fade: true, glow: true },
-    { id: 'neon', name: 'Neon', desc: 'A hot pink line with a neon glow.', shop: true, color: [255, 80, 200], alpha: 0.9, width: 1.8, glow: true },
   ];
 
   // Side-thruster puffs: `kind` 'puff' (small squares), 'spark' (longer,
@@ -67,31 +61,19 @@
   const RCSES = [
     { id: 'puff', name: 'Standard', desc: 'Small white puffs.', color: [220, 235, 255], kind: 'puff', life: 0.18, size: 1.6 },
     { id: 'sparks', name: 'Ember Sparks', desc: 'Orange sparks that hang in the air a little longer.', stars: 200, color: [255, 150, 60], kind: 'spark', life: 0.35, size: 1.8 },
-    // Shop
-    { id: 'rings', name: 'Halo Rings', desc: 'Little cyan rings that spread out as they fade.', shop: true, color: [140, 240, 255], kind: 'ring', life: 0.3, size: 2.2 },
-    { id: 'golddust', name: 'Gold Dust', gold: true, shop: true, desc: 'Every turn scatters gold dust.', color: [255, 215, 80], kind: 'spark', life: 0.45, size: 2 },
-    { id: 'neondust', name: 'Neon Dust', desc: 'Pink sparks to match the Neon trail.', shop: true, color: [255, 90, 210], kind: 'spark', life: 0.4, size: 1.6 },
   ];
 
   // Satellites (the craft you fly once a rocket has delivered one). `shape`:
-  // 'box' (body with two solar panels), 'sphere' (a ball trailing four long
-  // antennas) or 'tube' (a telescope tube with panels).
+  // 'box' (body with two solar panels) or 'sphere' (a ball trailing four long
+  // antennas).
   const SATS = [
     { id: 'foil', name: 'Gold Foil', desc: 'A foil-wrapped box with two blue solar panels.', shape: 'box', body: '#e8c45a', bodyLine: '#8a6a1a', panel: '#4f7fd8', panelLine: '#9fc0ff' },
     { id: 'sputnik', name: 'Sputnik', desc: 'A polished ball trailing four long antennas, like the very first satellite in 1957.', stars: 150, shape: 'sphere', body: '#e6e9ef', bodyLine: '#7b8496', panel: '#c9ced8', panelLine: '#c9ced8' },
-    // Shop
-    { id: 'silver', name: 'Silver Foil', desc: 'Silver insulation and dark, high-efficiency panels.', shop: true, shape: 'box', body: '#d5dbe6', bodyLine: '#6f7a90', panel: '#243052', panelLine: '#7d8fb8' },
-    // Shop
-    { id: 'hubble', name: 'Hubble', desc: 'The space telescope: a silver tube with its aperture door open and two solar wings.', shop: true, shape: 'tube', body: '#d9dee8', bodyLine: '#6a7488', panel: '#3a5fb0', panelLine: '#9fc0ff' },
-    { id: 'iss', name: 'ISS', desc: 'The International Space Station: a long truss, white modules and eight golden solar wings.', shop: true, shape: 'iss', body: '#eef1f6', bodyLine: '#7b8496', panel: '#c8862a', panelLine: '#f0c070' },
-    { id: 'jwst', name: 'James Webb', desc: 'A gold honeycomb mirror riding on a tennis-court-sized sunshield.', shop: true, shape: 'jwst', body: '#e8b830', bodyLine: '#8a6a10', panel: '#c9b8e8', panelLine: '#8a78b8' },
-    { id: 'voyager', name: 'Voyager', desc: 'A big white dish and long booms, built for the outer planets and still going.', shop: true, shape: 'voyager', body: '#f2f2ee', bodyLine: '#6a6e78', panel: '#8a8f9a', panelLine: '#c9ced8' },
-    { id: 'goldsat', name: 'Gold Standard', desc: 'Gold body, gold panels, gold everything.', gold: true, shop: true, shape: 'box', body: '#ffd34d', bodyLine: '#7a5600', panel: '#e6b422', panelLine: '#fff0a0' },
   ];
 
   // Slots in a look, and the items each takes: standard issue first, then
-  // the ones earned by flying (worlds, then stars), then the Shop's, then gold.
-  const rank = (it) => (it.gold ? 3 : it.shop ? 2 : it.stars != null ? 1.5 : it.world != null ? 1 : 0);
+  // the ones earned by flying (worlds, then stars), then the Shop's.
+  const rank = (it) => (it.shop ? 2 : it.stars != null ? 1.5 : it.world != null ? 1 : 0);
   for (const list of [HULLS, FLAMES, TRAILS, RCSES, SATS]) list.sort((a, b) => rank(a) - rank(b)); // stable: keeps the order within each group
   const SLOTS = { hull: HULLS, flame: FLAMES, trail: TRAILS, rcs: RCSES, sat: SATS };
   const TABLE = Object.fromEntries(Object.entries(SLOTS).map(([k, list]) => [k, Object.fromEntries(list.map(it => [it.id, it]))]));
@@ -153,11 +135,7 @@
   function paintPattern(g, L, hull, d) {
     const { W, tail, nose } = d, ink = hull.ink;
     g.save(); g.clip();
-    if (hull.pattern === 'bands') {
-      g.fillStyle = ink;
-      g.fillRect(L * 0.55, -W * 1.2, 1.6, W * 2.4);
-      g.fillRect(tail, -W * 1.2, 2.2, W * 2.4);
-    } else if (hull.pattern === 'checker') {
+    if (hull.pattern === 'checker') {
       const s = W;
       for (let x = tail, i = 0; x < nose; x += s * 1.4, i++) {
         g.fillStyle = ink;
@@ -170,12 +148,6 @@
       g.fillStyle = ink;
       for (const [x, y, r] of [[-L * 0.6, -W * 0.4, 0.45], [-L * 0.1, W * 0.45, 0.35], [L * 0.55, -W * 0.3, 0.3], [-L * 0.35, W * 0.1, 0.25], [L * 0.75, W * 0.35, 0.25]]) {
         g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
-      }
-    } else if (hull.pattern === 'tiger') {
-      g.fillStyle = ink;
-      for (let x = tail + 1.2, i = 0; x < L * 0.9; x += 2.4, i++) {
-        const y = i % 2 ? W * 1.2 : -W * 1.2;
-        g.beginPath(); g.moveTo(x, y); g.lineTo(x + 2.4, y * 0.05); g.lineTo(x + 1.3, y); g.closePath(); g.fill();
       }
     } else if (hull.pattern === 'pinstripe') {
       g.strokeStyle = ink; g.lineWidth = 0.6;
@@ -239,42 +211,6 @@
         } },
       ],
     },
-    // Space Shuttle, seen from above: the two boosters, the orange tank,
-    // then the orbiter riding on top.
-    shuttle: {
-      scale: 1.3,
-      pieces: [
-        { x0: -1.4, x1: 16, tail: -0.2, engines: [-3.8, 3.8], draw(g, t, payload, hull) {
-          g.fillStyle = '#2a2d36';
-          for (const y of [-3.8, 3.8]) g.fillRect(t - 1.4, y - 0.6, 1.4, 1.2);
-          for (const y of [-3.8, 3.8]) cylinder(g, t - 0.2, t + 14, y, 1.1, WHITE, hull.line, 2);
-        } },
-        { x0: 0.6, x1: 19.2, tail: 0.6, engines: [], draw(g, t) {
-          cylinder(g, t + 0.6, t + 16, 0, 2.3, ['#f0a050', '#d9772b', '#8a4510'], '#6a3208', 3.2);
-        } },
-        { x0: -1.4, x1: 14.6, tail: -0.4, engines: [0], draw(g, t, payload, hull) {
-          const ink = '#1b1d22';
-          g.fillStyle = '#2a2d36'; for (const y of [-0.8, 0, 0.8]) g.fillRect(t - 1.4, y - 0.3, 1, 0.6);
-          g.fillStyle = '#f4f5f8'; g.strokeStyle = hull.line; g.lineWidth = 0.6;
-          g.beginPath();
-          g.moveTo(t + 14.6, 0);
-          g.quadraticCurveTo(t + 14.2, -1.5, t + 12.4, -1.6);
-          g.lineTo(t + 9.4, -1.7); g.lineTo(t + 2.4, -6.2); g.lineTo(t + 0.4, -6.2); g.lineTo(t + 0.4, -1.8); g.lineTo(t - 0.4, -1.6);
-          g.lineTo(t - 0.4, 1.6); g.lineTo(t + 0.4, 1.8); g.lineTo(t + 0.4, 6.2); g.lineTo(t + 2.4, 6.2); g.lineTo(t + 9.4, 1.7);
-          g.lineTo(t + 12.4, 1.6); g.quadraticCurveTo(t + 14.2, 1.5, t + 14.6, 0);
-          g.closePath(); g.fill(); g.stroke();
-          g.strokeStyle = ink; g.lineWidth = 0.9;
-          g.beginPath(); g.moveTo(t + 9.4, -1.7); g.lineTo(t + 2.4, -6.2); g.moveTo(t + 9.4, 1.7); g.lineTo(t + 2.4, 6.2); g.stroke();
-          g.fillStyle = ink; g.beginPath(); g.ellipse(t + 14, 0, 0.7, 1.1, 0, 0, TAU); g.fill();
-          g.fillRect(t + 12.2, -0.9, 0.6, 0.6); g.fillRect(t + 12.2, 0.3, 0.6, 0.6);
-          // Payload bay doors, and the tail fin seen edge-on.
-          g.fillStyle = '#e3e6ec'; g.strokeStyle = '#9aa0ad'; g.lineWidth = 0.4;
-          g.beginPath(); g.rect(t + 3.4, -1.15, 7.6, 2.3); g.fill(); g.stroke();
-          g.beginPath(); g.moveTo(t + 7.2, -1.15); g.lineTo(t + 7.2, 1.15); g.stroke();
-          g.fillStyle = '#9aa0ad'; g.fillRect(t - 0.2, -0.35, 3.4, 0.7);
-        } },
-      ],
-    },
   };
   // Which pieces show while flying stage `stage` of `rockets` rocket stages
   // (satellite stages don't count): a one-stage mission shows the whole
@@ -324,6 +260,43 @@
     return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) < 110;
   }
 
+  // ------------------------------------------------------ picture ships
+  // The atlas is only fetched once something needs it (the page's
+  // <img id="skin-atlas" data-src>), and until it has loaded a picture ship
+  // is drawn as the classic rocket.
+  let atlasImg = null;
+  const waiting = new Map(); // canvas -> what to draw on it when the pictures arrive
+  function atlas() {
+    if (!atlasImg && typeof document !== 'undefined') {
+      atlasImg = document.getElementById('skin-atlas');
+      if (atlasImg && !atlasImg.src) {
+        atlasImg.onload = () => { for (const [c, args] of waiting) drawIcon(c, ...args); waiting.clear(); };
+        atlasImg.src = atlasImg.dataset.src;
+      }
+    }
+    return atlasImg && atlasImg.complete && atlasImg.naturalWidth ? atlasImg : null;
+  }
+  // A picture ship's size in flight: { len } along its nose, { wide } across.
+  // Its longer side is 32, so it reads about as big as the other rockets.
+  const SPRITE_SIZE = 32;
+  function spriteBox(hull) {
+    const [, , w, h] = hull.sprite, k = SPRITE_SIZE / Math.max(w, h);
+    return hull.facing === 'right' ? { len: w * k, wide: h * k } : { len: h * k, wide: w * k };
+  }
+  // Drawn with the nose along +x and the middle at the origin. False if the
+  // picture isn't there yet.
+  function drawSprite(g, hull) {
+    const img = atlas();
+    if (!img) return false;
+    const [x, y, w, h] = hull.sprite, k = SPRITE_SIZE / Math.max(w, h);
+    g.save();
+    if (hull.facing !== 'right') g.rotate(Math.PI / 2);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img, x, y, w, h, -w * k / 2, -h * k / 2, w * k, h * k);
+    g.restore();
+    return true;
+  }
+
   // The rocket body. `payload`: the nose is the gold fairing holding cargo
   // (the same for every skin: it tells you there's something to drop).
   // from, to, shownFrom, grow: for stacked rockets, which pieces to draw
@@ -331,6 +304,7 @@
   // hulls ignore them.
   function drawRocket(g, L, payload, hull, from, to, shownFrom, grow) {
     hull = hull || HULLS[0];
+    if (hull.sprite) { if (drawSprite(g, hull)) return; hull = HULLS[0]; }
     if (hull.custom) { drawStack(g, L, payload, hull, from, to, shownFrom, grow); return; }
     const needle = hull.shape === 'needle', W = needle ? 3 : 3.4, tail = -L + 1;
     // Fins (behind the hull)
@@ -396,45 +370,6 @@
       gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.5, sat.body); gr.addColorStop(1, sat.bodyLine);
       g.fillStyle = gr; g.strokeStyle = sat.bodyLine; g.lineWidth = 0.8;
       g.beginPath(); g.arc(0, 0, 4.2, 0, TAU); g.fill(); g.stroke();
-    } else if (sat.shape === 'iss') {
-      // Truss across, four pairs of golden wings, modules along the middle.
-      g.strokeStyle = sat.bodyLine; g.lineWidth = 0.9;
-      g.beginPath(); g.moveTo(0, -14); g.lineTo(0, 14); g.stroke();
-      g.fillStyle = sat.panel; g.strokeStyle = sat.panelLine; g.lineWidth = 0.4;
-      for (const y of [-14, -9.5, 5.5, 10]) for (const x of [-6.5, 1.5]) { g.fillRect(x, y, 5, 4); g.strokeRect(x, y, 5, 4); }
-      g.fillStyle = sat.body; g.strokeStyle = sat.bodyLine; g.lineWidth = 0.7;
-      g.beginPath(); g.rect(-7, -1.4, 14, 2.8); g.fill(); g.stroke();
-      g.beginPath(); g.rect(-2, -3.6, 3, 7.2); g.fill(); g.stroke();
-    } else if (sat.shape === 'jwst') {
-      // Layered sunshield (a long diamond) under a gold hexagonal mirror.
-      g.fillStyle = sat.panel; g.strokeStyle = sat.panelLine; g.lineWidth = 0.6;
-      for (const k of [1, 0.8, 0.6]) {
-        g.beginPath(); g.moveTo(-8 * k, 0); g.lineTo(0, -12 * k); g.lineTo(8 * k, 0); g.lineTo(0, 12 * k); g.closePath(); g.fill(); g.stroke();
-      }
-      g.fillStyle = sat.body; g.strokeStyle = sat.bodyLine; g.lineWidth = 0.5;
-      const hex = (cx, cy, r) => { g.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; g.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); } g.closePath(); g.fill(); g.stroke(); };
-      hex(1, 0, 1.5);
-      for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; hex(1 + 2.6 * Math.cos(a), 2.6 * Math.sin(a), 1.5); }
-      g.strokeStyle = sat.bodyLine; g.lineWidth = 0.4; g.beginPath(); g.moveTo(1, 0); g.lineTo(5.5, 0); g.stroke();
-    } else if (sat.shape === 'voyager') {
-      // Booms first, then the bus and the big dish facing forward.
-      g.strokeStyle = sat.panelLine; g.lineWidth = 0.6;
-      g.beginPath(); g.moveTo(0, 0); g.lineTo(-6, 11); g.moveTo(0, 0); g.lineTo(-4, -13); g.stroke();
-      g.fillStyle = sat.panel; g.beginPath(); g.arc(-6, 11, 1.4, 0, TAU); g.fill();
-      g.fillRect(-3, -2.4, 4, 4.8);
-      const gr = g.createRadialGradient(3.5, 0, 0.5, 3.5, 0, 6);
-      gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, sat.body);
-      g.fillStyle = gr; g.strokeStyle = sat.bodyLine; g.lineWidth = 0.7;
-      g.beginPath(); g.ellipse(2.5, 0, 2, 6, 0, 0, TAU); g.fill(); g.stroke();
-      g.beginPath(); g.moveTo(2.5, 0); g.lineTo(6, 0); g.stroke();
-    } else if (sat.shape === 'tube') {
-      panels(4.2);
-      const gr = g.createLinearGradient(0, -3.6, 0, 3.6);
-      gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.5, sat.body); gr.addColorStop(1, sat.bodyLine);
-      g.fillStyle = gr; g.strokeStyle = sat.bodyLine; g.lineWidth = 0.9;
-      g.beginPath(); g.rect(-6, -3.4, 11, 6.8); g.fill(); g.stroke();
-      g.fillStyle = '#10131c'; g.fillRect(4.6, -2.8, 1.4, 5.6);
-      g.strokeStyle = sat.bodyLine; g.beginPath(); g.moveTo(5, -3.4); g.lineTo(8, -5.6); g.stroke();
     } else {
       panels(5);
       g.fillStyle = sat.body; g.strokeStyle = sat.bodyLine; g.lineWidth = 1;
@@ -453,6 +388,13 @@
   // flicker), t the time in seconds (for pulsing flames).
   function drawFlame(g, L, f, flame, t, hull, from, grow) {
     flame = flame || FLAMES[0];
+    // A picture ship's flame starts at its tail.
+    if (hull && hull.sprite && atlas()) {
+      g.save(); g.translate(L + 1.5 - spriteBox(hull).len / 2, 0);
+      drawFlame(g, L, f, flame, t);
+      g.restore();
+      return;
+    }
     // Stacked rockets fire from each engine of the pieces still attached,
     // with a slimmer flame from each.
     if (hull && hull.custom) {
@@ -526,6 +468,7 @@
     if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
     const g = canvas.getContext('2d'), l = cleanLook(look), hull = HULL[l.hull], flame = FLAME[l.flame];
     const L = 9, show = opts.show || 'flame', flameOn = show === 'flame' && opts.flame !== false;
+    if (hull.sprite && !atlas()) waiting.set(canvas, [look, opts]);
     if (show === 'sat') {
       // Just the satellite, upright so its panels spread sideways.
       const s = Math.min(w / 32, h / 18) * 0.95;
@@ -535,8 +478,19 @@
       drawSatellite(g, SAT[l.sat]);
       return;
     }
+    // A picture ship on a tile: the right way up, filling the height.
+    if (opts.upright && hull.sprite) {
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, w, h);
+      const [, , sw, sh] = hull.sprite, k = Math.min(w / sw, h / sh) * 0.95 * Math.max(sw, sh) / SPRITE_SIZE;
+      g.translate(w / 2, h / 2); g.scale(k, k);
+      if (hull.facing !== 'right') g.rotate(-Math.PI / 2);
+      drawSprite(g, hull);
+      return;
+    }
     // The picture spans from the flame's tip to the nose.
-    const left = -L - (flameOn ? 22 : 4), right = hull.custom ? stackRight(hull, L) : L + (hull.shape === 'needle' ? 8 : 4), tall = 2 * (3.4 + 4.6);
+    const box = hull.sprite && spriteBox(hull);
+    const left = box ? -box.len / 2 - (flameOn ? 20 : 0) : -L - (flameOn ? 22 : 4), right = box ? box.len / 2 : hull.custom ? stackRight(hull, L) : L + (hull.shape === 'needle' ? 8 : 4), tall = box ? box.wide : 2 * (3.4 + 4.6);
     const s = Math.min(w / (right - left), h / tall) * 0.95;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
@@ -573,6 +527,6 @@
     byId, slotOf, standard, progressOf, earned, cleanLook, shownLook,
     drawRocket, drawFlame, drawTrail, drawSatellite, piecesFor, drawRcsParticle, sparkColor, drawIcon,
   };
-  if (typeof module !== 'undefined' && module.exports) module.exports = Skins;
+  if (node) module.exports = Skins;
   else root.Skins = Skins;
 })(typeof window !== 'undefined' ? window : globalThis);

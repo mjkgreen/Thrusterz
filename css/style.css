@@ -802,38 +802,32 @@ html.short #hangar-preview { height: 70px; }
 /* Shop */
 .shop-tile { cursor: default; }
 .shop-tile .sk-req { margin-bottom: 10px; }
-.shop-tile.bundle { border-color: rgba(255, 209, 102, 0.45); background: rgba(255, 209, 102, 0.06); }
 .shop-tile .buy { margin-top: auto; padding-top: 7px; align-self: stretch; padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(124, 247, 212, 0.55); background: rgba(124, 247, 212, 0.14); color: var(--text); font: 700 14px var(--sans); cursor: pointer; }
 .shop-tile .buy:hover:not(:disabled) { background: rgba(124, 247, 212, 0.25); }
 .shop-tile .buy:disabled { cursor: default; border-color: var(--panel-border); background: transparent; color: var(--muted); }
 .shop-tile.on .buy:disabled { color: var(--accent); }
-.shop-world { display: flex; align-items: center; justify-content: center; width: 100%; height: 36px; margin-bottom: 4px; border-radius: 8px; font: 800 22px var(--mono); color: var(--text); background: rgba(255, 255, 255, 0.06); }
-.shop-world.w2 { color: #b4f06a; } .shop-world.w3 { color: #ffaa5a; } .shop-world.w4 { color: #c8a8ff; } .shop-world.wall { color: var(--gold); }
-.skin-tile.shop.locked .sk-state { color: var(--gold); }
-#world-info .wi-shop { display: inline-block; margin: 6px 0 0 12px; padding: 6px 12px; border-radius: 9px; border: 1px solid rgba(255, 209, 102, 0.5); background: rgba(255, 209, 102, 0.08); color: var(--gold); font: 700 13px var(--sans); cursor: pointer; }
-.hg-h.gold-h { color: var(--gold); }
-/* STARBUX */
+/* Coins, whatever they're called (js/economy-config.js) */
 .shop-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .shop-head h1 { margin-right: auto; }
-.bux-bal { padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(124, 247, 212, 0.5); background: rgba(124, 247, 212, 0.1); color: var(--accent); font: 800 18px var(--mono); white-space: nowrap; }
-#btn-shop-getbux { padding: 6px 12px; font-size: 13px; }
-.hg-h.bux-h { color: var(--accent); }
-.menu-bux { margin-left: 8px; color: var(--accent); font: 700 12px var(--mono); }
-.menu-bux:empty { display: none; }
-#res-online .bux-earned { display: block; margin-top: 4px; color: var(--accent); font-weight: 700; }
+.coin-bal { padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(124, 247, 212, 0.5); background: rgba(124, 247, 212, 0.1); color: var(--accent); font: 800 18px var(--mono); white-space: nowrap; }
+#btn-shop-packs { padding: 6px 12px; border-radius: 9px; border: 1px solid var(--panel-border); background: rgba(255, 255, 255, 0.04); color: var(--text); font: 600 13px var(--sans); cursor: pointer; }
+.hg-h.coin-h { color: var(--accent); }
+.menu-coins { margin-left: 8px; color: var(--accent); font: 700 12px var(--mono); }
+.menu-coins:empty { display: none; }
+#res-online .coins-earned { display: block; margin-top: 4px; color: var(--accent); font-weight: 700; }
 .rarity { font: 700 10px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
 .rarity.r-common { color: #b9c4dc; }
 .rarity.r-rare { color: #6ab8ff; }
 .rarity.r-epic { color: #c08cff; }
 .rarity.r-legendary { color: var(--gold); }
+.rarity.r-greatest { color: var(--accent-2); }
+.hg-h.rarity { font-size: 12px; }
+.hg-h.rarity .each { color: var(--muted); text-transform: none; letter-spacing: 0; }
+/* Picture ships stand upright, so they get a taller window. */
+.sk-icon.ship { height: 88px; }
+.buy .est { margin-left: 6px; font-weight: 500; font-size: 12px; opacity: 0.75; }
 .shop-tile .buy.short:not(:disabled) { border-color: var(--panel-border); background: rgba(255, 255, 255, 0.04); color: var(--muted); }
 .shop-tile .buy.confirm { border-color: var(--gold); background: rgba(255, 209, 102, 0.2); color: var(--gold); }
-.shop-tile.pack { align-items: center; text-align: center; padding-top: 28px; border-color: rgba(124, 247, 212, 0.35); background: rgba(124, 247, 212, 0.05); }
+.shop-tile.pack { align-items: center; text-align: center; border-color: rgba(124, 247, 212, 0.35); background: rgba(124, 247, 212, 0.05); }
 .shop-tile.pack .sk-name { margin-bottom: 8px; color: var(--muted); font-size: 13px; }
 .pack-amt { font: 800 24px var(--mono); color: var(--accent); }
-.shop-tile.pack .pack-tag { top: 8px; right: 8px; background: var(--gold); color: #3a2800; }
-
-.shop-tile.gold { border-color: rgba(255, 209, 102, 0.55); background: linear-gradient(160deg, rgba(255, 215, 110, 0.12), rgba(255, 255, 255, 0.02) 60%); }
-.shop-tile.gold .sk-name { color: var(--gold); }
-.shop-tile.gold .buy:not(:disabled) { border-color: rgba(255, 209, 102, 0.7); background: rgba(255, 209, 102, 0.16); }
-.skin-tile.gold-skin .sk-name { color: var(--gold); }
