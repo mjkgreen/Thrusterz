@@ -37,6 +37,8 @@ html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => `<script>\n
 // Images referenced from the page.
 html = html.replace(/src="(icon\.svg)"/g, (_, f) => `src="${dataUri(f, 'image/svg+xml')}"`);
 
+html = html.replace(/data-src="([^"]+\.webp)"/g, (_, f) => `data-src="${dataUri(f, 'image/webp')}"`);
+
 const leftovers = html.match(/(src|href)="(?!data:|https?:|#|privacy\.html|support\.html)[^"]+"/g);
 if (leftovers) { console.error('Unbundled references:', leftovers); process.exit(1); }
 

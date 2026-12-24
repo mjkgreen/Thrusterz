@@ -77,13 +77,14 @@
     return p;
   }
   // Saved locally (and to native storage in the app), then to the cloud.
-  function saveProgress() { Online.Store.set(STORE, progress); Online.saveProgressSoon(); }
+  function saveProgress() { ownedCache = null; Online.Store.set(STORE, progress); Online.saveProgressSoon(); }
   // Fold in progress from elsewhere (cloud, native copy, another device).
   // Only ever adds: more stars, better bests.
   function mergeIn(other) {
     const merged = Sync.mergeProgress(progress, cleanProgress(other));
     if (JSON.stringify(merged) === JSON.stringify(Sync.mergeProgress(progress, {}))) return false;
     Object.assign(progress, merged);
+    ownedCache = null;
     Online.Store.set(STORE, progress);
     // Stars turning up from the app's native copy or the cloud mean this
     // isn't a first visit after all.
@@ -91,6 +92,35 @@
     return true;
   }
   const progress = loadProgress();
+
+  // ---------------------------------------------------------------- skins
+  // The rocket's look (js/skins.js): hull, flame, trail and thruster puffs,
+  // earned by finishing worlds and collecting stars, or bought in the Shop
+  // with coins.
+  // Kept on this device and on the pilot's account, which shows it on the
+  // leaderboards. Null until a pilot picks one.
+  const LOOK = 'thrusterz.look', SEEN = 'thrusterz.skinsSeen';
+  let look = Online.Store.get(LOOK);
+  let ownedCache = null;
+  // Skins earned here, or granted to this account by the server (earned in
+  // verified runs, or bought in the Shop).
+  function owned() {
+    if (!ownedCache) {
+      const a = Online.state.account, server = (a && a.player && a.player.skins) || [];
+      ownedCache = new Set(Skins.earned(progress.stars, LEVELS).concat(server.filter(id => Skins.byId(id))));
+    }
+    return ownedCache;
+  }
+  const myLook = () => Skins.shownLook(look, [...owned()]);
+  const newSkins = () => { const seen = Online.Store.get(SEEN) || []; return [...owned()].filter(id => !Skins.standard(Skins.byId(id)) && !seen.includes(id)); };
+  const SLOT_NAME = { hull: 'hull', flame: 'flame', trail: 'trail', rcs: 'thrusters', sat: 'satellite' };
+  function equip(id) {
+    const it = Skins.byId(id), l = Skins.cleanLook(look || myLook());
+    l[Skins.slotOf(id)] = id;
+    look = l; Online.Store.set(LOOK, look);
+    Online.setLook().catch(() => { /* pushed on the next sync */ });
+    return it;
+  }
   if (/[?&]unlock/.test(location.search)) progress.unlocked = LEVELS.length - 1;
   // ?unlock opens every world (for testing).
   const UNLOCK_ALL = /[?&]unlock/.test(location.search);
@@ -196,7 +226,7 @@
     if (level.startCam === 'overview') { overview(true); state.cam.x = state.cam.tx; state.cam.y = state.cam.ty; state.cam.zoom = state.cam.tzoom; }
     setupHud();
     show('hud');
-    hide('menu'); hide('briefing'); hide('result'); hide('pause'); hide('help'); hide('board'); hide('pilot'); hide('report-confirm'); hide('profile');
+    hide('menu'); hide('briefing'); hide('result'); hide('pause'); hide('help'); hide('board'); hide('pilot'); hide('report-confirm'); hide('profile'); hide('hangar'); hide('shop');
     state.screen = 'flight';
     $('coach').classList.remove('show');
     startGuide(level);
@@ -869,14 +899,14 @@
     }
   }
   function spawnRcs(dir) {
-    const s = state.mission.ship, z = state.cam.zoom;
+    const s = state.mission.ship, z = state.cam.zoom, r = Skins.RCS[myLook().rcs];
     for (const side of [1, -1]) {
       const fwd = side; // nose and tail fire opposite ways
       const ox = Math.cos(s.angle) * 6 * fwd / z, oy = Math.sin(s.angle) * 6 * fwd / z;
       const a = s.angle + Math.PI / 2 * -dir * fwd;
       state.particles.push({
         x: s.x + ox, y: s.y + oy, vx: Math.cos(a) * 50 / z, vy: Math.sin(a) * 50 / z,
-        life: 0.18, age: 0, size: 1.6, kind: 'rcs',
+        life: r.life, age: 0, size: r.size, kind: 'rcs',
       });
     }
   }
@@ -1177,20 +1207,15 @@
     });
   }
 
+  // Where the ship has been, in the pilot's trail skin.
   function drawTrail(disp) {
     const tr = state.trail;
     if (tr.length < 2) return;
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = 'rgba(255,190,110,0.35)';
-    ctx.beginPath();
-    tr.forEach((p, i) => {
-      const [sx, sy] = disp(p.x, p.y, p.t);
-      if (i && !p.gap) ctx.lineTo(sx, sy); else ctx.moveTo(sx, sy);
-    });
+    const pts = [];
+    for (const p of tr) { if (p.gap) pts.push(null); pts.push(disp(p.x, p.y, p.t)); }
     const s = state.mission.ship;
-    const [sx, sy] = w2s(s.x, s.y);
-    ctx.lineTo(sx, sy);
-    ctx.stroke();
+    pts.push(w2s(s.x, s.y));
+    Skins.drawTrail(ctx, pts, Skins.TRAIL[myLook().trail], performance.now() / 1000);
   }
 
   function drawPrediction(disp) {
@@ -1886,13 +1911,13 @@
   }
 
   function drawParticles() {
+    const flameSkin = Skins.FLAME[myLook().flame], rcsSkin = Skins.RCS[myLook().rcs];
     for (const p of state.particles) {
       const [sx, sy] = w2s(p.x, p.y);
       const k = 1 - p.age / p.life;
+      if (p.kind === 'rcs') { Skins.drawRcsParticle(ctx, sx, sy, k, rcsSkin); continue; }
       if (p.kind === 'fire') {
-        ctx.fillStyle = `rgba(255,${Math.floor(150 + 100 * k)},${Math.floor(60 * k)},${k * 0.8})`;
-      } else if (p.kind === 'rcs') {
-        ctx.fillStyle = `rgba(220,235,255,${k * 0.9})`;
+        ctx.fillStyle = Skins.sparkColor(flameSkin, k, k * 0.8);
       } else {
         ctx.fillStyle = hexA(p.color, k);
       }
@@ -1975,18 +2000,39 @@
     }
   }
 
+  // Stacked hulls (Saturn V, Shuttle) shed pieces as the mission drops
+  // stages: which pieces the rocket has while flying stage k, and which
+  // stage k took away when dropped. Satellite stages don't count.
+  function stackPieces(m, k) {
+    const hull = Skins.HULL[myLook().hull];
+    if (!hull.custom) return null;
+    return Skins.piecesFor(hull, k, m.stages.filter(st => st.sprite !== 'satellite').length);
+  }
+
+  // After a drop, what's left grows to full size over 0.4 s (in real time,
+  // so it reads the same at any warp).
+  function stackGrow(m, pc) {
+    if (!pc || !pc.ship[0]) return 0;
+    if (m._growStage !== m.stage) { m._growStage = m.stage; m._growAt = performance.now(); }
+    const u = Math.min(1, (performance.now() - m._growAt) / 400);
+    return u * u * (3 - 2 * u);
+  }
+
   function drawShip() {
-    const m = state.mission, s = m.ship;
-    for (const d of m.debris) {
+    const m = state.mission, s = m.ship, hull = Skins.HULL[myLook().hull];
+    m.debris.forEach((d, k) => {
       if (!d.alive) {
         if (!d.exploded) { d.exploded = true; explode(d.x, d.y, '#ffb35a'); }
-        continue;
+        return;
       }
-      const [dx, dy] = w2s(d.x, d.y);
+      const [dx, dy] = w2s(d.x, d.y), pc = stackPieces(m, k);
       ctx.save(); ctx.globalAlpha = 0.75; ctx.translate(dx, dy); ctx.rotate(-d.angle);
-      drawRocketBody(9, false);
+      if (pc) Skins.drawRocket(ctx, 9, false, hull, pc.dropped[0], pc.dropped[1], pc.ship[0], k ? 1 : 0);
+      // A picture ship is one piece: what falls away is a plain booster.
+      else if (hull.sprite) Skins.drawRocket(ctx, 9, false, Skins.HULL.classic);
+      else drawRocketBody(9, false);
       ctx.restore();
-    }
+    });
     if (m.status === 'crashed' || (m.status === 'won' && shipImpactWin(m))) return;
     const [sx, sy] = w2s(s.x, s.y);
     if (m.tether) drawRope(sx, sy);
@@ -2004,18 +2050,16 @@
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.moveTo(x0, -1.6); ctx.lineTo(x0 - len, -0.4); ctx.lineTo(x0 - len, 0.4); ctx.lineTo(x0, 1.6); ctx.fill();
     } else if (m.thrusting) {
-      // Two-tone flame like the icon: orange outside, pale yellow core.
-      const f = (0.75 + Math.random() * 0.45) * state.throttle, x0 = -L - 0.5, len = 24 * f;
-      const g = ctx.createLinearGradient(x0, 0, x0 - len, 0);
-      g.addColorStop(0, 'rgba(255,200,70,0.95)'); g.addColorStop(0.55, 'rgba(255,122,26,0.85)'); g.addColorStop(1, 'rgba(255,90,20,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.moveTo(x0, -2.6); ctx.quadraticCurveTo(x0 - len * 0.35, -2.4, x0 - len, 0); ctx.quadraticCurveTo(x0 - len * 0.35, 2.4, x0, 2.6); ctx.fill();
-      const c = ctx.createLinearGradient(x0, 0, x0 - len * 0.6, 0);
-      c.addColorStop(0, 'rgba(255,248,200,0.95)'); c.addColorStop(1, 'rgba(255,230,140,0)');
-      ctx.fillStyle = c;
-      ctx.beginPath(); ctx.moveTo(x0, -1.3); ctx.quadraticCurveTo(x0 - len * 0.25, -1.1, x0 - len * 0.6, 0); ctx.quadraticCurveTo(x0 - len * 0.25, 1.1, x0, 1.3); ctx.fill();
+      // Two-tone flame like the icon, in the pilot's chosen colours.
+      const pc = sat ? null : stackPieces(m, m.stage);
+      Skins.drawFlame(ctx, L, (0.75 + Math.random() * 0.45) * state.throttle, Skins.FLAME[myLook().flame], performance.now() / 1000, sat ? null : hull, pc && pc.ship[0], stackGrow(m, pc));
     }
-    if (sat) drawSatelliteBody(); else drawRocketBody(L, m.canDeploy() || (m.landed && m.stages.length > 1));
+    const pc = sat ? null : stackPieces(m, m.stage);
+    if (sat) drawSatelliteBody();
+    // A stacked rocket shows its stages as pieces and keeps its real
+    // colours: no payload marker.
+    else if (pc) Skins.drawRocket(ctx, L, false, hull, pc.ship[0], pc.ship[1], pc.ship[0], stackGrow(m, pc));
+    else drawRocketBody(L, m.canDeploy() || (m.landed && m.stages.length > 1));
     if (m.shieldFactor() < 1) drawShieldJacket(L);
     ctx.restore();
   }
@@ -2060,64 +2104,12 @@
     ctx.fill(); ctx.stroke(); ctx.lineWidth = 1;
   }
 
-  // Satellite: a gold-foil box with two solar panels and a small nozzle.
-  function drawSatelliteBody() {
-    ctx.fillStyle = '#4f7fd8'; ctx.strokeStyle = '#9fc0ff'; ctx.lineWidth = 0.8;
-    ctx.fillRect(-2.5, -13, 5, 8); ctx.strokeRect(-2.5, -13, 5, 8);
-    ctx.fillRect(-2.5, 5, 5, 8); ctx.strokeRect(-2.5, 5, 5, 8);
-    ctx.fillStyle = '#e8c45a'; ctx.strokeStyle = '#8a6a1a'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.rect(-4, -4.5, 8, 9); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#c9ced8'; ctx.beginPath(); ctx.moveTo(-4, -2); ctx.lineTo(-6.5, -3); ctx.lineTo(-6.5, 3); ctx.lineTo(-4, 2); ctx.fill();
-    ctx.strokeStyle = '#e9edf7'; ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(7, 0); ctx.stroke();
-  }
+  // The satellite in the pilot's chosen satellite skin.
+  function drawSatelliteBody() { Skins.drawSatellite(ctx, Skins.SAT[myLook().sat]); }
 
-  // `payload`: draw the gold fairing that holds the payload on the nose.
-  // The rocket, nose along +x, matching the app icon: white hull with a
-  // pointed nose, porthole, swept fins and a dark nozzle. With a payload
-  // aboard, the nose is the gold fairing.
-  function drawRocketBody(L, payload) {
-    const W = 3.4, tail = -L + 1;
-    // Fins (behind the hull)
-    ctx.fillStyle = '#d9e0ee'; ctx.strokeStyle = '#7f8aa8'; ctx.lineWidth = 0.8;
-    for (const sgn of [-1, 1]) {
-      ctx.beginPath();
-      ctx.moveTo(-L * 0.15, sgn * W * 0.9);
-      ctx.lineTo(tail - 2.6, sgn * (W + 4.2));
-      ctx.lineTo(tail - 2.2, sgn * (W + 1.6));
-      ctx.lineTo(tail + 1, sgn * W);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-    }
-    // Hull
-    const g = ctx.createLinearGradient(0, -W, 0, W);
-    g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, '#eef2fa'); g.addColorStop(1, '#b9c4dc');
-    ctx.fillStyle = g; ctx.strokeStyle = '#7f8aa8'; ctx.lineWidth = 0.9;
-    ctx.beginPath();
-    ctx.moveTo(L + 4, 0);
-    ctx.bezierCurveTo(L + 1, -W * 0.9, L * 0.2, -W * 1.08, -L * 0.3, -W);
-    ctx.lineTo(tail, -W * 0.86);
-    ctx.lineTo(tail, W * 0.86);
-    ctx.lineTo(-L * 0.3, W);
-    ctx.bezierCurveTo(L * 0.2, W * 1.08, L + 1, W * 0.9, L + 4, 0);
-    ctx.fill(); ctx.stroke();
-    // Nozzle
-    ctx.fillStyle = '#3a4a72';
-    ctx.fillRect(tail - 1.6, -W * 0.62, 1.8, W * 1.24);
-    if (payload) {
-      ctx.fillStyle = '#e8c45a'; ctx.strokeStyle = '#8a6a1a';
-      ctx.beginPath();
-      ctx.moveTo(L + 4, 0); ctx.bezierCurveTo(L + 1, -W * 0.9, L * 0.45, -W * 1.06, L * 0.15, -W * 1.04);
-      ctx.lineTo(L * 0.15, W * 1.04); ctx.bezierCurveTo(L * 0.45, W * 1.06, L + 1, W * 0.9, L + 4, 0);
-      ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.moveTo(L * 0.15, -W); ctx.lineTo(L * 0.15, W); ctx.stroke();
-      ctx.lineWidth = 1;
-      return;
-    }
-    // Porthole
-    ctx.fillStyle = '#0b1338'; ctx.beginPath(); ctx.arc(L * 0.3, 0, 2.1, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#2fb8d8'; ctx.beginPath(); ctx.arc(L * 0.3, 0, 1.45, 0, TAU); ctx.fill();
-    ctx.fillStyle = 'rgba(220,250,255,0.9)'; ctx.beginPath(); ctx.arc(L * 0.3 + 0.5, -0.5, 0.5, 0, TAU); ctx.fill();
-    ctx.lineWidth = 1;
-  }
+  // The rocket in the pilot's chosen hull (see js/skins.js). With a payload
+  // aboard, the nose is a fairing in the hull's colours.
+  function drawRocketBody(L, payload) { Skins.drawRocket(ctx, L, payload, Skins.HULL[myLook().hull]); }
 
   // Prograde / retrograde / target markers around the ship.
   function drawNavMarkers() {
@@ -3470,12 +3462,13 @@
   function showMenu() {
     state.screen = 'menu';
     state.flow = false;
-    hide('hud'); hide('briefing'); hide('result'); hide('pause'); hide('help'); hide('board'); hide('pilot'); hide('report-confirm'); hide('profile');
+    hide('hud'); hide('briefing'); hide('result'); hide('pause'); hide('help'); hide('board'); hide('pilot'); hide('report-confirm'); hide('profile'); hide('hangar'); hide('shop');
     leaveLanding();
     show('menu');
     const hasTests = LEVELS.some(l => l.test);
     if (state.menuTab == null || (state.menuTab !== TEST_TAB && !WORLDS.some(w => w.n === state.menuTab))) state.menuTab = progress.tab != null ? progress.tab : defaultTab();
     renderMenuTop();
+    $('hangar-new').classList.toggle('hidden', !newSkins().length);
     const tabs = $('world-tabs');
     tabs.innerHTML = '';
     for (const w of WORLDS) {
@@ -3508,6 +3501,7 @@
     $('menu-pilot').textContent = p ? p.name : 'Pilot';
     const ls = LEVELS.filter(l => !l.test), got = ls.reduce((x, l) => x + (progress.stars[l.id] || 0), 0);
     $('menu-stars').innerHTML = `★ ${got} <span class="of">/ ${ls.length * 3}</span>`;
+    $('menu-coins').textContent = Online.available() && p ? Economy.fmt(Online.balance()) : '';
   }
 
   function selectTab(t) {
@@ -3529,6 +3523,7 @@
         + `<div class="unlockbar"><div style="width:${Math.min(100, 100 * have / w.unlock)}%"></div></div>`
         + `<span class="k">${have} / ${w.unlock} ★ · ${Math.max(0, w.unlock - have)} to go</span>`;
     }
+    if (t !== TEST_TAB && Skins.ALL.some(x => x.world === t)) info.appendChild(worldRewards(t));
     if (t !== TEST_TAB) {
       const b = document.createElement('button');
       b.className = 'wi-board online-only'; b.textContent = '🏆 World leaderboard';
@@ -3552,6 +3547,49 @@
       grid.appendChild(card);
     }
   }
+
+  // The skins a world awards, with how close you are to each; tap for the Hangar.
+  function worldRewards(n) {
+    const row = document.createElement('div');
+    row.className = 'rewards';
+    for (const it of Skins.ALL.filter(x => x.world === n)) {
+      const got = owned().has(it.id), pr = Skins.progressOf(it, progress.stars, LEVELS);
+      const b = document.createElement('button');
+      b.className = 'reward' + (got ? ' got' : '');
+      b.innerHTML = `<canvas class="rw-icon"></canvas><span class="rw-txt"><span class="rw-name"></span><span class="rw-req">${got ? '✓ Earned' : (it.need === 'three' ? '★★★ every mission' : 'Clear every mission') + ` · ${pr.have}/${pr.of}`}</span></span>`;
+      b.querySelector('.rw-name').textContent = it.name + ' ' + SLOT_NAME[Skins.slotOf(it.id)];
+      b.onclick = () => showHangar('menu');
+      row.appendChild(b);
+      requestAnimationFrame(() => skinIcon(b.querySelector('canvas'), it.id));
+    }
+    return row;
+  }
+  // A small picture of a skin on your rocket: hulls and flames with the
+  // flame lit, trails behind it, thruster puffs firing.
+  // Picture ships stand upright on a tile, and don't move.
+  function skinIcon(canvas, id, t) {
+    const slot = Skins.slotOf(id), l = Object.assign(myLook(), { [slot]: id });
+    const still = !!Skins.byId(id).sprite && canvas.classList.contains('ship');
+    if (still && t != null) return;
+    canvas.dataset.skin = id;
+    Skins.drawIcon(canvas, l, { show: ['trail', 'rcs', 'sat'].includes(slot) ? slot : 'flame', upright: still, t, f: t == null ? null : 0.8 + 0.2 * Math.sin(t * 23 + id.length) });
+  }
+  const iconClass = (it) => 'sk-icon' + (it.sprite ? ' ship' : '');
+  // While the Hangar or Shop is open, its pictures move: flames flicker and
+  // pulse, trails flow, thruster puffs fire. About 30 frames a second.
+  let iconRaf = 0, iconLast = 0;
+  function animateIcons(now) {
+    const scr = ['hangar', 'shop'].find(id => !$(id).classList.contains('hidden'));
+    if (!scr) { iconRaf = 0; return; }
+    if (now - iconLast > 33) {
+      iconLast = now;
+      const t = now / 1000;
+      if (scr === 'hangar') Skins.drawIcon($('hangar-preview'), hangarPreview || myLook(), { show: hangarShow, f: 0.75 + Math.random() * 0.3, t });
+      for (const c of $(scr).querySelectorAll('canvas[data-skin]')) skinIcon(c, c.dataset.skin, t);
+    }
+    iconRaf = requestAnimationFrame(animateIcons);
+  }
+  const startIcons = () => { if (!iconRaf) iconRaf = requestAnimationFrame(animateIcons); };
 
   // Missions are numbered within their world: "World 2 · Mission 5 of 30".
   const worldOf = (L) => L.world != null ? L.world : 1;
@@ -3595,8 +3633,9 @@
     const won = m.status === 'won';
     const stars = m.stars();
     state.worldUnlocked = null;
+    state.skinsEarned = [];
     if (won) {
-      const wasOpen = WORLDS.map(w => worldOpen(w.n));
+      const wasOpen = WORLDS.map(w => worldOpen(w.n)), hadSkins = owned();
       progress.unlocked = Math.max(progress.unlocked, Math.min(LEVELS.length - 1, state.levelIndex + 1));
       progress.stars[L.id] = Math.max(progress.stars[L.id] || 0, stars);
       const opened = WORLDS.find((w, k) => !wasOpen[k] && worldOpen(w.n));
@@ -3606,6 +3645,7 @@
       state.newBest = m.score() > (progress.score[L.id] || 0);
       if (state.newBest) progress.score[L.id] = m.score();
       saveProgress();
+      state.skinsEarned = [...owned()].filter(id => !hadSkins.has(id));
     }
     state.screen = 'result';
     $('res-title').textContent = won ? 'Mission complete' : 'Mission failed';
@@ -3619,6 +3659,15 @@
       : m.assisted && m.dvUsed() <= L.par ? 'Gyro assist was on, so this run tops out at two stars. Fly without it for three.'
       : `Use ≤ ${L.par} Δv${m.assisted ? ' without gyro assist' : ''} for three stars.`;
     if (state.worldUnlocked) $('res-msg').innerHTML += `<span class="unlocked">🔓 World ${state.worldUnlocked.n} · ${state.worldUnlocked.name} is open!</span>`;
+    for (const id of state.skinsEarned) {
+      const it = Skins.byId(id), el = document.createElement('button');
+      el.className = 'unlocked skin-earned';
+      el.innerHTML = `<canvas class="rw-icon" data-skin="${id}"></canvas><span></span>`;
+      el.querySelector('span').textContent = `New ${SLOT_NAME[Skins.slotOf(id)]}: ${it.name}! Tap to equip it in the Hangar.`;
+      el.onclick = () => showHangar('result');
+      $('res-msg').appendChild(el);
+      requestAnimationFrame(() => skinIcon(el.querySelector('canvas'), id));
+    }
     $('res-stats').innerHTML = `<span><span class="k">Δv used</span> ${m.dvUsed().toFixed(2)} k/s</span>
       <span><span class="k">Time</span> ${fmtT(m.t)}</span>
       ${progress.best[L.id] ? `<span><span class="k">Best</span> ${progress.best[L.id].toFixed(2)} k/s</span>` : ''}`;
@@ -3750,6 +3799,14 @@
 
   // ---------------------------------------------------------- online
   document.body.classList.toggle('online', Online.available());
+  Online.bindLook(() => (look ? Skins.cleanLook(look) : null));
+  // A pilot restoring their account on a new device gets their rocket back,
+  // and skins the server has granted count here too.
+  Online.onChange((st) => {
+    ownedCache = null;
+    const p = st.account && st.account.player;
+    if (!look && p && p.look && (p.look.hull !== Skins.DEFAULT.hull || p.look.flame !== Skins.DEFAULT.flame)) { look = Skins.cleanLook(p.look); Online.Store.set(LOOK, look); }
+  });
   Online.bindProgress(() => ({ unlocked: progress.unlocked, stars: progress.stars, best: progress.best, score: progress.score, learned: progress.learned }), mergeIn);
   const fmtVal = (kind, v) => (kind === 'time' ? fmtT(v) : Math.round(v).toLocaleString());
 
@@ -3760,7 +3817,13 @@
     if (state.screen !== 'result') return;
     if (r.run) {
       el.innerHTML = `Leaderboard: <b>#${r.rank.score}</b> of ${r.total} by score · <b>#${r.rank.time}</b> fastest (${fmtT(r.best.time)})`;
-    } else if (r.queued) el.textContent = 'Offline: your run will be submitted when you reconnect.';
+      if (r.coins && r.coins.earned > 0) {
+        const b = document.createElement('span');
+        b.className = 'coins-earned';
+        b.textContent = `+${Economy.fmt(r.coins.earned)} ${Economy.name} · you have ${Economy.fmt(r.coins.balance)}`;
+        el.appendChild(b);
+      }
+    } else if (r.queued) el.textContent = r.offline ? 'Offline: your run will be submitted when you reconnect.' : 'The server is busy: your run is saved and will be submitted again soon.';
     else if (r.unavailable) el.textContent = '';
     else el.textContent = 'Leaderboard: ' + r.error;
   }
@@ -3821,12 +3884,14 @@
         const li = document.createElement('li');
         const hiddenName = !e.me && hiddenNames[e.id] === e.name;
         if (e.me) li.className = 'me';
-        li.innerHTML = `<span class="rk">#${e.rank}</span><span class="nm"></span><span>${fmtVal(kind, e.value)}</span>`;
-        li.querySelector('.nm').textContent = hiddenName ? 'Hidden pilot' : e.name;
+        li.innerHTML = `<span class="rk">#${e.rank}</span><span class="nm"><canvas class="lb-ship" aria-hidden="true"></canvas><span class="nmt"></span></span><span>${fmtVal(kind, e.value)}</span>`;
+        li.querySelector('.nmt').textContent = hiddenName ? 'Hidden pilot' : e.name;
         if (hiddenName) li.querySelector('.nm').classList.add('hidden-name');
         // Tap a pilot to see their profile (reporting a name is in there).
         if (e.id) { li.classList.add('tappable'); li.onclick = () => showPilot(e, hiddenName); }
         list.appendChild(li);
+        // Your own row shows the look you've picked, even before the server has it.
+        Skins.drawIcon(li.querySelector('.lb-ship'), e.me ? myLook() : e.look);
       }
       if (r.me) me.textContent = `You: #${r.me.rank} of ${r.total} · ${fmtVal(kind, r.me.value)}`;
       else if (sel.world != null) {
@@ -3912,6 +3977,184 @@
   $('btn-brief-board').onclick = () => showBoard({ level: state.levelIndex }, 'briefing');
   $('btn-res-board').onclick = () => showBoard({ level: state.levelIndex }, 'result');
 
+  // Hangar: every hull and flame, how to earn the ones you haven't, and
+  // which you're flying. Tap an earned one to equip it, a locked one to
+  // preview it.
+  let hangarReturn = null, hangarPreview = null, hangarShow = 'flame';
+  function showHangar(from) {
+    if (from !== 'shop') hangarReturn = from;
+    // The end of a mission leads to your own ships, not to buying more.
+    $('btn-shop-hangar').classList.toggle('hidden', hangarReturn === 'result');
+    hangarPreview = null;
+    hide(from); show('hangar');
+    renderHangar();
+    Online.Store.set(SEEN, [...owned()]);
+    $('hangar-new').classList.add('hidden');
+    startIcons();
+  }
+  const SLOT_TITLES = { hull: 'Hulls', flame: 'Flames', trail: 'Trails', rcs: 'Thrusters', sat: 'Satellites' };
+  // How an item is earned, in words.
+  function howToEarn(it) {
+    if (it.stars != null) return `Collect ${it.stars} ★`;
+    if (it.world == null) return 'Standard issue';
+    return (it.need === 'three' ? '★★★ every mission in ' : 'Clear every mission in ') + worldName(it.world);
+  }
+  function renderHangar() {
+    const fresh = new Set(newSkins()), cur = myLook(), wrap = $('hangar-slots');
+    wrap.innerHTML = '';
+    for (const [slot, items] of Object.entries(Skins.SLOTS)) {
+      const h = document.createElement('div'); h.className = 'hg-h'; h.textContent = SLOT_TITLES[slot];
+      const grid = document.createElement('div'); grid.className = 'skin-grid';
+      wrap.append(h, grid);
+      // Ships still for sale are in the Shop, not here.
+      for (const it of items.filter(x => !x.shop || owned().has(x.id))) {
+        const got = owned().has(it.id), on = cur[slot] === it.id;
+        const pr = Skins.progressOf(it, progress.stars, LEVELS);
+        const t = document.createElement('button');
+        t.className = 'skin-tile' + (got ? '' : ' locked') + (on ? ' on' : '');
+        const req = howToEarn(it);
+        t.innerHTML = `<canvas class="${iconClass(it)}"></canvas><span class="sk-name"></span>`
+          + `<span class="sk-req">${got && !Skins.standard(it) ? '✓ ' : ''}${it.shop ? 'Yours' : req}</span>`
+          + (got ? `<span class="sk-state">${on ? 'Equipped' : 'Tap to equip'}</span>`
+            : `<span class="sk-state">🔒 ${pr.have} / ${pr.of}</span><span class="sk-bar"><span style="width:${pr.of ? 100 * pr.have / pr.of : 0}%"></span></span>`)
+          + (fresh.has(it.id) ? '<span class="newtag">New</span>' : '');
+        t.querySelector('.sk-name').textContent = it.name;
+        t.title = it.desc;
+        t.onclick = () => {
+          hangarShow = ['trail', 'rcs', 'sat'].includes(slot) ? slot : 'flame';
+          if (got) { equip(it.id); hangarPreview = null; renderHangar(); return; }
+          hangarPreview = Object.assign(myLook(), { [slot]: it.id });
+          toast(`${it.name}: ${req.charAt(0).toLowerCase() + req.slice(1)} to earn it`, 2.2);
+        };
+        grid.appendChild(t);
+        requestAnimationFrame(() => skinIcon(t.querySelector('canvas'), it.id));
+      }
+    }
+  }
+  $('btn-hangar-menu').onclick = () => showHangar('menu');
+  $('btn-hangar-close').onclick = () => {
+    hide('hangar');
+    if (hangarReturn === 'result') { show('result'); for (const c of document.querySelectorAll('#res-msg canvas[data-skin]')) skinIcon(c, c.dataset.skin); }
+    else showMenu();
+  };
+
+  // Shop: ships for coins (js/economy.js), which pilots earn by flying or buy
+  // in packs from the App Store (js/online.js; the server verifies every
+  // purchase and keeps the balance). It's only reached from the menu and the
+  // Hangar, never offered at the end of a mission.
+  let shopReturn = null, shopPrices = {}, shopBusy = null, shopConfirm = null;
+  const shopOpen = () => !$('shop').classList.contains('hidden');
+  function showShop(from) {
+    shopReturn = from;
+    hide(from); show('shop');
+    shopConfirm = null;
+    shopStatus('');
+    renderShop();
+    startIcons();
+    Online.loadEconomy().catch(() => {});
+    Online.refreshAccount().catch(() => {});
+    Online.prices(Economy.packs.map(p => p.id)).then((p) => { shopPrices = p; if (shopOpen()) renderShop(); }).catch(() => {});
+  }
+  function shopStatus(text, warn) { const st = $('shop-status'); st.className = 'small' + (warn ? ' warn' : ''); st.textContent = text; }
+  const span = (cls, text) => { const e = document.createElement('span'); e.className = cls; e.textContent = text; return e; };
+  function renderShop() {
+    const can = Online.available(), bal = Online.balance(), f = Economy.fmt, pay = Economy.config.rewards;
+    for (const e of document.querySelectorAll('.coin-name')) e.textContent = Economy.name;
+    $('shop-bal').textContent = f(bal);
+    $('shop-bal').title = `${bal.toLocaleString()} ${Economy.name}`;
+    const each = WORLDS.map(w => pay[w.n] && pay[w.n].each).filter(Boolean), most = Math.max(...WORLDS.map(w => (pay[w.n] || {}).mastery || 0));
+    $('shop-earn').textContent = `Earn ${Economy.name} by flying: ${f(Math.min(...each))} to ${f(Math.max(...each))} the first time you clear a mission and the same again for each new star, harder worlds paying more, and up to ${f(most)} for three stars on every mission in a world.`;
+    $('shop-note').textContent = !can ? 'The Shop needs a connection to your pilot account.'
+      : Online.packsAvailable() ? (Online.state.pendingIap.length ? `Adding ${Economy.name} from your last purchase…` : '')
+      : Bridge.inApp ? 'Purchases aren\'t available on this device.'
+      : `Packs are sold in the Thrusterz app for iPhone and iPad. ${Economy.name} on your pilot account can be spent here too.`;
+    // Ships, by rarity.
+    const wrap = $('shop-ships'), all = Economy.items().filter(it => Skins.byId(it.id));
+    wrap.innerHTML = '';
+    for (const [key, r] of Object.entries(Economy.rarities)) {
+      const list = all.filter(it => it.rarity === key);
+      if (!list.length) continue;
+      const h = document.createElement('div'), grid = document.createElement('div');
+      h.className = 'hg-h rarity r-' + key; h.append(r.name + ' ', span('each', f(r.price)));
+      grid.className = 'skin-grid';
+      wrap.append(h, grid);
+      for (const it of list) grid.appendChild(shipTile(it, r, bal, can));
+    }
+    // Packs, bought with real money.
+    const packs = $('shop-packs');
+    packs.innerHTML = '';
+    for (const pk of Economy.packs) {
+      const t = document.createElement('div'), btn = document.createElement('button');
+      t.className = 'skin-tile shop-tile pack';
+      t.dataset.item = pk.id;
+      btn.className = 'buy';
+      btn.textContent = shopBusy === pk.id ? '…' : (shopPrices[pk.id] || {}).displayPrice || '$' + pk.usd.toFixed(2);
+      btn.disabled = !can || !Online.packsAvailable() || !!shopBusy;
+      btn.onclick = () => buyPack(pk);
+      t.append(span('pack-amt', f(pk.coins)), span('sk-name', pk.name), btn);
+      packs.appendChild(t);
+    }
+  }
+  function shipTile(it, r, bal, can) {
+    const have = owned().has(it.id), w = it.masterWorld, gated = !have && w != null && !Online.mastered(w), sure = shopConfirm === it.id;
+    const t = document.createElement('div'), icon = document.createElement('canvas'), btn = document.createElement('button');
+    t.className = 'skin-tile shop-tile' + (have ? ' on' : '');
+    t.dataset.item = it.id;
+    icon.className = iconClass(Skins.byId(it.id));
+    btn.className = 'buy' + (sure ? ' confirm' : '') + (!have && !gated && bal < it.price ? ' short' : '');
+    btn.disabled = have || gated || !can || !!shopBusy;
+    if (have) btn.textContent = '✓ Owned';
+    else if (gated) btn.textContent = '🔒 Locked';
+    else if (shopBusy === it.id) btn.textContent = '…';
+    else btn.append(sure ? `Buy for ${Economy.fmt(it.price)}?` : Economy.fmt(it.price), span('est', Economy.estimate(it.id, shopPrices)));
+    btn.onclick = () => spendOn(it);
+    t.append(icon, span('sk-name', it.name));
+    if (w != null) t.append(span('sk-req', `Only for pilots with ★★★ on every ${worldName(w)} mission (${worldStars(w)}/${worldLevels(w).length * 3} ★)`));
+    t.append(btn);
+    requestAnimationFrame(() => skinIcon(icon, it.id));
+    return t;
+  }
+  // Spending asks once: the first tap turns the price into "Buy for …?".
+  async function spendOn(it) {
+    const bal = Online.balance();
+    if (bal < it.price) {
+      shopConfirm = null; renderShop();
+      toast(`${it.name} needs ${Economy.fmt(it.price - bal)} more. Fly for new stars to earn it.`, 2.5);
+      return;
+    }
+    if (shopConfirm !== it.id) { shopConfirm = it.id; shopStatus(''); renderShop(); return; }
+    shopConfirm = null; shopBusy = it.id; shopStatus(''); renderShop();
+    try {
+      await Online.spend(it.id, it.price);
+      equip(it.id);
+      Online.Store.set(SEEN, [...owned()]);
+      toast(`${it.name} is yours, and flying.`, 2.5);
+      if (Bridge.inApp) Bridge.haptic('success');
+    } catch (e) { shopFailed(e); }
+    shopBusy = null; renderShop();
+  }
+  function shopFailed(e) {
+    const text = e.offline ? 'You\'re offline. Try again when you\'re connected.' : e.message;
+    shopStatus(text, true); toast(text, 3);
+  }
+  async function buyPack(pk) {
+    shopConfirm = null; shopBusy = pk.id; shopStatus(''); renderShop();
+    try {
+      const n = await Online.buyPack(pk.id);
+      toast(n ? `Thanks! ${Economy.fmt(n)} added.` : `Thanks! Your ${Economy.name} will be added as soon as you're connected.`, 2.5);
+      if (Bridge.inApp) Bridge.haptic('success');
+    } catch (e) { if (!/cancel/i.test(e.message)) shopFailed(e); }
+    shopBusy = null; renderShop();
+  }
+  $('btn-shop-menu').onclick = () => showShop('menu');
+  $('btn-shop-hangar').onclick = () => showShop('hangar');
+  $('btn-shop-packs').onclick = () => $('shop-packs').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  Online.onChange(() => { if (shopOpen() && !shopBusy) renderShop(); });
+  $('btn-shop-close').onclick = () => {
+    hide('shop');
+    if (shopReturn === 'hangar') showHangar('shop'); else showMenu();
+  };
+
   // Pilot profile: name, Sign in with Apple, restore code.
   function renderProfile() {
     const a = Online.state.account, p = a && a.player;
@@ -3953,17 +4196,26 @@
   }
   $('btn-pf-close').onclick = () => { hide('profile'); showMenu(); };
   $('btn-pf-rename').onclick = () => busy($('btn-pf-rename'), async () => { await Online.rename($('pf-name-input').value); toast('Name saved', 1.2); });
+  // Coins and bought ships belong to a pilot, not a device: say so before
+  // this device leaves a pilot that has some.
+  const holding = (h) => [h.coins ? `${Economy.fmt(h.coins)} ${Economy.name}` : '', h.ships ? `${h.ships} bought ship${h.ships > 1 ? 's' : ''}` : ''].filter(Boolean).join(' and ');
+  function mayLeave() {
+    const h = Online.holdings();
+    return !h || confirm(`${h.name} has ${holding(h)}. They stay with ${h.name} and won't move to the other pilot. To come back to them you'll need this restore code: ${h.code}. Switch pilots?`);
+  }
   $('btn-pf-restore').onclick = () => busy($('btn-pf-restore'), async () => {
     const code = $('pf-restore-input').value.trim();
     if (!code) throw new Error('Enter a restore code first');
+    if (!mayLeave()) return;
     await Online.restore(code);
     $('pf-restore-input').value = '';
     toast('Account restored. Your stars are back.', 2);
   });
-  $('btn-pf-apple').onclick = () => busy($('btn-pf-apple'), async () => { await Online.signInWithApple(); toast('Signed in with Apple', 1.5); });
+  $('btn-pf-apple').onclick = () => busy($('btn-pf-apple'), async () => { await Online.signInWithApple(mayLeave); toast('Signed in with Apple', 1.5); });
   $('btn-pf-delete').onclick = () => busy($('btn-pf-delete'), async () => {
     if (!Online.state.account) throw new Error('There is no online account on this device');
-    if (!confirm('Delete your pilot account? Your name, leaderboard runs and cloud save are removed for good. Stars on this device stay.')) return;
+    const h = Online.holdings();
+    if (!confirm(`Delete your pilot account? Your name, leaderboard runs and cloud save are removed for good${h ? `, and so are your ${holding(h)}` : ''}. Stars on this device stay.`)) return;
     await Online.deleteAccount();
     toast('Account deleted', 1.5);
   });
@@ -4141,6 +4393,7 @@
     if (!code) { st.className = 'small warn'; st.textContent = 'Enter your restore code first.'; return; }
     btn.disabled = true; st.textContent = 'Restoring…';
     try {
+      if (!mayLeave()) throw new Error('Still flying as ' + Online.holdings().name + '.');
       await Online.restore(code);
       Online.Store.set(WELCOMED, true);
       $('ld-restore-input').value = '';
@@ -4153,6 +4406,22 @@
     btn.disabled = false;
   };
   $('ld-restore-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btn-ld-restore-go').click(); e.stopPropagation(); });
+  // In the app, a returning pilot can also sign in with Apple.
+  $('btn-ld-apple').style.display = Online.appleAvailable() ? '' : 'none';
+  $('btn-ld-apple').onclick = async () => {
+    const btn = $('btn-ld-apple'), st = $('ld-status');
+    btn.disabled = true; st.className = 'small'; st.textContent = 'Signing in…';
+    try {
+      const p = await Online.signInWithApple(mayLeave);
+      Online.Store.set(WELCOMED, true);
+      showMenu();
+      toast(`Welcome back, ${p.name}. Your stars are restored.`, 2.5);
+    } catch (e) {
+      st.className = 'small warn';
+      st.textContent = e.offline ? 'You\'re offline. Try again when you\'re connected.' : e.message;
+    }
+    btn.disabled = false;
+  };
 
   // ---------------------------------------------------------------- boot
   const qs = new URLSearchParams(location.search);
