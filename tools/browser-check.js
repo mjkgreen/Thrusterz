@@ -495,6 +495,34 @@ setTimeout(() => {
     await closeSoon(p);
   }
 
+  // 8. The Shop: a pack, then a ship (two taps), which is then flown.
+  {
+    const p = await browser.newPage({ viewport: { width: 1000, height: 600 } });
+    watch(p);
+    await p.goto(URL + '?unlock&noguide&shopdev');
+    await p.waitForTimeout(300);
+    const tap = (sel) => p.evaluate((s) => document.querySelector(s).click(), sel);
+    const coins = () => p.evaluate(() => window.Online.balance());
+    const until = (fn) => p.waitForFunction(fn, null, { timeout: 10000 }).then(() => true, () => false);
+    await p.evaluate(async () => { await window.Online.ensureAccount(); });
+    await tap('#btn-shop-menu');
+    const { pack, ship } = await p.evaluate(() => ({ pack: window.Economy.packs[1], ship: window.Economy.items().find(x => x.rarity === 'common') }));
+    await tap(`#shop [data-item="${pack.id}"] .buy`);
+    await until(() => window.Online.balance() > 0);
+    check('shop: a pack adds its coins', await coins() === pack.coins, String(await coins()));
+    await until(() => !document.querySelector('#shop .buy:disabled') || document.querySelectorAll('#shop .buy:not(:disabled)').length > 5);
+    await tap(`#shop [data-item="${ship.id}"] .buy`);
+    await p.waitForTimeout(300);
+    const one = await coins();
+    await tap(`#shop [data-item="${ship.id}"] .buy`);
+    await until(() => window.Online.state.account.player.skins.length > 0);
+    check('shop: one tap only asks, the second buys and equips', one === pack.coins && await coins() === pack.coins - ship.price
+      && await p.evaluate(() => JSON.parse(localStorage.getItem('thrusterz.look')).hull) === ship.id, one + ' -> ' + await coins());
+    check('no page errors in the Shop', errors.length === 0, errors.slice(0, 3).join(' | '));
+    errors.length = 0;
+    await closeSoon(p);
+  }
+
   await closeSoon(browser);
   server.close();
   process.exit(failed ? 1 : 0);

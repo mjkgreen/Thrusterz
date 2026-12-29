@@ -12,6 +12,8 @@
     "check-scripted": "node tools/check-scripted.js",
     "build:w3": "node tools/w3/build.js",
     "build:w4": "node tools/w4/build.js",
+    "build:skins": "python3 tools/skins/build-atlas.py",
+    "test:redis": "node tools/test-api.js --redis",
     "rcs-report": "node tools/rcs-report.js",
     "build:mobile": "node tools/build-mobile.js",
     "difficulty": "node tools/difficulty.js",

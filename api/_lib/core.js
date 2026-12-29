@@ -12,6 +12,9 @@ const { Mission } = require('../../js/flight.js');
 const { LEVELS } = require('../../js/levels.js');
 const Replay = require('../../js/replay.js');
 const { mergeProgress } = require('../../js/sync.js');
+const Skins = require('../../js/skins.js');
+const Economy = require('../../js/economy.js');
+const AppleIap = require('./apple-iap.js');
 
 const LEVEL_BY_ID = Object.fromEntries(LEVELS.filter(l => !l.test).map(l => [l.id, l]));
 const HASHES = Object.fromEntries(Object.values(LEVEL_BY_ID).map(l => [l.id, Replay.levelHash(l)]));
@@ -108,7 +111,7 @@ function cleanName(name) {
   return n;
 }
 
-function publicPlayer(p) { return { id: p.id, name: p.name, code: p.code, apple: !!p.appleSub, created: p.created }; }
+function publicPlayer(p) { return { id: p.id, name: p.name, code: p.code, apple: !!p.appleSub, created: p.created, look: Skins.cleanLook(p.look) }; }
 
 // A device session: "<playerId>.<secret>". Only the secret's hash is stored.
 async function newSession(store, p) {
@@ -145,24 +148,61 @@ async function limit(store, key, max, seconds) {
 function clientIp(req) { return String(req.headers['x-forwarded-for'] || req.socket && req.socket.remoteAddress || 'local').split(',')[0].trim(); }
 
 // ------------------------------------------------------- verified stars
-// Each pilot's best verified stars per mission ("vstars:<id>"), kept from
-// the runs the server re-flies, so a pilot's profile can't be faked. Runs
-// flown before this was kept are filled in once from the replays stored for
-// leaderboards (only for missions it has no stars for yet).
+// Each pilot's best verified stars per mission ("stars:<id>", a sorted set of
+// mission id -> stars that only ever goes up), kept from the runs the server
+// re-flies, so profiles and coins can't be faked. The first time a pilot is
+// looked at, it is filled in from what was kept before it existed: the older
+// "vstars:<id>" record and the replays stored for leaderboards.
 const LEVEL_LIST = Object.values(LEVEL_BY_ID);
 async function verifiedStars(store, p) {
-  const vstars = (await store.get('vstars:' + p.id)) || {};
-  if (p.vstarsFilled) return vstars;
-  const missing = LEVEL_LIST.filter(L => !vstars[L.id]);
-  for (let i = 0; i < missing.length; i += 25) {
-    const part = missing.slice(i, i + 25);
-    const bests = await store.mget(part.map(L => 'best:' + boardKey(L) + ':' + p.id));
-    part.forEach((L, k) => { const s = bests[k] && bests[k].run && bests[k].run.stars; if (s) vstars[L.id] = s; });
+  const key = 'stars:' + p.id, done = 'starsfilled:' + p.id;
+  if (!(await store.get(done))) {
+    const old = (await store.get('vstars:' + p.id)) || {};
+    for (let i = 0; i < LEVEL_LIST.length; i += 25) {
+      const part = LEVEL_LIST.slice(i, i + 25);
+      const bests = await store.mget(part.map(L => 'best:' + boardKey(L) + ':' + p.id));
+      for (let k = 0; k < part.length; k++) {
+        const s = Math.max(old[part[k].id] || 0, (bests[k] && bests[k].run && bests[k].run.stars) || 0);
+        if (s) await store.zadd(key, part[k].id, s, 'GT');
+      }
+    }
+    await store.set(done, 1); // last, so a request cut short starts over (harmlessly)
   }
-  p.vstarsFilled = true;
-  await store.set('vstars:' + p.id, vstars);
-  await store.set('player:' + p.id, p);
-  return vstars;
+  return Object.fromEntries(await store.zrange(key, 0, -1));
+}
+
+// ------------------------------------------------------------- the wallet
+// Per pilot: "coins:<id>" the balance, "ledger:<id>" every coin earned or
+// spent and every skin gained, oldest first, "paid:<id>" the rewards already
+// paid and "items:<id>" the skins they have. All of it changes only through
+// store.post, which is atomic; none of it lives on the player record, which
+// isn't.
+const post = (store, p, entries) => store.post('coins:' + p.id, 'ledger:' + p.id, entries);
+const ledgerRow = (amount, why, more) => Object.assign({ at: Date.now(), amount, why }, more);
+
+// Pay a pilot whatever their verified stars have earned and hasn't been paid
+// yet, coins and skins alike. Safe to call any time: it's how new stars pay,
+// and how pilots with stars from before the economy get theirs.
+async function settle(store, p) {
+  const stars = await verifiedStars(store, p);
+  const [paid, items] = await store.hkeys(['paid:' + p.id, 'items:' + p.id]);
+  const isPaid = new Set(paid), has = new Set(items);
+  const due = Economy.rewards(stars, LEVEL_LIST).filter(r => !isPaid.has(r.id));
+  const won = Skins.earned(stars, LEVEL_LIST).filter(id => !Skins.standard(Skins.byId(id)) && !has.has(id));
+  const r = await post(store, p, [
+    ...due.map(d => ({ once: 'paid:' + p.id, field: d.id, amount: d.amount, row: ledgerRow(d.amount, 'reward', { ref: d.id }) })),
+    ...won.map(id => ({ once: 'items:' + p.id, field: id, amount: 0, row: ledgerRow(0, 'earned', { ref: id }) })),
+  ]);
+  const earned = due.reduce((a, d, i) => a + (r.results[i] === 'ok' ? d.amount : 0), 0);
+  const skins = won.filter((id, i) => r.results[due.length + i] === 'ok');
+  return { stars, balance: r.balance, earned, skins, items: items.concat(won) };
+}
+
+// The signed-in pilot's own view of their account, wallet included.
+const WORLDS = Object.keys(WORLD_LEVELS).map(Number);
+async function account(store, p, settled) {
+  const s = settled || await settle(store, p);
+  return Object.assign(publicPlayer(p), { coins: s.balance, skins: s.items, mastered: WORLDS.filter(w => Economy.mastered(w, s.stars, LEVEL_LIST)) });
 }
 
 // --------------------------------------------------------- Sign in with Apple
@@ -225,7 +265,7 @@ const routes = {
     if (req.method === 'POST') {
       await limit(store, 'new:' + clientIp(req), 20, 3600);
       const { player, token } = await createPlayer(store);
-      return { player: publicPlayer(player), token };
+      return { player: await account(store, player), token };
     }
     const p = await authed(req, store);
     if (req.method === 'DELETE') {
@@ -235,18 +275,27 @@ const routes = {
       await store.zremAll(boards.flatMap(k => [k + ':score', k + ':time']), p.id);
       for (const L of Object.values(LEVEL_BY_ID)) await store.del('best:' + boardKey(L) + ':' + p.id);
       await store.del('progress:' + p.id);
-      await store.del('vstars:' + p.id);
+      for (const k of ['vstars:', 'stars:', 'starsfilled:', 'coins:', 'ledger:', 'paid:', 'items:']) await store.del(k + p.id);
       await store.del('code:' + p.code);
       if (p.appleSub) await store.del('apple:' + p.appleSub);
       await store.del('player:' + p.id);
       return { deleted: true, appleRevoked: revoked };
     }
     if (req.method === 'PATCH') {
-      await limit(store, 'name:' + p.id, 10, 3600);
-      p.name = cleanName(body.name);
+      if (body.name !== undefined) {
+        await limit(store, 'name:' + p.id, 10, 3600);
+        p.name = cleanName(body.name);
+      }
+      // The look a pilot wants on the leaderboards. Parts not earned yet (say,
+      // the runs that earn them are still queued offline) are kept but shown
+      // as the defaults until the server has verified them.
+      if (body.look !== undefined) {
+        await limit(store, 'look:' + p.id, 60, 3600);
+        p.look = Skins.cleanLook(body.look);
+      }
       await store.set('player:' + p.id, p);
     }
-    return { player: publicPlayer(p) };
+    return { player: await account(store, p) };
   }),
 
   // Restore an account on a new device with its code.
@@ -256,7 +305,7 @@ const routes = {
     const p = id && await store.get('player:' + id);
     if (!p) throw new HttpError(404, 'No account with that code');
     const token = await newSession(store, p);
-    return { player: publicPlayer(p), token, progress: (await store.get('progress:' + p.id)) || {} };
+    return { player: await account(store, p), token, progress: (await store.get('progress:' + p.id)) || {} };
   }),
 
   // Sign in with Apple. Signed in already: link Apple to this account.
@@ -275,13 +324,13 @@ const routes = {
     if (me && body.link) {
       if (linked && linked !== me.id) throw new HttpError(409, 'That Apple ID is already linked to another pilot');
       await attach(me);
-      return { player: publicPlayer(me) };
+      return { player: await account(store, me) };
     }
     let p = linked && await store.get('player:' + linked);
     if (!p) { p = (await createPlayer(store)).player; await attach(p); }
     else if (!p.appleRefresh && body.authorizationCode) await attach(p);
     const token = await newSession(store, p);
-    return { player: publicPlayer(p), token, progress: (await store.get('progress:' + p.id)) || {} };
+    return { player: await account(store, p), token, progress: (await store.get('progress:' + p.id)) || {} };
   }),
 
   // Cloud save. PUT merges the device's progress in and returns the result.
@@ -313,10 +362,10 @@ const routes = {
     await store.zadd(key + ':time', p.id, run.time, 'LT');
     if (prevScore == null || run.score > prevScore) await store.set('best:' + key + ':' + p.id, { run, log }); // replay kept for ghosts / audits
     const world = await updateWorld(store, worldOf(L), p.id);
-    const vstars = await verifiedStars(store, p);
-    if (!(vstars[L.id] >= run.stars)) { vstars[L.id] = run.stars; await store.set('vstars:' + p.id, vstars); }
+    await store.zadd('stars:' + p.id, L.id, run.stars, 'GT');
+    const paid = await settle(store, p);
     const rank = async (kind) => { const r = await store.zrank(key + ':' + kind, p.id, kind === 'score'); return r == null ? null : r + 1; };
-    return { world, run, best: { score: Math.max(run.score, prevScore || 0), time: prevTime == null ? run.time : Math.min(prevTime, run.time) }, rank: { score: await rank('score'), time: await rank('time') }, total: await store.zcard(key + ':score') };
+    return { world, run, skins: paid.skins, coins: { earned: paid.earned, balance: paid.balance }, best: { score: Math.max(run.score, prevScore || 0), time: prevTime == null ? run.time : Math.min(prevTime, run.time) }, rank: { score: await rank('score'), time: await rank('time') }, total: await store.zcard(key + ':score') };
   }),
 
   // Leaderboard for one mission (?level=id) or a whole world (?world=n),
@@ -333,14 +382,15 @@ const routes = {
     const progress = W && me ? await updateWorld(store, query.world, me.id) : undefined;
     const top = await store.zrange(key, 0, 19, desc);
     const players = await store.mget(top.map(([id]) => 'player:' + id));
+    const items = await store.hkeys(top.map(([id]) => 'items:' + id).concat(me ? 'items:' + me.id : []));
     let mine = null;
     if (me) {
       const r = await store.zrank(key, me.id, desc);
-      if (r != null) mine = { rank: r + 1, value: await store.zscore(key, me.id), name: me.name };
+      if (r != null) mine = { rank: r + 1, value: await store.zscore(key, me.id), name: me.name, look: Skins.shownLook(me.look, items[top.length]) };
     }
     return {
       level: L ? L.id : undefined, world: L ? undefined : +query.world, missions: L ? undefined : WORLD_LEVELS[query.world].length, kind, total: await store.zcard(key),
-      top: top.map(([id, value], i) => ({ rank: i + 1, id, name: players[i] ? players[i].name : 'Pilot', value, me: !!me && me.id === id })),
+      top: top.map(([id, value], i) => ({ rank: i + 1, id, name: players[i] ? players[i].name : 'Pilot', value, me: !!me && me.id === id, look: players[i] ? Skins.shownLook(players[i].look, items[i]) : Skins.DEFAULT })),
       me: mine, progress,
     };
   }),
@@ -374,6 +424,62 @@ routes.pilot = route(['GET'], async ({ req, query, store }) => {
     cleared: worlds.reduce((a, w) => a + w.cleared, 0), missions: LEVEL_LIST.length,
     worlds,
   };
+});
+
+// The economy as it stands (js/economy-config.js), so the game always shows the
+// names and prices this server will charge.
+routes.shop = route(['GET'], async () => ({ config: Economy.config }));
+
+// Buying things. One route, three requests:
+//   { item, price }: spend coins on a ship. `price` is what the pilot was
+//     shown: if it has changed since, nothing is charged.
+//   { transactions: [jws] }: coin packs bought from the App Store. The app
+//     sends the signed transactions it holds (after a purchase, and at launch
+//     for unfinished ones). Each is verified (api/_lib/apple-iap.js) and
+//     credited once, ever, to the first account that sends it. `claimed` lists
+//     the ones the server has, so the app can finish them with the store;
+//     `rejected` the ones it won't take, by their place in the list.
+//   { dev: packId }: a pack without paying, only on the in-memory store.
+const packEntry = (once, field, pack, more) => ({ once, field, amount: pack.coins, row: ledgerRow(pack.coins, 'pack', Object.assign({ ref: pack.id }, more)) });
+routes.purchase = route(['POST'], async ({ req, body, store }) => {
+  const p = await authed(req, store);
+  await limit(store, 'purchase:' + p.id, 60, 600);
+  const s = await settle(store, p);
+
+  if (body.item !== undefined) {
+    const it = Economy.item(body.item);
+    if (!it || !Skins.byId(it.id)) throw new HttpError(404, 'That isn\'t in the Shop');
+    if (s.items.includes(it.id)) throw new HttpError(409, 'You already have that');
+    if (it.masterWorld != null && !Economy.mastered(it.masterWorld, s.stars, LEVEL_LIST)) throw new HttpError(403, `Earn three stars on every mission in World ${it.masterWorld} first`);
+    if (body.price !== it.price) throw new HttpError(412, 'The price has changed. Take another look before you buy.');
+    const r = await post(store, p, [{ once: 'items:' + p.id, field: it.id, amount: -it.price, row: ledgerRow(-it.price, 'bought', { ref: it.id }) }]);
+    if (r.results[0] === 'dup') throw new HttpError(409, 'You already have that');
+    if (r.results[0] === 'poor') throw new HttpError(402, `That costs ${it.price} ${Economy.name}; you have ${r.balance}`);
+    return { player: await account(store, p, Object.assign({}, s, { balance: r.balance, items: s.items.concat(it.id) })) };
+  }
+
+  const entries = [], txns = [], rejected = [];
+  if (body.dev !== undefined) {
+    if (store.kind !== 'memory') throw new HttpError(403, 'Test purchases only work on a local server');
+    const pack = Economy.pack(body.dev);
+    if (!pack) throw new HttpError(404, 'Unknown product');
+    entries.push(packEntry('devtx', rand(9).toString('hex'), pack, { env: 'dev' }));
+  }
+  const bundleId = process.env.APPLE_BUNDLE_ID || 'com.thrusterz.app';
+  (Array.isArray(body.transactions) ? body.transactions.slice(0, 50) : []).forEach((jws, index) => {
+    try {
+      const t = AppleIap.verifyTransaction(jws, { bundleId, sells: (id) => !!Economy.pack(id) });
+      const txn = String(t.transactionId);
+      txns.push(txn);
+      entries.push(packEntry('iaptx:' + txn, 'claimed', Economy.pack(t.productId), { txn, player: p.id, env: t.environment }));
+    } catch (e) {
+      if (!(e instanceof AppleIap.IapError)) throw e;
+      rejected.push({ index, error: e.message });
+    }
+  });
+  const r = await post(store, p, entries);
+  const credited = entries.reduce((a, e, i) => a + (r.results[i] === 'ok' ? e.amount : 0), 0);
+  return { player: await account(store, p, Object.assign({}, s, { balance: r.balance })), credited, claimed: txns, rejected };
 });
 
 // Pilot names other players find offensive: each account may report a name
