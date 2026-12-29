@@ -237,7 +237,7 @@
     savePending();
     return r;
   }
-  // The App Store's own prices: { productId: { displayPrice, price, currency } }.
+  // The App Store's own prices: { productId: { displayPrice } }.
   async function prices(ids) {
     if (!iapAvailable()) return {};
     const list = await Bridge.call('iapProducts', { skus: ids });

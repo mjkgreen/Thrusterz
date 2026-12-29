@@ -11,8 +11,9 @@
   'use strict';
   const EconomyConfig = {
     // What the currency is called in the game.
+    // Its picture is img/coin.svg.
     // (App Store product ids below deliberately don't contain it.)
-    currency: { name: 'AstroGelt', symbol: '✦' },
+    currency: { name: 'AstroGelt' },
 
     // What flying pays, by world (0 is Training). `each` is paid the first
     // time a mission is cleared, and again for the first time each of its
@@ -27,16 +28,16 @@
       5: { each: 50, mastery: 2000 },
     },
 
-    // What ships cost, by rarity. `pack` is the pack that covers one: the
-    // Shop's real-money estimate uses that pack's rate. `mastery: true`:
-    // the ship is only sold to pilots with three stars on every mission of
-    // the ship's `masterWorld`, however many coins they have.
+    // What ships cost, by rarity, in coins. Never show a ship's price in real
+    // money: what a coin costs depends on the pack. `mastery: true`: the ship
+    // is only sold to pilots with three stars on every mission of the ship's
+    // `masterWorld`, however many coins they have.
     rarities: {
-      common: { name: 'Common', price: 200, pack: 'com.thrusterz.app.coins.tier1' },
-      rare: { name: 'Rare', price: 500, pack: 'com.thrusterz.app.coins.tier2' },
-      epic: { name: 'Epic', price: 1200, pack: 'com.thrusterz.app.coins.tier3' },
-      legendary: { name: 'Legendary', price: 2500, pack: 'com.thrusterz.app.coins.tier4' },
-      greatest: { name: 'Greatest Ship', price: 7000, pack: 'com.thrusterz.app.coins.tier5', mastery: true },
+      common: { name: 'Common', price: 200 },
+      rare: { name: 'Rare', price: 500 },
+      epic: { name: 'Epic', price: 1200 },
+      legendary: { name: 'Legendary', price: 2500 },
+      greatest: { name: 'Greatest Ship', price: 7000, mastery: true },
     },
 
     // Coin packs: consumable App Store products. The ids must match App Store

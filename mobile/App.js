@@ -136,7 +136,7 @@ export default function App() {
         try {
           await iap.current.ready;
           const list = await IAP.fetchProducts({ skus: (msg.skus || []).map(String), type: 'in-app' });
-          reply(msg.id, true, (list || []).map(p => ({ id: p.id, displayPrice: p.displayPrice, price: p.price, currency: p.currency })));
+          reply(msg.id, true, (list || []).map(p => ({ id: p.id, displayPrice: p.displayPrice })));
         } catch (e) { reply(msg.id, false, (e && e.message) || 'The App Store is unavailable'); }
         break;
       case 'iapBuy':

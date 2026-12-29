@@ -7,18 +7,20 @@ Every mission stays free, and worlds open only with stars.
 
 ## Changing the numbers
 
-Everything is in **`js/economy-config.js`**: the currency's name and symbol,
-what flying pays, what each rarity costs, the packs, and every ship's name and
-rarity. The server pays and charges from its own copy, and the game downloads
-that copy (`GET /api/shop`) at launch and when the Shop opens. So a change is
-live for everyone, app included, once the server is deployed. (The pack
-descriptions in App Store Connect name the currency too: change them there.)
+Everything is in **`js/economy-config.js`**: the currency's name, what flying
+pays, what each rarity costs, the packs, and every ship's name and rarity. The
+server pays and charges from its own copy, and the game downloads that copy
+(`GET /api/shop`) at launch and when the Shop opens. So a change is live for
+everyone, app included, once the server is deployed. (The pack descriptions in
+App Store Connect name the currency too: change them there.)
 
 Things to know before changing one:
 
 - **Rewards** are paid once per pilot by id (`clear:<mission>`,
   `star:<mission>:<n>`, `mastery:<world>`). Raising an amount pays only
   rewards that haven't been paid yet.
+- **The coin picture** is `img/coin.svg`, which the app bundles, so changing it
+  needs an app update.
 - **Pack ids** must match App Store Connect and can never be reused. `usd` is
   only shown until the App Store's own price loads.
 - **Ship ids** are saved on accounts: never rename one. Taking away a ship's
@@ -58,9 +60,10 @@ have verified stars are paid for them the first time they come back.
 | `com.thrusterz.app.coins.tier5` | Heavy Lift | 7,000 | $49.99 | Adds 7,000 AstroGelt to your pilot account. |
 | `com.thrusterz.app.coins.tier6` | Mothership | 15,000 | $99.99 | Adds 15,000 AstroGelt to your pilot account. |
 
-Beside each price the Shop shows roughly what it is in real money, at the
-rate of the pack that covers it. Buying takes two taps. The Shop opens from
-the menu and the Hangar, never from the end of a mission.
+Ships are priced only in AstroGelt. The Shop never shows what one is in real
+money, because that depends on which pack the coins came from. Only packs have
+a real-money price. Buying a ship takes two taps. The Shop opens from the menu
+and the Hangar, never from the end of a mission.
 
 ## Skins (`js/skins.js`)
 

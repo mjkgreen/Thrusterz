@@ -807,6 +807,8 @@ html.short #hangar-preview { height: 70px; }
 .shop-tile .buy:disabled { cursor: default; border-color: var(--panel-border); background: transparent; color: var(--muted); }
 .shop-tile.on .buy:disabled { color: var(--accent); }
 /* Coins, whatever they're called (js/economy-config.js) */
+/* The coin before an amount: img/coin.svg, as tall as the digits need. */
+.coin { display: inline-block; width: 1.7em; height: 1.2em; margin-right: 0.3em; vertical-align: -0.24em; background: url(../img/coin.svg) center / contain no-repeat; }
 .shop-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .shop-head h1 { margin-right: auto; }
 .coin-bal { padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(124, 247, 212, 0.5); background: rgba(124, 247, 212, 0.1); color: var(--accent); font: 800 18px var(--mono); white-space: nowrap; }
@@ -825,7 +827,6 @@ html.short #hangar-preview { height: 70px; }
 .hg-h.rarity .each { color: var(--muted); text-transform: none; letter-spacing: 0; }
 /* Picture ships stand upright, so they get a taller window. */
 .sk-icon.ship { height: 88px; }
-.buy .est { margin-left: 6px; font-weight: 500; font-size: 12px; opacity: 0.75; }
 .shop-tile .buy.short:not(:disabled) { border-color: var(--panel-border); background: rgba(255, 255, 255, 0.04); color: var(--muted); }
 .shop-tile .buy.confirm { border-color: var(--gold); background: rgba(255, 209, 102, 0.2); color: var(--gold); }
 .shop-tile.pack { align-items: center; text-align: center; border-color: rgba(124, 247, 212, 0.35); background: rgba(124, 247, 212, 0.05); }

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 32 192 136" width="192" height="136">
+<!-- The AstroGelt coin: the ringed planet of the app icon, as a coin. -->
+<g transform="rotate(-20 100 100)"><path d="M6 100 A94 30 0 0 1 194 100" fill="none" stroke="#35a98b" stroke-width="13"/></g>
+<circle cx="100" cy="100" r="64" fill="#d98a1f"/><circle cx="100" cy="97" r="61" fill="#ffd166"/><circle cx="100" cy="97" r="49" fill="none" stroke="#e8a63a" stroke-width="5"/><path d="M97.0 50.0 L104.4 74.6 L129.0 82.0 L104.4 89.4 L97.0 114.0 L89.6 89.4 L65.0 82.0 L89.6 74.6 Z" fill="#a65f0e"/>
+<g transform="rotate(-20 100 100)"><path d="M6 100 A94 30 0 0 0 194 100" fill="none" stroke="#7cf7d4" stroke-width="13"/></g>
+</svg>

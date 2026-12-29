@@ -48,21 +48,12 @@
     return out;
   }
 
-  // Roughly what an item costs in real money, at the rate of the pack that
-  // covers it. `store`: the App Store's own prices, { packId: { price,
-  // currency } }, used when they're known.
-  function estimate(id, store) {
-    const it = item(id), p = it && pack(C.rarities[it.rarity].pack);
-    if (!p) return '';
-    const live = store && store[p.id], known = live && live.price > 0 && live.currency;
-    const amount = it.price * (known ? live.price : p.usd) / p.coins;
-    try { return '≈ ' + amount.toLocaleString(undefined, { style: 'currency', currency: known ? live.currency : 'USD' }); } catch (e) { return ''; }
-  }
-
-  const fmt = (n) => C.currency.symbol + ' ' + Math.round(n || 0).toLocaleString('en-US');
+  // An amount, with COIN where the game draws the coin (img/coin.svg).
+  const COIN = '✦';
+  const fmt = (n) => COIN + ' ' + Math.round(n || 0).toLocaleString('en-US');
 
   const Economy = {
-    configure, item, items, pack, mastered, rewards, estimate, fmt,
+    configure, item, items, pack, mastered, rewards, fmt, COIN,
     get config() { return C; },
     get name() { return C.currency.name; },
     get rarities() { return C.rarities; },

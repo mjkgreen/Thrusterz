@@ -3414,9 +3414,18 @@
     $('hud-target').innerHTML = tgt;
   }
 
+  // Put text in an element, with the coin drawn in front of amounts.
+  function coinText(el, text) {
+    el.textContent = '';
+    String(text).split(Economy.COIN + ' ').forEach((part, k) => {
+      if (k) { const c = document.createElement('span'); c.className = 'coin'; c.setAttribute('aria-hidden', 'true'); el.append(c); }
+      el.append(part);
+    });
+    return el;
+  }
   function toast(msg, secs) {
     const el = $('toast');
-    el.textContent = msg;
+    coinText(el, msg);
     el.classList.add('show');
     clearTimeout(state.toastTimer);
     state.toastTimer = setTimeout(() => el.classList.remove('show'), secs * 1000);
@@ -3501,7 +3510,7 @@
     $('menu-pilot').textContent = p ? p.name : 'Pilot';
     const ls = LEVELS.filter(l => !l.test), got = ls.reduce((x, l) => x + (progress.stars[l.id] || 0), 0);
     $('menu-stars').innerHTML = `★ ${got} <span class="of">/ ${ls.length * 3}</span>`;
-    $('menu-coins').textContent = Online.available() && p ? Economy.fmt(Online.balance()) : '';
+    coinText($('menu-coins'), Online.available() && p ? Economy.fmt(Online.balance()) : '');
   }
 
   function selectTab(t) {
@@ -3820,7 +3829,7 @@
       if (r.coins && r.coins.earned > 0) {
         const b = document.createElement('span');
         b.className = 'coins-earned';
-        b.textContent = `+${Economy.fmt(r.coins.earned)} ${Economy.name} · you have ${Economy.fmt(r.coins.balance)}`;
+        coinText(b, `${Economy.fmt(r.coins.earned)} ${Economy.name} earned · you have ${Economy.fmt(r.coins.balance)}`);
         el.appendChild(b);
       }
     } else if (r.queued) el.textContent = r.offline ? 'Offline: your run will be submitted when you reconnect.' : 'The server is busy: your run is saved and will be submitted again soon.';
@@ -4056,14 +4065,14 @@
     Online.prices(Economy.packs.map(p => p.id)).then((p) => { shopPrices = p; if (shopOpen()) renderShop(); }).catch(() => {});
   }
   function shopStatus(text, warn) { const st = $('shop-status'); st.className = 'small' + (warn ? ' warn' : ''); st.textContent = text; }
-  const span = (cls, text) => { const e = document.createElement('span'); e.className = cls; e.textContent = text; return e; };
+  const span = (cls, text) => { const e = document.createElement('span'); e.className = cls; return coinText(e, text); };
   function renderShop() {
     const can = Online.available(), bal = Online.balance(), f = Economy.fmt, pay = Economy.config.rewards;
     for (const e of document.querySelectorAll('.coin-name')) e.textContent = Economy.name;
-    $('shop-bal').textContent = f(bal);
+    coinText($('shop-bal'), f(bal));
     $('shop-bal').title = `${bal.toLocaleString()} ${Economy.name}`;
     const each = WORLDS.map(w => pay[w.n] && pay[w.n].each).filter(Boolean), most = Math.max(...WORLDS.map(w => (pay[w.n] || {}).mastery || 0));
-    $('shop-earn').textContent = `Earn ${Economy.name} by flying: ${f(Math.min(...each))} to ${f(Math.max(...each))} the first time you clear a mission and the same again for each new star, harder worlds paying more, and up to ${f(most)} for three stars on every mission in a world.`;
+    coinText($('shop-earn'), `Earn ${Economy.name} by flying: ${f(Math.min(...each))} to ${f(Math.max(...each))} the first time you clear a mission and the same again for each new star, harder worlds paying more, and up to ${f(most)} for three stars on every mission in a world.`);
     $('shop-note').textContent = !can ? 'The Shop needs a connection to your pilot account.'
       : Online.packsAvailable() ? (Online.state.pendingIap.length ? `Adding ${Economy.name} from your last purchase…` : '')
       : Bridge.inApp ? 'Purchases aren\'t available on this device.'
@@ -4106,7 +4115,7 @@
     if (have) btn.textContent = '✓ Owned';
     else if (gated) btn.textContent = '🔒 Locked';
     else if (shopBusy === it.id) btn.textContent = '…';
-    else btn.append(sure ? `Buy for ${Economy.fmt(it.price)}?` : Economy.fmt(it.price), span('est', Economy.estimate(it.id, shopPrices)));
+    else coinText(btn, sure ? `Buy ${Economy.fmt(it.price)}?` : Economy.fmt(it.price));
     btn.onclick = () => spendOn(it);
     t.append(icon, span('sk-name', it.name));
     if (w != null) t.append(span('sk-req', `Only for pilots with ★★★ on every ${worldName(w)} mission (${worldStars(w)}/${worldLevels(w).length * 3} ★)`));
@@ -4114,7 +4123,7 @@
     requestAnimationFrame(() => skinIcon(icon, it.id));
     return t;
   }
-  // Spending asks once: the first tap turns the price into "Buy for …?".
+  // Spending asks once: the first tap turns the price into "Buy …?".
   async function spendOn(it) {
     const bal = Online.balance();
     if (bal < it.price) {
@@ -4198,7 +4207,7 @@
   $('btn-pf-rename').onclick = () => busy($('btn-pf-rename'), async () => { await Online.rename($('pf-name-input').value); toast('Name saved', 1.2); });
   // Coins and bought ships belong to a pilot, not a device: say so before
   // this device leaves a pilot that has some.
-  const holding = (h) => [h.coins ? `${Economy.fmt(h.coins)} ${Economy.name}` : '', h.ships ? `${h.ships} bought ship${h.ships > 1 ? 's' : ''}` : ''].filter(Boolean).join(' and ');
+  const holding = (h) => [h.coins ? `${h.coins.toLocaleString()} ${Economy.name}` : '', h.ships ? `${h.ships} bought ship${h.ships > 1 ? 's' : ''}` : ''].filter(Boolean).join(' and ');
   function mayLeave() {
     const h = Online.holdings();
     return !h || confirm(`${h.name} has ${holding(h)}. They stay with ${h.name} and won't move to the other pilot. To come back to them you'll need this restore code: ${h.code}. Switch pilots?`);
