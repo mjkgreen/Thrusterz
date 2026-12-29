@@ -10,9 +10,9 @@
 (function (root) {
   'use strict';
   const EconomyConfig = {
-    // What the currency is called in the game. Not settled: change it here.
+    // What the currency is called in the game.
     // (App Store product ids below deliberately don't contain it.)
-    currency: { name: 'Gravs', symbol: '✦' },
+    currency: { name: 'AstroGelt', symbol: '✦' },
 
     // What flying pays, by world (0 is Training). `each` is paid the first
     // time a mission is cleared, and again for the first time each of its

@@ -1,9 +1,9 @@
 # Skins, coins and the Shop
 
-A free game with rocket skins to earn, and ships to buy with coins. Coins are
-earned by flying or bought in packs. No ads, no loot boxes, one currency, and
-nothing that changes how a rocket flies. Every mission stays free, and worlds
-open only with stars.
+A free game with rocket skins to earn, and ships to buy with coins. Coins
+(called AstroGelt in the game) are earned by flying or bought in packs. No
+ads, no loot boxes, one currency, and nothing that changes how a rocket flies.
+Every mission stays free, and worlds open only with stars.
 
 ## Changing the numbers
 
@@ -11,7 +11,8 @@ Everything is in **`js/economy-config.js`**: the currency's name and symbol,
 what flying pays, what each rarity costs, the packs, and every ship's name and
 rarity. The server pays and charges from its own copy, and the game downloads
 that copy (`GET /api/shop`) at launch and when the Shop opens. So a change is
-live for everyone, app included, once the server is deployed.
+live for everyone, app included, once the server is deployed. (The pack
+descriptions in App Store Connect name the currency too: change them there.)
 
 Things to know before changing one:
 
@@ -48,14 +49,14 @@ have verified stars are paid for them the first time they come back.
 | Legendary | 2,500 | 19 |
 | Greatest Ship | 7,000 | 1, sold only to pilots with three stars on every mission of its world |
 
-| Product id | Name | Coins | Price |
-| --- | --- | --- | --- |
-| `com.thrusterz.app.coins.tier1` | Puff | 200 | $1.99 |
-| `com.thrusterz.app.coins.tier2` | Burn | 550 | $4.99 |
-| `com.thrusterz.app.coins.tier3` | Booster | 1,200 | $9.99 |
-| `com.thrusterz.app.coins.tier4` | Stage | 2,600 | $19.99 |
-| `com.thrusterz.app.coins.tier5` | Heavy Lift | 7,000 | $49.99 |
-| `com.thrusterz.app.coins.tier6` | Mothership | 15,000 | $99.99 |
+| Product id | Name | Coins | Price | App Store description |
+| --- | --- | --- | --- | --- |
+| `com.thrusterz.app.coins.tier1` | Puff | 200 | $1.99 | Adds 200 AstroGelt to your pilot account. |
+| `com.thrusterz.app.coins.tier2` | Burn | 550 | $4.99 | Adds 550 AstroGelt to your pilot account. |
+| `com.thrusterz.app.coins.tier3` | Booster | 1,200 | $9.99 | Adds 1,200 AstroGelt to your pilot account. |
+| `com.thrusterz.app.coins.tier4` | Stage | 2,600 | $19.99 | Adds 2,600 AstroGelt to your pilot account. |
+| `com.thrusterz.app.coins.tier5` | Heavy Lift | 7,000 | $49.99 | Adds 7,000 AstroGelt to your pilot account. |
+| `com.thrusterz.app.coins.tier6` | Mothership | 15,000 | $99.99 | Adds 15,000 AstroGelt to your pilot account. |
 
 Beside each price the Shop shows roughly what it is in real money, at the
 rate of the pack that covers it. Buying takes two taps. The Shop opens from
