@@ -73,6 +73,10 @@
   //       holds (`fuel`, a mass; left out, it never runs out). It hands out
   //       fuel by mass, so a heavy ship gets less Δv from the same fill. Go
   //       away and come back to fill up again.
+  //   base: { maxSpeed, fuel? } ground you can land on: touch down slower than
+  //       maxSpeed (relative to the surface) and you stand on it, upright,
+  //       with the tank filled like at a depot (fuel: how much it holds; 0
+  //       for none). Burn again to lift off. Faster than that is a crash.
   // Stage option: tank (a fuel mass): how much the tank holds, if the stage
   //       starts less than full. Default: the fuel it starts with.
   //   horizon: r                 black hole event horizon (crossing it is final)
@@ -139,6 +143,7 @@
       this.radShade = -1;          // body shading you from a source, if any
       this.radField = -1;          // magnetosphere turning a source's particles away from you, if any
       this.refuelled = new Set();  // depots used and not yet left behind
+      this.landHold = false;       // just landed with the engine on: it stays off until you let go
       this.depotGiven = new Map(); // fuel each depot has handed out
       this.jumps = 0;              // wormhole trips
       // One entry per belt (a planet can have several): { index, name, belt }.
@@ -500,7 +505,8 @@
       let remaining = dt;
       while (remaining > 1e-9 && this.status === 'flying') {
         const st = this.stageSpec;
-        const firing = controls.thrust && st && st.fuel > 0 && controls.throttle > 0;
+        if (!controls.thrust) this.landHold = false;
+        const firing = controls.thrust && !this.landHold && st && st.fuel > 0 && controls.throttle > 0;
         const canRot = spec.canRotate !== false && spec.rcs && this.rcsFuel > 0 && !this.landed;
         // Counter-firing stops the spin dead at zero; keep holding and nothing
         // more happens until the key is released and pressed again.
@@ -678,7 +684,8 @@
       const hit = Phys.collision(sys, s.x, s.y, this.t);
       if (hit >= 0) {
         const pad = hit === this.ignoreBody ? sys.bodies[hit] : null;
-        if (pad && DM.hypot(s.x - sys.px[hit], s.y - sys.py[hit]) > pad.radius * 0.99) {
+        // (Falling back onto a base is a landing, or a crash, like any other.)
+        if (pad && DM.hypot(s.x - sys.px[hit], s.y - sys.py[hit]) > pad.radius * 0.99 && !(pad.base && this._sinking(pad))) {
           // Still clearing the launch pad.
         } else {
           const g = this.currentGoal(), hb = sys.bodies[hit];
@@ -699,7 +706,13 @@
               this.message = 'You hit too hard: ' + this.impactSpeed.toFixed(1) + ' (gentle is under ' + g.maxSpeed + ').';
               return;
             }
-            this._completeGoal(); return;
+            if (!hb.base) { this._completeGoal(); return; }
+          }
+          if (hb.base) {
+            if (this.impactSpeed <= hb.base.maxSpeed) { this._land(hb); return; }
+            this.status = 'crashed';
+            this.message = 'You hit too hard: ' + this.impactSpeed.toFixed(1) + ' (gentle is under ' + hb.base.maxSpeed + ').';
+            return;
           }
           this.status = 'crashed';
           this.message = 'Crashed into ' + hb.name + '.';
@@ -898,9 +911,40 @@
       const st = this.stageSpec;
       if (!st) return { fuel: 0, dv: 0, full: false };
       const room = Math.max(0, st.tank - st.fuel);
-      const left = b.depot.fuel != null ? Math.max(0, b.depot.fuel - (this.depotGiven.get(b.index) || 0)) : Infinity;
+      const has = (b.depot || b.base).fuel;
+      const left = has != null ? Math.max(0, has - (this.depotGiven.get(b.index) || 0)) : Infinity;
       const fuel = Math.min(room, left), m = this.mass(), dry = m - st.fuel;
       return { fuel, dv: st.ve * (DM.log((m + fuel) / dry) - DM.log(m / dry)), full: left >= room };
+    }
+
+    // Take what the depot or base offers. Returns false if there was nothing.
+    _refuel(b) {
+      const o = this.depotOffer(b);
+      if (o.fuel <= 0) return false;
+      this.depotGiven.set(b.index, (this.depotGiven.get(b.index) || 0) + o.fuel);
+      this.stageSpec.fuel += o.fuel; this.dvGained += o.dv;
+      this.events.push({ t: this.t, type: 'refuel', dv: o.dv, fuel: o.fuel, full: o.full, body: b.index });
+      return true;
+    }
+
+    // Touch down gently on a base: stand on it, fill up, and finish the goal
+    // if this is where it wanted you.
+    _land(b) {
+      const sys = this.sys, s = this.ship, g = this.currentGoal();
+      sys.update(this.t);
+      this.landed = { body: b.index, theta0: DM.atan2(s.y - sys.py[b.index], s.x - sys.px[b.index]) - b.spin * this.t };
+      this.ignoreBody = null;
+      this.landHold = true;
+      this._syncLanded();
+      this.events.push({ t: this.t, type: 'land', body: b.index, speed: this.impactSpeed });
+      this._refuel(b);
+      if (g && g.type === 'hit' && !g.craft && g.body === b.id) this._completeGoal();
+    }
+
+    // Is it moving toward body b's centre?
+    _sinking(b) {
+      const sys = this.sys, s = this.ship, i = b.index;
+      return (s.x - sys.px[i]) * (s.vx - sys.vx[i]) + (s.y - sys.py[i]) * (s.vy - sys.vy[i]) < 0;
     }
 
     // Heating, radiation dose and depots. Returns true if the mission ended.
@@ -954,12 +998,7 @@
         // One fill per visit: it's ready again once you have moved well away.
         if (this.refuelled.has(b.index)) { if (d > 2 * b.depot.dist) this.refuelled.delete(b.index); continue; }
         if (d >= b.depot.dist || rv >= b.depot.relVel) continue;
-        const o = this.depotOffer(b);
-        if (o.fuel <= 0) continue;
-        this.refuelled.add(b.index);
-        this.depotGiven.set(b.index, (this.depotGiven.get(b.index) || 0) + o.fuel);
-        this.stageSpec.fuel += o.fuel; this.dvGained += o.dv;
-        this.events.push({ t: this.t, type: 'refuel', dv: o.dv, fuel: o.fuel, full: o.full, body: b.index });
+        if (this._refuel(b)) this.refuelled.add(b.index);
       }
       return false;
     }

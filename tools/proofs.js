@@ -359,6 +359,20 @@ module.exports = {
   },
 };
 
+// Land gently on a base: burn against the motion over the (turning) ground
+// whenever it's faster than you could still stop in the height left, keeping
+// v0 at touchdown and using k of the engine's net push.
+const touchdown = (id, v0, k) => ({ control: (m) => {
+  if (m.landed) return { done: true };
+  const sys = m.sys, i = sys.byId[id].index, b = sys.bodies[i];
+  sys.update(m.t);
+  const dx = m.ship.x - sys.px[i], dy = m.ship.y - sys.py[i], r = Math.hypot(dx, dy);
+  const ux = m.ship.vx - sys.vx[i] + b.spin * dy, uy = m.ship.vy - sys.vy[i] - b.spin * dx;
+  const net = Math.max(0.05, m.thrustAccel() - b.gm / (r * r));
+  const thrust = Math.hypot(ux, uy) > Math.sqrt(v0 * v0 + 2 * k * net * Math.max(0, r - b.radius));
+  return thrust ? { thrust: true, angle: Math.atan2(-uy, -ux) } : { thrust: false, dt: 1 / 120 };
+} });
+
 // Experimental levels (test: true): one per prototype mechanic.
 Object.assign(module.exports, {
   'test-aero': {
@@ -490,6 +504,49 @@ Object.assign(module.exports, {
       { burn: 'pro', rel: 'terra', until: (m) => AP.orb(m, 'terra').ap >= p[2] },
       { coast: (m) => !AP.orb(m, 'terra').rising },
       { burn: 'pro', rel: 'terra', until: (m) => AP.orb(m, 'terra').pe >= p[3] },
+    ],
+  },
+
+  'test-ground': {
+    // Fall out of orbit, brake late against the ground, fill up, climb out.
+    p: [20, 1, 0.7, 85], scale: [3, 0.2, 0.05, 5],
+    script: (p, AP) => [
+      { burn: 'retro', until: (m) => AP.orb(m, 'pebble').pe <= p[0] },
+      touchdown('pebble', p[1], p[2]),
+      { wait: 1 },
+      { launch: { body: 'pebble', lo: 72, hi: p[3], turn: 0.25, kick: 1.5 } },
+    ],
+  },
+
+  'test-air': {
+    // A shallow dip, one short burn near the ground, then a climb that tilts
+    // over early and backs off when it gets hot.
+    p: [62, 1, 0.8, 92], scale: [3, 0.2, 0.05, 3],
+    script: (p, AP) => [
+      { burn: 'retro', until: (m) => AP.orb(m, 'haven').pe <= p[0] },
+      { coast: (m) => AP.orb(m, 'haven').r < 58 },
+      touchdown('haven', p[1], p[2]),
+      { wait: 1 },
+      { control: (m) => {
+        const o = AP.orb(m, 'haven'), b = m.sys.byId.haven;
+        if (!m.landed && o.bound && o.ap >= p[3]) return { done: true };
+        if (m.heat > 0.75 * b.atmosphere.heatLimit) return { thrust: false, dt: 1 / 60 };
+        return { thrust: true, angle: o.theta + Math.max(0, Math.min(1.3, 0.15 * (o.r - b.radius - 1))) };
+      } },
+      { coast: (m) => !AP.orb(m, 'haven').rising },
+      { burn: (m) => AP.orb(m, 'haven').theta + Math.PI / 2, until: (m) => AP.orb(m, 'haven').pe >= 80 },
+    ],
+  },
+
+  'test-keep': {
+    // Top Up's route, with the nearly empty transfer stage still attached at
+    // the pump; it burns dry again on the way up and drops then.
+    p: [5.35, 198.8, 930, 880], scale: [0.3, 2, 10, 10],
+    script: (p, AP) => [
+      ...module.exports['test-depot'].script(p, AP).slice(0, 4),
+      { burn: 'pro', rel: 'terra', stage: true, until: (m) => AP.orb(m, 'terra').ap >= p[2] },
+      { coast: (m) => !AP.orb(m, 'terra').rising },
+      { burn: 'pro', rel: 'terra', stage: true, until: (m) => AP.orb(m, 'terra').pe >= p[3] },
     ],
   },
 

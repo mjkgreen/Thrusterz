@@ -606,9 +606,9 @@ before the drop.
 ### Engine work, in order
 
 1. **Fuel by mass, up to the tank's size** (built, see above).
-2. **Ground fuel:** landing under `maxSpeed` at a base leaves you landed
-   (today a landing ends the mission), refuels, and hands over to the liftoff
-   that already exists.
+2. **Ground fuel** (built: `base: { maxSpeed, fuel? }` on a body): landing
+   under `maxSpeed` leaves you landed, refuels, and hands over to the liftoff
+   that already exists. The HUD says when to brake.
 3. **Landings by tapping.** Phones have no throttle control. Generous touchdown
    speeds, ship acceleration 2 to 3 × local gravity, no new button, and texts
    that stop mentioning W and S.
@@ -621,9 +621,10 @@ before the drop.
 6. **Proofs per route and per pack.** Each winning one is flown, and so is
    each one that must lose.
 
-**Prototype gate.** Experimental levels first: *Top Up* on the new fuel rule
-(done), a moon to land on and refuel at, a planet with air to land on and
-leave again, and one packing choice. Play them on a phone. If landing is
+**Prototype gate.** Experimental levels first. Built: *Top Up* on the new fuel
+rule, *Touch and Go* (a moon to land on and refuel at), *Thick Air* (land
+through air, then climb back out) and *Empty Tank* (keep or drop a stage). To
+do: one packing choice, and one mission with two winning routes. Play them on a phone. If landing is
 fiddly, chapter 2 shrinks; if packing feels like homework, it stays at two
 choices.
 

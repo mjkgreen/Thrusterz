@@ -157,6 +157,9 @@ you do it, and stops appearing after you've mastered it.
     the depot holds. Fuel comes by mass, so the same fill is worth less Δv to
     a heavy ship. One fill per visit; leave and come back for another. A
     stage's `tank` lets it start less than full.
+  - *Base* (`base: { maxSpeed, fuel? }` on a body): touch down gently and
+    you stand on it with the tank filled; burn again to lift off. Test
+    levels: *Touch and Go* (no air) and *Thick Air*.
   - *Soft landing* (`maxSpeed` on a hit goal): touching down faster fails;
     the impact label shows the touchdown speed.
   - *Ion engine* (`ship.ion`): tiny thrust, high exhaust velocity; time warp
@@ -239,7 +242,7 @@ influence you're in, or the star you're orbiting when you're in none.
 
 World 2 flies through a green nebula with distant planets in the background,
 World 3 through an ember-red one, so you can always tell the worlds apart.
-**Experimental levels** (the menu's last tab) try out new mechanics that may or may not grow into a world, one level each: fuel pickups (*Fuel Run*), atmospheres and aerobraking (*Aerobrake*), wormholes (*Shortcut*), tethers (*Swing*), solar sails (*Sunward Sail*), event horizons and strong gravity (*Whirl*), radiation belts (*Radiation Belt*), magnetospheres and storms (*Storm Warning*, *The Slot*, *Storm Front*), droppable shields (*Heavy Water*), refuelling depots (*Top Up*), soft landings (*Touchdown*) and ion engines (*Long Burn*). World 3's
+**Experimental levels** (the menu's last tab) try out new mechanics that may or may not grow into a world, one level each: fuel pickups (*Fuel Run*), atmospheres and aerobraking (*Aerobrake*), wormholes (*Shortcut*), tethers (*Swing*), solar sails (*Sunward Sail*), event horizons and strong gravity (*Whirl*), radiation belts (*Radiation Belt*), magnetospheres and storms (*Storm Warning*, *The Slot*, *Storm Front*), droppable shields (*Heavy Water*), refuelling depots (*Top Up*, *Empty Tank*), ground fuel (*Touch and Go*, *Thick Air*), soft landings (*Touchdown*) and ion engines (*Long Burn*). World 3's
 missions are built in `tools/w3/` (levels, proofs and naive plans that must
 lose, one file per chapter) and written into `js/levels.js` with
 `npm run build:w3`. See [docs/ROADMAP.md](docs/ROADMAP.md) for

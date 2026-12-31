@@ -560,6 +560,22 @@ for (const L of LEVELS) {
     'test-depot': {
       'skip the depot, Hohmann straight up': [{ burn: 'pro', until: (m) => AP.orb(m, 'terra').ap >= 640 }, { coast: (m) => !AP.orb(m, 'terra').rising }, { burn: 'pro', until: (m) => AP.orb(m, 'terra').pe >= 615 }],
     },
+    'test-ground': {
+      'fall without braking': [{ burn: 'retro', until: (m) => AP.orb(m, 'pebble').pe <= 20 }],
+      'skip the landing, go for the orbit': [{ burn: 'pro', until: (m) => AP.orb(m, 'pebble').ap >= 80 }, { coast: (m) => !AP.orb(m, 'pebble').rising }, { burn: 'pro', until: (m) => AP.orb(m, 'pebble').pe >= 72 }],
+    },
+    'test-air': {
+      'dive in steeply': [{ burn: 'retro', until: (m) => AP.orb(m, 'haven').pe <= 30 }],
+      'let the air do all of it': [{ burn: 'retro', until: (m) => AP.orb(m, 'haven').pe <= 62 }],
+    },
+    'test-keep': (() => {
+      const P = PROOFS['test-keep'], s = P.script(P.p, AP), drop = { fn: (m) => m.deploy() };
+      return {
+        'drop the big stage before docking': [...s.slice(0, 3), drop, ...s.slice(3)],
+        'drop it at the pump, after filling it': [...s.slice(0, 4), drop, ...s.slice(4)],
+        'skip the depot': [s[0], ...s.slice(4)],
+      };
+    })(),
     'test-softland': {
       'deorbit and fall': [{ burn: 'retro', until: (m) => AP.orb(m, 'dust').pe <= 25 }],
       'stop dead in orbit, then drop': [{ burn: 'retro', until: (m) => AP.orb(m, 'dust').v <= 0.2 }],
@@ -800,6 +816,32 @@ for (const L of LEVELS) {
     const light = give([]), heavy = give([{ id: 'c', name: 'Load', mass: 1 }]);
     check('depot: never hands out more than it holds', Math.abs(light.got - 0.1) < 1e-12 && light.after < 1e-12);
     check('depot: the same fuel gives a heavy ship less Δv', Math.abs(heavy.got - 0.1) < 1e-12 && heavy.dv < 0.7 * light.dv, `${heavy.dv.toFixed(2)} vs ${light.dv.toFixed(2)}`);
+  }
+  // Bases: land, fill up, lift off again.
+  {
+    const AP = require('./autopilot.js'), PROOFS = require('./proofs.js'), lv = (id) => LEVELS.find(l => l.id === id);
+    const L = lv('test-ground'), idle = { thrust: false, throttle: 1, rotate: 0 }, burn = { thrust: true, throttle: 1, rotate: 0 };
+    const over = (LL, v, h) => { const m = new Mission(LL); m.sys.update(0); Object.assign(m.ship, { x: 30 + h, y: 0, vx: -v, vy: 0.01 * (30 + h), angle: 0 }); m.stageSpec.fuel *= 0.3; return m; };
+    const hard = coast(over(L, 3, 0.3), 5, 0.01);
+    check('base: hitting the ground too fast is a crash', hard.status === 'crashed' && /too hard/.test(hard.message), hard.message);
+    const m = over(L, 0.5, 0.3), size = m.stageSpec.tank;
+    for (let i = 0; i < 600 && !m.landed; i++) m.advance(1 / 60, idle);
+    check('base: a gentle touchdown lands, fills the tank and finishes the goal', !!m.landed && m.status === 'flying' && m.goalIndex === 1 && Math.abs(m.stageSpec.fuel - size) < 1e-12, m.status);
+    m.landHold = true; m.advance(0.5, burn);
+    const held = !!m.landed && m.stageSpec.fuel === size;
+    m.advance(0.1, idle); m.advance(0.5, burn);
+    check('base: the engine must be let go before it can lift you off', held && !m.landed && m.stageSpec.fuel < size);
+    for (let i = 0; i < 3000 && !m.landed && m.status === 'flying'; i++) m.advance(1 / 60, idle);
+    check('base: a short hop comes back down onto the ground, not into it', !!m.landed && m.status === 'flying' || /too hard/.test(m.message), m.status + ' ' + m.message);
+    const dry = JSON.parse(JSON.stringify(L)); dry.bodies[0].base.fuel = 0;
+    const P = PROOFS['test-ground'], r = AP.fly(dry, P.script(P.p, AP), P.opts);
+    check('base: without its fuel, Touch and Go can\'t be flown', !r.won, r.message);
+    const air = JSON.parse(JSON.stringify(lv('test-air'))); air.bodies[0].base.fuel = 0;
+    const PA = PROOFS['test-air'], ra = AP.fly(air, PA.script(PA.p, AP), PA.opts);
+    check('base: without its fuel, Thick Air can\'t be flown', !ra.won, ra.message);
+    const hop = over(L, 0.5, 0.3); hop.level = Object.assign({}, L, { goals: [L.goals[0]] });
+    for (let i = 0; i < 600 && hop.status === 'flying'; i++) hop.advance(1 / 60, idle);
+    check('base: a landing as the last goal wins', hop.status === 'won');
   }
   // Soft landing: too fast fails, gently wins.
   {

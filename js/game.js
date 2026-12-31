@@ -613,6 +613,12 @@
         confetti(m.ship.x, m.ship.y);
         state.predDirty = true;
       }
+      if (ev.type === 'land') {
+        // Fuel, if there was any, has its own toast right after this.
+        toast('Touchdown on ' + m.sys.bodies[ev.body].name + ' at ' + ev.speed.toFixed(1) + ' k/s', 1.8);
+        if (state.warp) state.warp = 0;
+        state.predDirty = true;
+      }
       if (ev.type === 'jump') {
         toast('Through the wormhole!', 1.5);
         Sound.warp(1);
@@ -788,7 +794,15 @@
     state.pred = p;
     // Danger ahead (for the alarm): the path ends in a crash that isn't the
     // goal, or enters a keep-out zone.
-    const goodHit = p.hit >= 0 && g && g.type === 'hit' && !g.craft && m.sys.byId[g.body].index === p.hit && m.siteOk(g, p.end.x, p.end.y, p.tEnd) && !(g.maxSpeed && p.impact > g.maxSpeed);
+    // A base to land on: the alarm means "brake now", so it waits until the
+    // height left is about what a full burn needs to stop you.
+    const base = p.hit >= 0 && m.sys.bodies[p.hit].base ? m.sys.bodies[p.hit] : null;
+    p.brake = null;
+    if (base) {
+      const i = base.index, h = Math.hypot(m.ship.x - m.sys.px[i], m.ship.y - m.sys.py[i]) - base.radius;
+      p.brake = { h, need: p.impact * p.impact / (2 * Math.max(m.thrustAccel(), 1e-9)), soft: p.impact <= base.base.maxSpeed };
+    }
+    const goodHit = p.brake && (p.brake.soft || p.brake.h > 1.4 * p.brake.need) || p.hit >= 0 && g && g.type === 'hit' && !g.craft && m.sys.byId[g.body].index === p.hit && m.siteOk(g, p.end.x, p.end.y, p.tEnd) && !(g.maxSpeed && p.impact > g.maxSpeed);
     const tHit = p.hit >= 0 && !goodHit ? p.tEnd : Infinity, tZone = p.zone ? p.ts[p.zone.i] : Infinity;
     const tBurn = p.burn ? p.ts[p.burn.i] : Infinity, tDose = p.doseOut > 0 ? p.ts[p.doseOut] : Infinity;
     const tBad = Math.min(tHit, tZone, tBurn, tDose);
@@ -1289,14 +1303,16 @@
       const tg = preview ? dropGoal : g && !g.craft ? g : null;
       // A stage that would come down inside a zone closed to everything isn't a good drop.
       const zoned = preview && !m.canDrop() && state.stageFate && state.stageFate.bad;
-      const fast = tg && tg.maxSpeed && p.impact > tg.maxSpeed;
-      const good = !zoned && !fast && tg && tg.type === 'hit' && sys.byId[tg.body].index === p.hit && m.siteOk(tg, p.end.x, p.end.y, p.tEnd);
+      // Ground you can land on, whether or not it's the current goal.
+      const pad = !preview && sys.bodies[p.hit].base;
+      const fast = pad ? p.impact > pad.maxSpeed : tg && tg.maxSpeed && p.impact > tg.maxSpeed;
+      const good = pad ? !fast : !zoned && !fast && tg && tg.type === 'hit' && sys.byId[tg.body].index === p.hit && m.siteOk(tg, p.end.x, p.end.y, p.tEnd);
       ctx.strokeStyle = good ? '#7cf7d4' : '#ff5a5a';
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(sx - 6, sy - 6); ctx.lineTo(sx + 6, sy + 6); ctx.moveTo(sx + 6, sy - 6); ctx.lineTo(sx - 6, sy + 6); ctx.stroke();
       const missedSite = !good && tg && tg.site && sys.byId[tg.body].index === p.hit;
       // Soft landings show the touchdown speed against the limit.
-      const spd = tg && tg.maxSpeed && sys.byId[tg.body].index === p.hit ? ' · ' + p.impact.toFixed(1) + ' k/s' + (fast ? ' TOO FAST' : '') : '';
+      const spd = pad || (tg && tg.maxSpeed && sys.byId[tg.body].index === p.hit) ? ' · ' + p.impact.toFixed(1) + ' k/s' + (fast ? ' TOO FAST' : '') : '';
       const what = sys.bodies[p.hit].horizon ? 'EVENT HORIZON ' : good ? (spd ? 'TOUCHDOWN ' : 'IMPACT ') : missedSite ? 'OFF TARGET ' : 'CRASH ';
       label((preview ? (m.canDrop() ? 'DROP NOW → ' : 'DEPLOY NOW → ') : '') + what + sys.bodies[p.hit].name + spd + ' · ' + fmtT(p.tEnd - m.t), sx, sy - 14, good ? '#7cf7d4' : '#ff7a7a');
       ctx.lineWidth = 1;
@@ -3094,7 +3110,7 @@
       before.parentNode.insertBefore(r, before);
     }
     const gauge = B.some(b => b.atmosphere) ? 'heat' : B.some(b => b.belt || b.radiation) ? 'dose' : L.ship.sail ? 'sail' : null;
-    const row = B.some(b => b.tether) ? 'tether' : B.some(b => b.depot) ? 'depot' : B.some(b => b.kind === 'wormhole') ? 'wormhole'
+    const row = B.some(b => b.base) ? 'base' : B.some(b => b.tether) ? 'tether' : B.some(b => b.depot) ? 'depot' : B.some(b => b.kind === 'wormhole') ? 'wormhole'
       : B.some(b => b.radiation) ? 'radiation'
       : B.some(b => b.horizon) ? 'horizon' : L.ship.ion ? 'ion' : L.goals.some(g => g.maxSpeed) ? 'touchdown'
       : B.some(b => b.atmosphere) ? 'air' : L.ship.sail ? 'sail' : B.some(b => b.belt) ? 'belt' : null;
@@ -3195,6 +3211,18 @@
         if (m.tether) t = (m.tether.taut ? '<span class="ok">taut, swinging</span>' : 'slack') + (E ? E + 'releases' : '');
         else if (m.tetherInRange() >= 0) t = '<span class="ok">in reach</span>' + (E ? E + 'latches' : '');
         else t = 'out of reach';
+        break;
+      }
+      case 'base': {
+        k = 'LANDING';
+        const br = p && p.brake, on = m.landed && sys.bodies[m.landed.body];
+        const b = on || (br ? sys.bodies[p.hit] : sys.bodies.find(q => q.base));
+        t = on ? '<span class="ok">down on ' + on.name + '</span> · ' + m.dvRemaining().toFixed(1) + ' Δv aboard'
+          : br ? 'hits at <span class="' + (br.soft ? 'ok' : 'warn') + '">' + p.impact.toFixed(1) + '</span> / <' + b.base.maxSpeed + ' · '
+            + (br.soft ? '<span class="ok">gentle</span>'
+              : br.h > 1.4 * br.need ? 'brake in ' + U((br.h - 1.4 * br.need).toFixed(0), 'k')
+              : '<span class="warn">BRAKE NOW</span>')
+          : 'touch down under ' + b.base.maxSpeed + ' k/s · ' + depotText(m, b);
         break;
       }
       case 'depot': {
@@ -3420,7 +3448,8 @@
     }
     const p = state.pred;
     let tgt = '';
-    if (m.landed) tgt = isTouch() ? 'Hold BURN to lift off' : 'Hold SPACE to lift off';
+    if (m.landed && m.landHold) tgt = isTouch() ? 'Down! Let go of BURN' : 'Down! Let go of SPACE';
+    else if (m.landed) tgt = isTouch() ? 'Hold BURN to lift off' : 'Hold SPACE to lift off';
     else if (p && p.ca) tgt = isTouch()
       ? `${p.ca.far ? 'Farthest' : 'Closest'} <b>${U(p.ca.d.toFixed(0), 'k')}</b> · ${fmtT(p.ca.t - m.t)}`
       : `${p.ca.far ? 'Farthest point' : 'Closest approach'} <b>${U(p.ca.d.toFixed(0), 'k')}</b> in ${fmtT(p.ca.t - m.t)}`;
