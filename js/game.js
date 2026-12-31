@@ -1709,6 +1709,12 @@
     label(b.name + (inReach ? ' · E LATCH' : ''), sx, sy + 18, inReach ? '#7cf7d4' : 'rgba(220,228,255,0.75)');
   }
 
+  // What a depot has for you right now, given the room in your tank.
+  function depotText(m, b) {
+    const o = m.depotOffer(b);
+    return o.dv >= 0.05 ? '+' + o.dv.toFixed(1) + ' Δv' : o.full ? 'fuel · tank full' : 'empty';
+  }
+
   // Refuelling depot: a fuel ring until used, and the docking distance.
   function drawDepot(sx, sy, b) {
     const m = state.mission, z = state.cam.zoom, used = m.refuelled.has(b.index);
@@ -1717,7 +1723,7 @@
       ctx.strokeStyle = 'rgba(255,179,90,' + (0.5 + 0.3 * Math.sin(t * 3)) + ')'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(sx, sy, Math.max(b.depot.dist * z, 14), 0, TAU); ctx.stroke(); ctx.lineWidth = 1;
     }
-    label(used ? 'refuelled' : '+' + m.depotOffer(b).dv.toFixed(1) + ' Δv', sx, sy - 18, used ? 'rgba(220,228,255,0.6)' : '#ffb35a');
+    label(used ? 'refuelled' : depotText(m, b), sx, sy - 18, used ? 'rgba(220,228,255,0.6)' : '#ffb35a');
   }
 
   // Black hole: a dark disc inside a glowing, slowly turning accretion disc.
@@ -3198,7 +3204,7 @@
         else {
           sys.update(m.t);
           const d = Math.hypot(s.x - sys.px[b.index], s.y - sys.py[b.index]), rv = Math.hypot(s.vx - sys.vx[b.index], s.vy - sys.vy[b.index]);
-          t = `+${m.depotOffer(b).dv.toFixed(1)} Δv · <span class="${d < b.depot.dist ? 'ok' : ''}">dist ${U(d.toFixed(0), 'k')}</span> · <span class="${rv < b.depot.relVel ? 'ok' : ''}">rel v ${U(rv.toFixed(2), 'k/s')}</span>`;
+          t = `${depotText(m, b)} · <span class="${d < b.depot.dist ? 'ok' : ''}">dist ${U(d.toFixed(0), 'k')}</span> · <span class="${rv < b.depot.relVel ? 'ok' : ''}">rel v ${U(rv.toFixed(2), 'k/s')}</span>`;
         }
         break;
       }
