@@ -3,7 +3,8 @@
 Living notes on where the game goes next. Training (world 0), World 1 (Flight School), World 2
 (Payloads), World 3 (No-Fly Zones) and **World 4 (Pulsar**: radiation and
 deep gravity, built in `tools/w4`) are complete. Next: **World 5,
-Homecoming** (atmospheres and landings); see below. New mechanics are prototyped as **Experimental levels**
+Waystations** (refuelling and what to carry), then **World 6, Homecoming**
+(atmospheres and landings); see below. New mechanics are prototyped as **Experimental levels**
 in the menu before they get a world of their own.
 
 ## Principles for a world mechanic
@@ -101,7 +102,7 @@ could make a natural comeback and one-offs that need a home or a cut.
 | Keep-out zones (ship only) | | | 13 | 7 | | Healthy |
 | Patrols (moving zones) | | | 17 | 2 | | Bring back in World 5 where it fits |
 | Side-thruster budgets | | | 15 | 3 | | Bring back in World 5 where it fits |
-| Zones closed to everything | | | 11 | 0 | | Bring back in World 5 (e.g. stages that must burn up instead) |
+| Zones closed to everything | | | 11 | 0 | | Bring back in World 5; in World 6, stages that must burn up |
 | Protected bodies (debris) | | 4 | 0 | 4 | | Occasional |
 | Constellations | | 2 | 0 | 2 | | Occasional |
 | Lagrange holds | 2 | 1 | 1 | 4 | | Occasional |
@@ -109,7 +110,7 @@ could make a natural comeback and one-offs that need a home or a cut.
 | Rocks | 1 | 1 | 5 | 2 | 1 | Body type, not a mechanic |
 | Fuel pickups | | 1 | | | 1 | One-off (World 2's Fuel Depot); cut from World 3 |
 | Zero gravity | | | | | 1 | Training uses it to teach; cut from World 3 |
-| Refuelling depots | | | | | 1 | Prototype only |
+| Refuelling depots | | | | | 1 | Core of World 5 |
 
 ## Future worlds
 
@@ -118,16 +119,16 @@ could make a natural comeback and one-offs that need a home or a cut.
 | **Built (World 2)** | **Payloads** | When to drop a stage or release cargo, and where the pieces end up | Stages, engineless cargo, debris fates, constellations. |
 | **Built (World 3)** | **Area denial** | Where you may not go, and where things may end up | Keep-out zones (ship only, or closed to everything), weaving, side-thruster budgets and flip burns, combined with stages and probes. See World 3 below. |
 | **Prototype** | **Fuel pickups** | Route planning: is the detour worth the fuel? | Canisters on their own orbits. Test level: *Fuel Run*. Used as a mixer in World 2 (*Fuel Depot*). |
-| **Prototype** | **Refuelling depot** | Rendezvous to refill, then fly a mission your tank alone can't | Station with `depot: { dv, dist, relVel }`. Test level: *Top Up* (Hohmann to the depot, match its speed, +4 Δv, then a high orbit). |
-| **Prototype → World 5** | **Atmospheres / aerobraking** | How deep to skim: free braking vs. burning up | Drag layer (density falls off with height) and a heating limit (ρ·v³); the predicted path includes drag and marks where you'd burn up. Test level: *Aerobrake* (capture from a fast arrival on 0.7 Δv, then lift the low point out of the air). |
+| **Prototype → World 5** | **Refuelling depot** | Rendezvous to refill, then fly a mission your tank alone can't | Station with `depot: { dv, dist, relVel }`. Test level: *Top Up* (Hohmann to the depot, match its speed, +4 Δv, then a high orbit). |
+| **Prototype → World 6** | **Atmospheres / aerobraking** | How deep to skim: free braking vs. burning up | Drag layer (density falls off with height) and a heating limit (ρ·v³); the predicted path includes drag and marks where you'd burn up. Test level: *Aerobrake* (capture from a fast arrival on 0.7 Δv, then lift the low point out of the air). |
 | Idea | Asteroid tug / planetary defense | Push a heavy mass with your small engine | Dock with a rock and redirect it off a collision course. Strong finale for a world. |
-| **Prototype → World 5** | **Soft landings** | Throttle control for a gentle touchdown | `maxSpeed` on a hit goal; the impact label shows touchdown speed. Test level: *Touchdown*. Landing legs and terrain later. |
+| **Prototype → Worlds 5 and 6** | **Soft landings** | Throttle control for a gentle touchdown | `maxSpeed` on a hit goal; the impact label shows touchdown speed. Test level: *Touchdown*. Landing legs and terrain later. |
 | **Prototype** | **Solar sail** | Steer with sunlight, no fuel at all | Push along the nose ×cos²×1/r²; a spin matched to your orbit holds the sail angle. Test level: *Sunward Sail* (spiral out from 300 to 450–520). |
 | **Prototype** | **Ion engine** | Very low thrust for very long burns | Spirals instead of impulsive burns; time warp up to 10× while it fires. Test level: *Long Burn*. |
 | Idea | Precision docking | Fine translation thrusters for the last few meters | More buttons; needs a careful mobile design. |
 | **Prototype → World 4** | **Radiation** | Where and when you're exposed: hide, time it, or keep your distance | Belts: a dose meter, shown on the predicted path too (*Radiation Belt*). Sources: inverse-square falloff, shadows behind planets, moons and rocks, and a pulsar's two sweeping beams (*Sunshade*, *Lighthouse*). The path glows where it would take dose. Debris still an idea. |
 | **Prototype** | **Magnetospheres and storms** | Where a planet's field shelters you from a star's particles, and getting there before a scheduled storm | A bubble with a blunt sunward nose and a long tail (`magnetosphere`); sources split into particles (stopped inside it) and light (only solid shadows stop it); belts sit inside, several per planet. A scheduled storm adds particles and squeezes the nose in. Test levels: *Storm Warning* (get under the belt before the storm squeezes the bubble past your orbit), *The Slot* (phase above the outer belt, drop once into the slot between two belts and dock), *Storm Front* (a storm moving out from the star at a finite speed: beat it to the only magnetosphere). |
-| **Prototype** | **Droppable shield** | How long to carry a heavy shield before dropping it for Δv | A cargo item with `shield` (a water tank on the hull) stops a share of all radiation while aboard. Test level: *Heavy Water* (keep it through the hot climb, drop it before the last burn). A candidate to replace World 4's L2-heavy chapter 3. |
+| **Prototype → World 5** | **Droppable shield** | How long to carry a heavy shield before dropping it for Δv | A cargo item with `shield` (a water tank on the hull) stops a share of all radiation while aboard. Test level: *Heavy Water* (keep it through the hot climb, drop it before the last burn). A packing choice in World 5. |
 | **Prototype** | **Tether / grapple** | Swing around an anchor and release at the right moment | Latch / release on the contextual E button (LATCH / RELEASE); inelastic rope, slack allowed. Test level: *Swing* (zero-G: turn round with no fuel). |
 | **Prototype** | **Wormholes** | Enter one, exit another with the same velocity | The predicted path follows through. Test level: *Shortcut* (the entry angle aims the exit at an out-of-reach planet). Sci-fi, so late or never as a world. |
 | Idea | Collectible stars | Fly a route that grabs three stars along the way | Cut the Rope-style replay layer that works in every world, including World 1. |
@@ -443,7 +444,152 @@ retrograde bodies); **Unstable** marks a start already in motion.
   only if playtesting wants more depth. Flares are dropped: the beam already
   covers timing.
 
-## World 5: Homecoming (plan, not built)
+## World 5: Waystations (plan, not built)
+
+A world about fuel you don't start with. One question: **what do you carry,
+and what do you pick up on the way?** Every mission is out of reach of the
+tank you leave with, so the route is built around its stops. The old section
+for this slot, atmospheres and landings, is now World 6 (below).
+
+### Types
+
+| Type | The decision | Taught in |
+| --- | --- | --- |
+| **Orbital depots** | Which depot, in what order, and arriving when it does | Chapter 1 |
+| **Ground fuel** | Is the fuel down there worth the climb back out? Land softly, fill up, lift off | Chapter 2 |
+| **Keep or drop** | An empty stage is dead weight until a depot, then it's your biggest tank | Chapter 3 |
+| **Packing** | Before launch: which stages, tanks and gear, under a launch weight limit | Chapter 4 |
+
+### What makes it a puzzle (measured)
+
+- **Depots must hand out fuel, not Δv.** Today a depot adds a fixed Δv
+  whatever you weigh, so carrying less never pays. As 0.5 of fuel mass the
+  same stop is worth 9.8 k/s to a ship of dry mass 0.3, 4.1 at 1.0 and 2.2 at
+  2.0. That one change makes weight matter everywhere.
+- **Tanks need a size.** Today a depot overfills: *Top Up*'s full tank of
+  0.40 becomes 1.10. Filling only to the brim is what makes an empty stage
+  worth keeping.
+- **Keep or drop is a real choice.** A 0.4 lander on a stage of dry mass 1:
+  refilled with 0.6 of fuel the stage gives 3.6 k/s and the lander still has
+  its own 2.9 afterwards; never refilled, dragging it along cuts the
+  lander's 2.9 to 0.7.
+- **Packing needs a weight limit.** With nothing to stop you, more fuel is
+  always more Δv, so "take everything" would always win. Under a limit the
+  best rocket changes with the job: at launch mass 2 (each tank weighing a
+  quarter of its fuel, each engine 0.15), two stages win with a
+  0.2 payload (11.5 against 10.8), one stage wins with 0.8 (5.4 against 5.0).
+
+### Difficulty
+
+World 4 ends at 66, its chapters at 61, 48, 50, 58 and 66. Target for World
+5: about **50, 55, 58, 63, 68**. Only missions 1 and 2 are easy.
+
+- **Fuel is the puzzle here**, the case the leeway rule makes an exception
+  for: tanks may go under 1.15 × par on the leg that decides the route, and
+  then the windows stay loose. Never a tight tank on a tight window or on a
+  plan of 6 steps or more.
+- **Losing should mean a wrong plan, not a sloppy burn.** Measured in Worlds
+  2 to 4, fuel rarely decides a loss. Here it must, so every mission carries
+  naive plans that run dry for its real reason: the wrong stop, the wrong
+  order, the wrong stage, the wrong pack.
+- **Show the plan's cost.** Before you commit: Δv left, Δv after a refill,
+  and what each stage is worth. Running dry should be seen coming.
+- **The tools need two changes.** The fuel measure is one tank ÷ par, which
+  means nothing across refills: use the tightest leg instead. And add wrong
+  choices (packs and routes that lose) to the constraints measure.
+- **Win band.** Keep World 4's (average player 10 to 35%) wherever timing or
+  zones decide. Where the choice decides, a player who has found the right
+  plan should win more often: allow up to 50%.
+
+### Chapters (5 × 6)
+
+U = unstable start (15 of 30). Every mission from 3 on combines older tools,
+and each has a naive plan that loses.
+
+**1 · Depots**
+
+| # | Mission | Combines | The decision | Naive plan that loses |
+| --- | --- | --- | --- | --- |
+| 1 | First Stop | ship only | The high orbit is out of reach: stop for fuel first | Burn straight for it |
+| 2 | Far Side | phasing | The depot is on the wrong side: change your lap time | Leave now and chase it |
+| 3 | Running Dry (U) | escaping, second part | Catch the depot now, fix your orbit later | Fix the orbit first |
+| 4 | Two Pumps | two depots, phasing | Small one close by, big one higher: which first? | Only the near one |
+| 5 | Guarded Pump (U) | patrols | Refuel in the gap, and be gone before the next | Wait beside it |
+| 6 | Against Traffic (U) | retrograde depot | Matching it low is ruinous: turn round far out | Meet it head on |
+
+**2 · Ground Fuel**
+
+| # | Mission | Combines | The decision | Naive plan that loses |
+| --- | --- | --- | --- | --- |
+| 7 | Touch and Go | soft landing, liftoff | Come down gently, fill up, leave | Fall and brake late |
+| 8 | Deep Well | two moons | The big planet has more fuel and a steeper climb out | Take the bigger tankful |
+| 9 | Turning Field | spinning moon, closed zone | The base comes round: time the descent | Land where you are |
+| 10 | Last Drops (U) | arriving, side-thruster budget | Enough fuel for one braking burn, and one flip | Capture first, land later |
+| 11 | Land Light (U) | relay drop | Set the relay on its way before going down, not after | Carry it down and up |
+| 12 | Hopscotch (U) | three moons | Each fill buys one hop: find the order | Nearest first |
+
+**3 · Keep or Drop**
+
+| # | Mission | Combines | The decision | Naive plan that loses |
+| --- | --- | --- | --- | --- |
+| 13 | Empty Tank | stages, depot | Hold on to the empty stage until the depot | Drop it when it runs dry |
+| 14 | Dead Weight | stages, small depot | This depot can't fill it: let it go first | Keep it, as last time |
+| 15 | Clean Pump (U) | protected depot, debris rules | Drop the stage where it can't cross the depot's orbit | Drop it on arrival |
+| 16 | Down to One | ground fuel, stages, closed zone | Shed the big stage before landing, away from the base | Land the whole stack |
+| 17 | Hot Pump (U) | radiation, dose limit | The depot is close to a hot star: how long to stay in | Two trips |
+| 18 | Relay Race (U) | three stages, two depots | Which stage gets which fill | Fill the first one |
+
+**4 · Packing**
+
+| # | Mission | Combines | The decision | Naive plan that loses |
+| --- | --- | --- | --- | --- |
+| 19 | Pack Light | pick two of three | More fuel, or the stage that lets you use it | The most fuel |
+| 20 | Water or Fuel | radiation, droppable shield | Carry the shield, or go fast without it | Both, over the limit |
+| 21 | Turning Room (U) | patrols, side-thruster budget | Thruster propellant against a bigger tank | All main fuel |
+| 22 | One Big, Two Small | heavy cargo | A heavy load wants one stage, a light one two | Two stages, always |
+| 23 | Launch Empty | launch from the ground, depot | Too heavy to lift full: take the big tank half empty and fill it up there | The small full tank |
+| 24 | Pack for Both (U) | ground fuel, probe drop | One pack for a landing and a deep drop | Pack for the first part |
+
+**5 · Grand Missions** (packing and refuelling in all six)
+
+| # | Mission | Combines | The decision | Naive plan that loses |
+| --- | --- | --- | --- | --- |
+| 25 | Chain of Depots | constellation, stages | Set three satellites, one fill between each | All three on one tank |
+| 26 | Pulsar Stop (U) | beams, deep gravity | Refuel between two sweeps | Refuel first, look later |
+| 27 | Blockade Stop (U) | patrols, closed zones, side-thruster budget | Pack to turn, or pack to wait | Pack for distance |
+| 28 | Moon Base | two landings, cargo | Fuel up at the base, or bring your own | Never land |
+| 29 | Tow Home (U) | rendezvous, retrograde ship | Reach a stranded ship and still get home | Fuel for one way |
+| 30 | Farthest Shore (U) | everything | Pack once, stop three times, reach the edge of the system | Any plan without all three |
+
+Ledger comebacks: patrols (5, 21, 27), side-thruster budgets (10, 21, 27),
+zones closed to everything (9, 16, 27), the droppable shield's first real
+home (20, and as a packing choice after it). Probes are never released
+already on the right path: a manoeuvre comes before the drop.
+
+### Engine work, in order
+
+1. **Fuel by mass, up to the tank's size**, from orbital depots; a depot can
+   hold a limited amount and be visited again.
+2. **Ground fuel:** landing under `maxSpeed` at a base leaves you landed
+   (today a landing ends the mission), refuels, and hands over to the liftoff
+   that already exists. No air here, so no heat to tune.
+3. **Landings by tapping.** Phones have no throttle control. Generous touchdown
+   speeds, ship acceleration 2 to 3 × local gravity, no new button.
+4. **Packing:** a screen before launch, nothing new in flight. The choice goes
+   into the replay log, and the server checks it against the mission's
+   options, or leaderboard runs can't be verified.
+5. **Proofs per pack.** At least one pack wins, and each other pack is flown
+   and must lose.
+
+**Prototype gate.** Three Experimental levels first: *Top Up* on the new fuel
+rule, a moon to land on and refuel at, and one packing choice. Play them on a
+phone. If landing is fiddly, chapter 2 shrinks to a couple of missions; if
+packing feels like homework, it stays at two choices and never grows.
+
+Left out: switching between craft (the biggest engine job; try it later) and
+fuel pickups (depots do the same with a better decision).
+
+## World 6: Homecoming (plan, not built)
 
 Back to grounded spaceflight for the finale. One mechanic, **air**, and one
 question: **how do you spend your speed?** Until now every slowdown cost
@@ -572,11 +718,10 @@ the grand missions where a layout has room, never to fill a quota.
    *Touchdown* with tuned versions and add one Experimental burn-up level.
    **Play those three on a phone before going on**: whether tapped landings
    are fun decides whether chapter 3 stands as it is.
-2. `tools/w5` (chapters, build, check, robust), then chapter 1, then the rest
+2. `tools/w6` (chapters, build, check, robust), then chapter 1, then the rest
    in order, one playtest per chapter.
-3. Difficulty: chapter 5 of World 4 averages 66. Chapter 1 may dip to about
-   50; the finale should end above 66.
-4. The world entry, menu theme and unlock (50 ★ in World 4), then the store text.
+3. Difficulty: follow on from World 5, whose finale aims for about 68.
+4. The world entry, menu theme and unlock (50 ★ in World 5), then the store text.
 
 ## Score and leaderboards
 
