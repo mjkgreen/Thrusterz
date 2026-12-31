@@ -443,14 +443,140 @@ retrograde bodies); **Unstable** marks a start already in motion.
   only if playtesting wants more depth. Flares are dropped: the beam already
   covers timing.
 
-## World 5: Homecoming (plan)
+## World 5: Homecoming (plan, not built)
 
-Atmospheres and landings, back to grounded spaceflight for the finale:
-aerobraking and aerocapture (*Aerobrake*), skimming versus burning up, soft
-landings with throttle (*Touchdown*), drag-assisted descents, and **junk
-that burns up in the air counts as cleanly disposed of** (a new rule for
-spent stages and cargo, today only the ship has a heat limit), which pays
-off World 2's leave-no-junk missions.
+Back to grounded spaceflight for the finale. One mechanic, **air**, and one
+question: **how do you spend your speed?** Until now every slowdown cost
+fuel. Air does it for nothing, but it charges in heat, and it treats
+everything you drop the same way.
+
+### Types
+
+| Type | The decision | State today |
+| --- | --- | --- |
+| **Skim** | How deep to dip: too shallow and you sail past, too deep and you burn up | Works (*Aerobrake*) |
+| **Entry** | Which angle and speed get you to the ground alive, and to the right spot | Needs the tuning below |
+| **Touchdown** | When to start the last burn, with air helping or none at all | Works (*Touchdown*), but see phones below |
+| **Burn-up** | What should reach the ground and what must not: pods survive, junk burns | Needs an engine rule |
+
+### What the prototypes showed (measured)
+
+- **Skimming has a usable window.** At *Aerobrake*'s Thule, arriving 5% over
+  escape speed, one pass captures you between about 18 and 22 k up: at 16 k
+  the heat (42) is over the limit of 35, at 24 k you escape.
+- **You can't land from orbit there.** Every engine-off descent from low
+  orbit peaks at 63 to 69 heat, and hits the ground at 15 k/s. Thin air
+  neither spares you nor stops you.
+- **Dense air lands you for free.** At density 0.5 the ground speed is about
+  4.3 k/s whatever the angle (terminal speed); at 2 it is about 2. So density
+  sets how much of the landing burn is left: aim for a terminal speed 2 to 3
+  times `maxSpeed`.
+- **Angle needs a sharp-edged atmosphere to matter.** With `scale` a third of
+  the height, steep and shallow entries heat almost alike (53 against 40).
+  With a sixth they part clearly (102 against 64). Use `scale` ≤ height / 6
+  on entry missions and put the heat limit between the two.
+- Each planet therefore gets its own numbers: a *skim* planet (thin) and a
+  *landing* planet (dense, sharp-edged) are different places, and should
+  look different.
+
+### Rules to settle in the engine first
+
+1. **Burn-up for stages and cargo.** Today any stage that reaches a surface
+   counts as disposed of, and the label already says BURNS UP, so a rule that
+   only rewards burning up would change nothing. The rule needs a cost: on a
+   planet with air, a stage that comes through **intact** is a failure where
+   the ground is marked populated. Junk wants a steep, hot entry; pods want
+   a shallow, cool one, from the same ship. Give each piece its own `heatLimit`,
+   heat it as it flies, and show the outcome on the release preview.
+2. **Decaying orbits.** `debrisFate` flies one lap, then compares the orbit
+   the stage started on, so a stage that air is already pulling down is still
+   judged on its first orbit. Decide (and say on screen) whether a stage that
+   decays before it meets the station is safe. Proposed: fly it on until it
+   lands or 3000 s pass.
+3. **Phones have no throttle** (keyboard W/S only), and the app is mostly
+   phones. Proposed: no new button; landings are flown by tapping the burn,
+   with ship acceleration about 2 to 3 × local gravity, and the texts stop
+   mentioning W and S. Every landing must be playable by taps.
+4. **Heat on the path.** Colour the predicted path by heat, as World 4 does
+   with dose, instead of only marking the burn-up point.
+5. **Difficulty for landings.** The robust check jitters planned timings, but
+   a landing proof steers by feedback, so it would score as easy. Jitter the
+   feedback too (reaction delay, tap length) before trusting the band.
+
+### Chapters (5 × 6)
+
+U = unstable start (15 of 30). Every mission from 3 on combines at least one older tool.
+
+**1 · Skim**
+
+| # | Mission | Combines | The decision |
+| --- | --- | --- | --- |
+| 1 | First Dip (U) | ship only | Arriving too fast: dip once to be captured, then lift the low point out |
+| 2 | Slow Laps | ship only | Too hot for one deep pass: come down over several gentle ones |
+| 3 | Hot Handover (U) | probe drop | Release the probe before the dip or after it: it takes the same air |
+| 4 | Air Lane (U) | patrols | The right depth is only clear between patrols |
+| 5 | Borrowed Brakes (U) | moon, depot rendezvous | Brake in the planet's air to reach its moon's depot |
+| 6 | Sinking (U) | side-thruster budget, second part | Already decaying: climb out on few turns, then dip again on purpose |
+
+**2 · Entry**
+
+| # | Mission | Combines | The decision |
+| --- | --- | --- | --- |
+| 7 | Coming Down | ship only | Shallow is cool, steep is hot |
+| 8 | Short of the Pad | landing zone, spinning planet | Air drags you short: aim past the pad |
+| 9 | Pod and Carrier | cargo pod, carrier stays up | Put the pod on a safe entry without joining it |
+| 10 | Closed Sky | zones closed to everything | Reach the pad under a zone neither ship nor stage may enter |
+| 11 | Straight In (U) | arrival, stages | No time to orbit first: skim off speed, then enter on the second pass |
+| 12 | Two Pads | two pods, opposite pads | One orbit, two releases, one tank |
+
+**3 · Touchdown**
+
+| # | Mission | Combines | The decision |
+| --- | --- | --- | --- |
+| 13 | Feather | airless moon | Kill the sideways speed, then time the last burn |
+| 14 | Late Burn (U) | air | Let the air do most of it, and burn as late as you dare |
+| 15 | Moving Ground | fast spinner, landing zone | Match the ground, not the planet |
+| 16 | Last Turn (U) | side-thruster budget | One flip left: when to use it |
+| 17 | Drop the Tank | stages, protected base | Stage on the way down without the stage landing on the base |
+| 18 | Moon Hop | moon to moon, second landing | Land, lift off, and land again on one tank |
+
+**4 · Burn-Up**
+
+| # | Mission | Combines | The decision |
+| --- | --- | --- | --- |
+| 19 | Clean Burn | stages | Send the stage in steep enough that nothing lands |
+| 20 | Pod Home, Junk Gone (U) | pod and stage | One must survive the air, the other must not |
+| 21 | Over the Cities | populated arc, spin | The stage may only come through over the sea |
+| 22 | Station Below (U) | protected station, patrols | The stage's way down crosses the station's orbit |
+| 23 | Slow Fall | zones closed to everything | Leave junk to decay by itself, on a path that stays legal |
+| 24 | Sweep the Lane | three stages, constellation | Set satellites and dispose of every stage |
+
+**5 · Grand Missions**
+
+| # | Mission | Combines | The decision |
+| --- | --- | --- | --- |
+| 25 | Moonlanding and Back | airless landing, liftoff, entry | Save enough for the way home |
+| 26 | Storm Landing (U) | World 4 storm, entry | Down before the storm, but not too steep |
+| 27 | Skip (U) | landing zone out of reach, closed zone | Bounce off the air once to reach the far side |
+| 28 | Two Worlds (U) | thin air and dense air | The same dive is right on one planet and fatal on the other |
+| 29 | Crew Return (U) | rendezvous, stages, pod | Pick up a crew, shed the stages, land them gently |
+| 30 | Home (U) | everything | From deep space to standing on Terra |
+
+Comebacks the ledger asked for: patrols (4, 22), side-thruster budgets
+(6, 16), zones closed to everything (10, 23, 27). Add patrols and budgets to
+the grand missions where a layout has room, never to fill a quota.
+
+### Order of work
+
+1. The five rules above, with physics tests; then replace *Aerobrake* and
+   *Touchdown* with tuned versions and add one Experimental burn-up level.
+   **Play those three on a phone before going on**: whether tapped landings
+   are fun decides whether chapter 3 stands as it is.
+2. `tools/w5` (chapters, build, check, robust), then chapter 1, then the rest
+   in order, one playtest per chapter.
+3. Difficulty: chapter 5 of World 4 averages 66. Chapter 1 may dip to about
+   50; the finale should end above 66.
+4. The world entry, menu theme and unlock (50 ★ in World 4), then the store text.
 
 ## Score and leaderboards
 
