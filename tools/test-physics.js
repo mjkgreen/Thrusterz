@@ -769,16 +769,37 @@ for (const L of LEVELS) {
     const S = new Mission(LEVELS.find(l => l.id === 'test-slot'));
     check('belts: a planet can have several, each counted', S.belts.length === 2 && S.doseRateAt(70, 0, 0) === 1 && S.doseRateAt(105, 0, 0) === 0 && S.doseRateAt(150, 0, 0) === 1);
   }
-  // Depot: a rendezvous refuels once; flying past doesn't.
+  // Depot: a rendezvous fills the tank, never past its size or the depot's
+  // stock; flying past doesn't. The same fuel is worth less to a heavy ship.
   {
-    const m = new Mission(LEVELS.find(l => l.id === 'test-depot')), d = m.sys.byId.halley;
+    const L = LEVELS.find(l => l.id === 'test-depot');
+    const m = new Mission(L), d = m.sys.byId.halley, st = m.stageSpec, size = st.fuel;
     m.sys.update(m.t);
-    const dv0 = m.dvRemaining();
+    st.fuel = size * 0.25;
+    const dv0 = m.dvRemaining(), offer = m.depotOffer(d);
     Object.assign(m.ship, { x: m.sys.px[d.index] + 3, y: m.sys.py[d.index], vx: m.sys.vx[d.index] + 2, vy: m.sys.vy[d.index] });
     m._checks(0);
     check('depot: passing close but fast does not refuel', m.refuelled.size === 0);
     m.ship.vx -= 1.8; m._checks(0); m._checks(0);
-    check('depot: a rendezvous adds its Δv once', m.refuelled.size === 1 && Math.abs(m.dvRemaining() - dv0 - d.depot.dv) < 1e-6 && m.dvUsed() === 0, `+${(m.dvRemaining() - dv0).toFixed(3)}`);
+    check('depot: a rendezvous fills the tank to its size and no further', m.refuelled.size === 1 && Math.abs(st.fuel - size) < 1e-12 && m.dvUsed() === 0, `${st.fuel} of ${size}`);
+    check('depot: the offer shown is what you get', offer.full && Math.abs(m.dvRemaining() - dv0 - offer.dv) < 1e-9, `+${(m.dvRemaining() - dv0).toFixed(3)}`);
+    // One fill a visit; back again after leaving.
+    st.fuel = size * 0.5; m._checks(0);
+    const same = st.fuel;
+    m.ship.x += 100; m._checks(0); m.ship.x -= 100; m._checks(0);
+    check('depot: one fill per visit, and another after leaving', same === size * 0.5 && Math.abs(st.fuel - size) < 1e-12);
+    // A depot with little left gives only that; fuel is worth less to a heavy ship.
+    const give = (cargo) => {
+      const L2 = JSON.parse(JSON.stringify(L)); L2.bodies[1].depot.fuel = 0.1; L2.ship.cargo = cargo;
+      const q = new Mission(L2), s2 = q.stageSpec; s2.fuel = size * 0.25; q.sys.update(0);
+      const o = q.depotOffer(q.sys.byId.halley);
+      Object.assign(q.ship, { x: q.sys.px[d.index] + 3, y: q.sys.py[d.index], vx: q.sys.vx[d.index], vy: q.sys.vy[d.index] });
+      q._checks(0);
+      return { got: s2.fuel - size * 0.25, dv: o.dv, after: q.depotOffer(q.sys.byId.halley).fuel };
+    };
+    const light = give([]), heavy = give([{ id: 'c', name: 'Load', mass: 1 }]);
+    check('depot: never hands out more than it holds', Math.abs(light.got - 0.1) < 1e-12 && light.after < 1e-12);
+    check('depot: the same fuel gives a heavy ship less Δv', Math.abs(heavy.got - 0.1) < 1e-12 && heavy.dv < 0.7 * light.dv, `${heavy.dv.toFixed(2)} vs ${light.dv.toFixed(2)}`);
   }
   // Soft landing: too fast fails, gently wins.
   {

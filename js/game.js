@@ -1717,7 +1717,7 @@
       ctx.strokeStyle = 'rgba(255,179,90,' + (0.5 + 0.3 * Math.sin(t * 3)) + ')'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(sx, sy, Math.max(b.depot.dist * z, 14), 0, TAU); ctx.stroke(); ctx.lineWidth = 1;
     }
-    label(used ? 'refuelled' : '+' + b.depot.dv + ' Δv', sx, sy - 18, used ? 'rgba(220,228,255,0.6)' : '#ffb35a');
+    label(used ? 'refuelled' : '+' + m.depotOffer(b).dv.toFixed(1) + ' Δv', sx, sy - 18, used ? 'rgba(220,228,255,0.6)' : '#ffb35a');
   }
 
   // Black hole: a dark disc inside a glowing, slowly turning accretion disc.
@@ -3194,11 +3194,11 @@
       case 'depot': {
         k = 'DEPOT';
         const b = m.depots[0];
-        if (m.refuelled.has(b.index)) t = '<span class="ok">refuelled +' + b.depot.dv + ' Δv</span>';
+        if (m.refuelled.has(b.index)) t = '<span class="ok">refuelled: ' + m.dvRemaining().toFixed(1) + ' Δv left</span>';
         else {
           sys.update(m.t);
           const d = Math.hypot(s.x - sys.px[b.index], s.y - sys.py[b.index]), rv = Math.hypot(s.vx - sys.vx[b.index], s.vy - sys.vy[b.index]);
-          t = `+${b.depot.dv} Δv · <span class="${d < b.depot.dist ? 'ok' : ''}">dist ${U(d.toFixed(0), 'k')}</span> · <span class="${rv < b.depot.relVel ? 'ok' : ''}">rel v ${U(rv.toFixed(2), 'k/s')}</span>`;
+          t = `+${m.depotOffer(b).dv.toFixed(1)} Δv · <span class="${d < b.depot.dist ? 'ok' : ''}">dist ${U(d.toFixed(0), 'k')}</span> · <span class="${rv < b.depot.relVel ? 'ok' : ''}">rel v ${U(rv.toFixed(2), 'k/s')}</span>`;
         }
         break;
       }
@@ -3300,14 +3300,14 @@
       m.stages.forEach((st, k) => {
         const v = m.stageDv(k);
         $('sg-v-' + k).innerHTML = k < m.stage ? 'jettisoned' : U(v.toFixed(2), 'k/s');
-        $('sg-b-' + k).style.width = (100 * v / m.stageDv0[k]) + '%';
+        $('sg-b-' + k).style.width = Math.min(100, 100 * v / m.stageDv0[k]) + '%';
         $('sg-' + k).classList.toggle('spent', k < m.stage);
         $('sg-' + k).classList.toggle('active-stage', k === m.stage);
       });
     } else {
       $('hud-dv-label').textContent = 'Δv';
       $('hud-dv').innerHTML = U(dv.toFixed(2), 'k/s');
-      $('bar-fuel').style.width = (100 * dv / m.dv0) + '%';
+      $('bar-fuel').style.width = Math.min(100, 100 * dv / m.dvFull) + '%';
     }
     if (L.ship.rcs) {
       $('hud-rcs').textContent = m.rcsFuel.toFixed(1) + 's';

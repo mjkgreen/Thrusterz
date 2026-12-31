@@ -152,8 +152,11 @@ you do it, and stops appearing after you've mastered it.
     you hear it roar, muffled inside a magnetosphere. During it, particles stream
     off the star toward the planets. An
     orbit goal with `after` only counts once the clock passes that time.
-  - *Refuelling depot* (`depot: { dv, dist, relVel }` on a station): a
-    rendezvous refills the current stage once.
+  - *Refuelling depot* (`depot: { dist, relVel, fuel? }` on a station): a
+    rendezvous fills the current stage's tank, never past its size or what
+    the depot holds. Fuel comes by mass, so the same fill is worth less Δv to
+    a heavy ship. One fill per visit; leave and come back for another. A
+    stage's `tank` lets it start less than full.
   - *Soft landing* (`maxSpeed` on a hit goal): touching down faster fails;
     the impact label shows the touchdown speed.
   - *Ion engine* (`ship.ion`): tiny thrust, high exhaust velocity; time warp

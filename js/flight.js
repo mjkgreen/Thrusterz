@@ -68,7 +68,13 @@
   // Cargo option: shield: 0..1 (e.g. a water tank): while it's aboard, that
   //       share of all radiation (sources and belts) is stopped. It's mass
   //       like any cargo, so dropping it (E) leaves more Δv in the tank.
-  //   depot: { dv, dist, relVel } refuels the current stage by dv once you rendezvous
+  //   depot: { dist, relVel, fuel? } fills the current stage's tank once you
+  //       rendezvous: never past the tank's size, and never more than the depot
+  //       holds (`fuel`, a mass; left out, it never runs out). It hands out
+  //       fuel by mass, so a heavy ship gets less Δv from the same fill. Go
+  //       away and come back to fill up again.
+  // Stage option: tank (a fuel mass): how much the tank holds, if the stage
+  //       starts less than full. Default: the fuel it starts with.
   //   horizon: r                 black hole event horizon (crossing it is final)
   // Goal option for 'hit': maxSpeed (touch down slower than this, relative to the surface).
   // Goal option for 'orbit': after (s): it only counts once the clock passes this
@@ -99,7 +105,7 @@
       this.level = level;
       this.sys = new Phys.System(level.bodies);
       const spec = level.ship;
-      this.stages = spec.stages.map(s => Object.assign({}, s, { fuel0: s.fuel }));
+      this.stages = spec.stages.map(s => Object.assign({}, s, { fuel0: s.fuel, tank: Math.max(s.tank || 0, s.fuel) }));
       this.stage = 0;
       this.rcsFuel = spec.rcs ? spec.rcs.fuel : 0;
       this.rcsFuel0 = this.rcsFuel;
@@ -132,7 +138,8 @@
       this.radRate = 0;            // current dose rate from radiation sources (Sv/s)
       this.radShade = -1;          // body shading you from a source, if any
       this.radField = -1;          // magnetosphere turning a source's particles away from you, if any
-      this.refuelled = new Set();  // depots already used
+      this.refuelled = new Set();  // depots used and not yet left behind
+      this.depotGiven = new Map(); // fuel each depot has handed out
       this.jumps = 0;              // wormhole trips
       // One entry per belt (a planet can have several): { index, name, belt }.
       this.belts = [];
@@ -155,7 +162,12 @@
       this._shipFx = sail || this.sys.drag ? (x, y, vx, vy, t, out) => this.shipExtra(x, y, vx, vy, t, out, this.ship.angle) : null;
       this._initShip(spec);
       this.dv0 = this.dvRemaining();
+      // What the fuel gauges call full: every tank filled to its size.
+      const fuel = this.stages.map(s => s.fuel);
+      for (const s of this.stages) s.fuel = s.tank;
+      this.dvFull = this.dvRemaining();
       this.stageDv0 = this.stages.map((_, k) => this.stageDv(k));
+      this.stages.forEach((s, k) => { s.fuel = fuel[k]; });
     }
 
     _initShip(spec) {
@@ -880,6 +892,17 @@
       return rate;
     }
 
+    // What a depot would give you right now: { fuel (mass), dv (what that adds
+    // at your current weight), full (whether it fills the tank) }.
+    depotOffer(b) {
+      const st = this.stageSpec;
+      if (!st) return { fuel: 0, dv: 0, full: false };
+      const room = Math.max(0, st.tank - st.fuel);
+      const left = b.depot.fuel != null ? Math.max(0, b.depot.fuel - (this.depotGiven.get(b.index) || 0)) : Infinity;
+      const fuel = Math.min(room, left), m = this.mass(), dry = m - st.fuel;
+      return { fuel, dv: st.ve * (DM.log((m + fuel) / dry) - DM.log(m / dry)), full: left >= room };
+    }
+
     // Heating, radiation dose and depots. Returns true if the mission ended.
     _experimental(h) {
       const sys = this.sys, s = this.ship;
@@ -927,13 +950,16 @@
         }
       }
       for (const b of this.depots) {
-        if (this.refuelled.has(b.index)) continue;
         const d = DM.hypot(s.x - sys.px[b.index], s.y - sys.py[b.index]), rv = DM.hypot(s.vx - sys.vx[b.index], s.vy - sys.vy[b.index]);
+        // One fill per visit: it's ready again once you have moved well away.
+        if (this.refuelled.has(b.index)) { if (d > 2 * b.depot.dist) this.refuelled.delete(b.index); continue; }
         if (d >= b.depot.dist || rv >= b.depot.relVel) continue;
+        const o = this.depotOffer(b);
+        if (o.fuel <= 0) continue;
         this.refuelled.add(b.index);
-        const st = this.stageSpec;
-        if (st) { st.fuel += this.mass() * (DM.exp(b.depot.dv / st.ve) - 1); this.dvGained += b.depot.dv; }
-        this.events.push({ t: this.t, type: 'refuel', dv: b.depot.dv, body: b.index });
+        this.depotGiven.set(b.index, (this.depotGiven.get(b.index) || 0) + o.fuel);
+        this.stageSpec.fuel += o.fuel; this.dvGained += o.dv;
+        this.events.push({ t: this.t, type: 'refuel', dv: o.dv, fuel: o.fuel, full: o.full, body: b.index });
       }
       return false;
     }
