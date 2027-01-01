@@ -154,7 +154,7 @@ function goalCost(m) {
 // a win costs just its Δv).
 function fly(level, steps, opts) {
   opts = opts || {};
-  const m = new Mission(level);
+  const m = new Mission(level, opts.pack);
   const ctx = { k: 0, t0: 0, step: null, best: Infinity, goalAt: 0 };
   const tEnd = opts.tMax || level.tMax;
   const coastDt = opts.coastDt || 0.25;

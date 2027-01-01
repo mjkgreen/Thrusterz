@@ -3367,6 +3367,745 @@
     ]
    },
    "score": 76.38
+  },
+  "firststop": {
+   "name": "First Stop",
+   "world": 5,
+   "chapter": 1,
+   "label": "5·1",
+   "fingerprint": {
+    "level": "vxr707",
+    "proof": "mmfqe3",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.6923,
+    "windowLoss": 0.3333,
+    "steps": 4,
+    "goals": 2,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     640,
+     0
+    ]
+   },
+   "score": 43.57
+  },
+  "farside": {
+   "name": "Far Side",
+   "world": 5,
+   "chapter": 1,
+   "label": "5·1",
+   "fingerprint": {
+    "level": "j3ysh8",
+    "proof": "1l3b61l",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.3436,
+    "windowLoss": 0.7083,
+    "steps": 4,
+    "goals": 2,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     1.2444,
+     533.6792
+    ]
+   },
+   "score": 51.07
+  },
+  "runningdry": {
+   "name": "Running Dry",
+   "world": 5,
+   "chapter": 1,
+   "label": "5·1",
+   "fingerprint": {
+    "level": "9gneaq",
+    "proof": "1x7opg4",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.5221,
+    "windowLoss": 0.4583,
+    "steps": 3,
+    "goals": 2,
+    "constraints": [],
+    "unstable": true,
+    "plan": [
+     693.8595
+    ]
+   },
+   "score": 53.21
+  },
+  "twopumps": {
+   "name": "Two Pumps",
+   "world": 5,
+   "chapter": 1,
+   "label": "5·1",
+   "fingerprint": {
+    "level": "10jue37",
+    "proof": "1hftkc5",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.3729,
+    "windowLoss": 0.6667,
+    "steps": 6,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     0.006,
+     -0.0098,
+     977.9826
+    ]
+   },
+   "score": 52.62
+  },
+  "guardedpump": {
+   "name": "Guarded Pump",
+   "world": 5,
+   "chapter": 1,
+   "label": "5·1",
+   "fingerprint": {
+    "level": "14zyt3h",
+    "proof": "14oblm8",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.6467,
+    "windowLoss": 0.4583,
+    "steps": 5,
+    "goals": 2,
+    "constraints": [
+     "zones"
+    ],
+    "unstable": true,
+    "plan": [
+     0,
+     0,
+     550
+    ]
+   },
+   "score": 62.68
+  },
+  "againsttraffic": {
+   "name": "Against Traffic",
+   "world": 5,
+   "chapter": 1,
+   "label": "5·1",
+   "fingerprint": {
+    "level": "g390sz",
+    "proof": "1s6qgmd",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.6258,
+    "windowLoss": 0.9583,
+    "steps": 5,
+    "goals": 2,
+    "constraints": [],
+    "unstable": true,
+    "plan": [
+     1820.7804,
+     498.5384,
+     247.9106
+    ]
+   },
+   "score": 68.93
+  },
+  "touchandgo": {
+   "name": "Touch and Go",
+   "world": 5,
+   "chapter": 2,
+   "label": "5·2",
+   "fingerprint": {
+    "level": "1he6yrt",
+    "proof": "1vj9jmt",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.625,
+    "windowLoss": 0.75,
+    "steps": 4,
+    "goals": 2,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     21.1248,
+     87.5698
+    ]
+   },
+   "score": 51.9
+  },
+  "deepwell": {
+   "name": "Deep Well",
+   "world": 5,
+   "chapter": 2,
+   "label": "5·2",
+   "fingerprint": {
+    "level": "cscwnw",
+    "proof": "979yat",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.5513,
+    "windowLoss": 0.875,
+    "steps": 9,
+    "goals": 2,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     0,
+     1170
+    ]
+   },
+   "score": 65.83
+  },
+  "turningfield": {
+   "name": "Turning Field",
+   "world": 5,
+   "chapter": 2,
+   "label": "5·2",
+   "fingerprint": {
+    "level": "15lzkz4",
+    "proof": "1aasbm8",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.6875,
+    "windowLoss": 0.7083,
+    "steps": 4,
+    "goals": 2,
+    "constraints": [
+     "zones"
+    ],
+    "unstable": false,
+    "plan": [
+     142,
+     20,
+     160
+    ]
+   },
+   "score": 54.82
+  },
+  "lastdrops": {
+   "name": "Last Drops",
+   "world": 5,
+   "chapter": 2,
+   "label": "5·2",
+   "fingerprint": {
+    "level": "1849vln",
+    "proof": "w2pr9j",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.6112,
+    "windowLoss": 0.375,
+    "steps": 4,
+    "goals": 2,
+    "constraints": [
+     "thruster budget"
+    ],
+    "unstable": true,
+    "plan": [
+     18.455,
+     92.6158
+    ]
+   },
+   "score": 58.15
+  },
+  "landlight": {
+   "name": "Land Light",
+   "world": 5,
+   "chapter": 2,
+   "label": "5·2",
+   "fingerprint": {
+    "level": "kq10ru",
+    "proof": "15eojr8",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.45,
+    "windowLoss": 0.9167,
+    "steps": 7,
+    "goals": 3,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     105,
+     15,
+     200
+    ]
+   },
+   "score": 67.14
+  },
+  "hopscotch": {
+   "name": "Hopscotch",
+   "world": 5,
+   "chapter": 2,
+   "label": "5·2",
+   "fingerprint": {
+    "level": "1lei0wp",
+    "proof": "16wbpoa",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.5556,
+    "windowLoss": 0.5417,
+    "steps": 9,
+    "goals": 1,
+    "constraints": [],
+    "unstable": true,
+    "plan": [
+     0.0399,
+     0.0028
+    ]
+   },
+   "score": 65.83
+  },
+  "freebrakes": {
+   "name": "Free Brakes",
+   "world": 5,
+   "chapter": 3,
+   "label": "5·3",
+   "fingerprint": {
+    "level": "ddbn9u",
+    "proof": "uumc0o",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.1071,
+    "windowLoss": 0,
+    "steps": 3,
+    "goals": 2,
+    "constraints": [],
+    "unstable": true,
+    "plan": [
+     70.3335,
+     104.1242
+    ]
+   },
+   "score": 41.37
+  },
+  "skimpump": {
+   "name": "Skim to the Pump",
+   "world": 5,
+   "chapter": 3,
+   "label": "5·3",
+   "fingerprint": {
+    "level": "1hd4d8k",
+    "proof": "br01g9",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.5612,
+    "windowLoss": 0.3333,
+    "steps": 5,
+    "goals": 2,
+    "constraints": [],
+    "unstable": true,
+    "plan": [
+     69.75,
+     650
+    ]
+   },
+   "score": 56.43
+  },
+  "thickair": {
+   "name": "Thick Air",
+   "world": 5,
+   "chapter": 3,
+   "label": "5·3",
+   "fingerprint": {
+    "level": "jcia57",
+    "proof": "1vu081n",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.881,
+    "windowLoss": 0.5417,
+    "steps": 4,
+    "goals": 2,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     62.134,
+     0.9482,
+     0.8048,
+     91.3918
+    ]
+   },
+   "score": 47.74
+  },
+  "twodoors": {
+   "name": "Two Doors",
+   "world": 5,
+   "chapter": 3,
+   "label": "5·3",
+   "fingerprint": {
+    "level": "10udol2",
+    "proof": "16xbn0x",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.6333,
+    "windowLoss": 0.4583,
+    "steps": 8,
+    "goals": 2,
+    "constraints": [],
+    "unstable": true,
+    "plan": [
+     70,
+     115
+    ]
+   },
+   "score": 67.5
+  },
+  "airpatrol": {
+   "name": "Air Patrol",
+   "world": 5,
+   "chapter": 3,
+   "label": "5·3",
+   "fingerprint": {
+    "level": "gjbld1",
+    "proof": "1et7sdv",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.08,
+    "windowLoss": 0.2917,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [
+     "zones"
+    ],
+    "unstable": true,
+    "plan": [
+     0.0624,
+     -0.0694
+    ]
+   },
+   "score": 45.44
+  },
+  "thinorthick": {
+   "name": "Thin or Thick",
+   "world": 5,
+   "chapter": 3,
+   "label": "5·3",
+   "fingerprint": {
+    "level": "1sxn18k",
+    "proof": "62jh5o",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.5513,
+    "windowLoss": 0.75,
+    "steps": 10,
+    "goals": 2,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     0.016,
+     1162.5994
+    ]
+   },
+   "score": 63.33
+  },
+  "emptytank": {
+   "name": "Empty Tank",
+   "world": 5,
+   "chapter": 4,
+   "label": "5·4",
+   "fingerprint": {
+    "level": "3dk62c",
+    "proof": "1wmwyhp",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.7,
+    "windowLoss": 0.4583,
+    "steps": 4,
+    "goals": 2,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     0.0237,
+     927.3638
+    ]
+   },
+   "score": 46.07
+  },
+  "deadweight": {
+   "name": "Dead Weight",
+   "world": 5,
+   "chapter": 4,
+   "label": "5·4",
+   "fingerprint": {
+    "level": "clpi1g",
+    "proof": "ft74a5",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.6401,
+    "windowLoss": 0.625,
+    "steps": 5,
+    "goals": 2,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     0.0164,
+     926.4754
+    ]
+   },
+   "score": 52.26
+  },
+  "cleanpump": {
+   "name": "Clean Pump",
+   "world": 5,
+   "chapter": 4,
+   "label": "5·4",
+   "fingerprint": {
+    "level": "16vhosn",
+    "proof": "1jyx31k",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.7,
+    "windowLoss": 0.4583,
+    "steps": 6,
+    "goals": 2,
+    "constraints": [
+     "protected"
+    ],
+    "unstable": true,
+    "plan": [
+     650
+    ]
+   },
+   "score": 65.54
+  },
+  "packlight": {
+   "name": "Pack Light",
+   "world": 5,
+   "chapter": 4,
+   "label": "5·4",
+   "fingerprint": {
+    "level": "4cfrie",
+    "proof": "15r8up2",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 1.0202,
+    "windowLoss": 0.9167,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     975
+    ]
+   },
+   "score": 45.69
+  },
+  "launchempty": {
+   "name": "Launch Empty",
+   "world": 5,
+   "chapter": 4,
+   "label": "5·4",
+   "fingerprint": {
+    "level": "qimjdb",
+    "proof": "1hip0h3",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.7882,
+    "windowLoss": 0.875,
+    "steps": 4,
+    "goals": 2,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     3.9676,
+     697.8022
+    ]
+   },
+   "score": 54.4
+  },
+  "shieldorfuel": {
+   "name": "Shield or Fuel",
+   "world": 5,
+   "chapter": 4,
+   "label": "5·4",
+   "fingerprint": {
+    "level": "1oboy3",
+    "proof": "1xxzvm7",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.9634,
+    "windowLoss": 0,
+    "steps": 2,
+    "goals": 1,
+    "constraints": [],
+    "unstable": true,
+    "plan": [
+     66.2,
+     105
+    ]
+   },
+   "score": 37.86
+  },
+  "depotchain": {
+   "name": "Chain of Depots",
+   "world": 5,
+   "chapter": 5,
+   "label": "5·5",
+   "fingerprint": {
+    "level": "zfr4r2",
+    "proof": "1s7cjrd",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.4884,
+    "windowLoss": 0.5417,
+    "steps": 11,
+    "goals": 3,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     0.0035,
+     0.0181,
+     775.4557
+    ]
+   },
+   "score": 62.5
+  },
+  "pulsarstop": {
+   "name": "Pulsar Stop",
+   "world": 5,
+   "chapter": 5,
+   "label": "5·5",
+   "fingerprint": {
+    "level": "1ed1ezr",
+    "proof": "1evkuq0",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.5683,
+    "windowLoss": 0.8333,
+    "steps": 5,
+    "goals": 2,
+    "constraints": [
+     "radiation"
+    ],
+    "unstable": true,
+    "plan": [
+     0,
+     660
+    ]
+   },
+   "score": 70.18
+  },
+  "blockadestop": {
+   "name": "Blockade Stop",
+   "world": 5,
+   "chapter": 5,
+   "label": "5·5",
+   "fingerprint": {
+    "level": "pc1n4x",
+    "proof": "wxzgof",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.5643,
+    "windowLoss": 0.6667,
+    "steps": 7,
+    "goals": 2,
+    "constraints": [
+     "zones"
+    ],
+    "unstable": true,
+    "plan": [
+     0,
+     975
+    ]
+   },
+   "score": 72.56
+  },
+  "moonbase": {
+   "name": "Moon Base",
+   "world": 5,
+   "chapter": 5,
+   "label": "5·5",
+   "fingerprint": {
+    "level": "ktdvpn",
+    "proof": "1ub3rgh",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.71,
+    "windowLoss": 0.8333,
+    "steps": 12,
+    "goals": 2,
+    "constraints": [],
+    "unstable": false,
+    "plan": [
+     0
+    ]
+   },
+   "score": 65
+  },
+  "towhome": {
+   "name": "Tow Home",
+   "world": 5,
+   "chapter": 5,
+   "label": "5·5",
+   "fingerprint": {
+    "level": "cw19pf",
+    "proof": "6mxpal",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.9667,
+    "windowLoss": 1,
+    "steps": 5,
+    "goals": 2,
+    "constraints": [],
+    "unstable": true,
+    "plan": [
+     1500,
+     500,
+     77
+    ]
+   },
+   "score": 69.76
+  },
+  "farthestshore": {
+   "name": "Farthest Shore",
+   "world": 5,
+   "chapter": 5,
+   "label": "5·5",
+   "fingerprint": {
+    "level": "yzs9z6",
+    "proof": "1uq5sux",
+    "model": "cwq8ul"
+   },
+   "measures": {
+    "tankPerPar": 0.5639,
+    "windowLoss": 0.7083,
+    "steps": 13,
+    "goals": 2,
+    "constraints": [],
+    "unstable": true,
+    "plan": [
+     0.0191,
+     26.7716
+    ]
+   },
+   "score": 72.5
   }
  }
 }

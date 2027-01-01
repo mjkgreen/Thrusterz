@@ -2,8 +2,9 @@
 
 Living notes on where the game goes next. Training (world 0), World 1 (Flight School), World 2
 (Payloads), World 3 (No-Fly Zones) and **World 4 (Pulsar**: radiation and
-deep gravity, built in `tools/w4`) are complete. Next: **World 5,
-Waystations** (refuelling, air braking, landings and what to carry); see below. New mechanics are prototyped as **Experimental levels**
+deep gravity, built in `tools/w4`) are complete. **World 5,
+Waystations** (refuelling, air braking, landings and what to carry) is a playable
+first draft, not released; see below. New mechanics are prototyped as **Experimental levels**
 in the menu before they get a world of their own.
 
 ## Principles for a world mechanic
@@ -443,7 +444,30 @@ retrograde bodies); **Unstable** marks a start already in motion.
   only if playtesting wants more depth. Flares are dropped: the beam already
   covers timing.
 
-## World 5: Waystations (plan, not built)
+## World 5: Waystations (first draft built, not released)
+
+**Scores** (difficulty record): chapters 55, 61, 54, 50 and 69, against targets
+of 50, 55, 58, 63 and 68, so chapters 3 and 4 are still too easy on paper.
+
+**Status.** All 30 missions are playable (`tools/w5/ch1.js` … `ch5.js`, built
+into `js/levels.js` by `npm run build:w5`). Each has a proof that wins within
+par and naive plans that lose, and each Grand Mission has a second winning
+route. It's a draft for play-testing: nobody has flown it by hand, the
+missions have no win band yet (no `tol`), and the texts are a first pass.
+
+Changed from the plan below while building:
+
+- **Depots aren't solid.** You dock or pass through; hitting the pump you just
+  used, which sits right on the way out, was only annoying.
+- **Moons with fuel must be light.** Landing on one and leaving costs twice its
+  escape speed, more than the stop saves, unless its pull is tiny.
+- **Deep Well and Thin or Thick** go far out *and back*: one trip out never
+  needed the stop.
+- **Shield or Fuel:** braking a little every lap needs no shield, so the shield
+  matters only when you arrive fast and get one pass.
+- **Blockade Stop** chooses between a near and a far pump, **Tow Home** between
+  a tank and slow air braking, and **Farthest Shore** between a depot and a
+  moon. None has a side-thruster budget yet.
 
 A world about travelling between planets on fuel you don't start with. One
 question: **what do you carry, and where do you stop?** Every mission is out
@@ -615,7 +639,8 @@ before the drop.
 4. **Air:** tune one thin planet for skimming and one dense one for landing.
    Colour the predicted path by heat, as World 4 does with dose. A heat shield
    is gear that raises the ship's heat limit and weighs something.
-5. **Packing:** a screen before launch, nothing new in flight. The choice goes
+5. **Packing** (built: `ship.pack = { limit, items }`): a list in the briefing,
+   nothing new in flight. The choice goes
    into the replay log, and the server checks it against the mission's
    options, or leaderboard runs can't be verified.
 6. **Proofs per route and per pack.** Each winning one is flown, and so is

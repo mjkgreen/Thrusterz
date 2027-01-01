@@ -161,7 +161,7 @@
   function startLevel(i) {
     state.levelIndex = i;
     const level = LEVELS[i];
-    state.mission = new Mission(level);
+    state.mission = new Mission(level, packFor(level));
     state.warp = 0;
     state.throttle = 1;
     state.coach = { done: new Set(), key: null, idle: 0, spinIdle: 0 };
@@ -180,7 +180,7 @@
     state.endHandled = false;
     state.paused = false;
     state.overload = 0; state.predWall = 0; state.acc = 0;
-    state.rec = new Replay.Recorder(level.id, Replay.levelHash(level));
+    state.rec = new Replay.Recorder(level.id, Replay.levelHash(level), packFor(level));
     releaseTouch();
     buildRails();
     const m = state.mission;
@@ -689,7 +689,7 @@
     const horizon = level.predict * state.predictScale;
     // Experimental forces (drag, a sail turning at the current spin) are part
     // of the coast; heating past the limit ends the path (p.burn).
-    const p = Phys.predict(m.sys, m.ship, m.t, horizon, { bounds: level.bounds, maxSteps: 8000, ignore: m.ignoreBody, fx: m.coastFx(), heat: true });
+    const p = Phys.predict(m.sys, m.ship, m.t, horizon, { bounds: level.bounds, maxSteps: 8000, ignore: m.ignoreBody, fx: m.coastFx(), heat: m.heatFactor() });
     // Closest approach to the active goal.
     const g = m.currentGoal();
     let ca = null;
@@ -979,6 +979,13 @@
       hues: [[150, 120, 255], [110, 140, 255], [190, 130, 240], [90, 180, 255], [230, 150, 210], [120, 220, 230]],
       dust: '3,3,10', glint: '225,215,255', rim: '200,190,255',
       planets: [['#7f8ad8', '#262a5a', '#d0d4ff'], ['#b48ad8', '#3a2258', '#f0d0ff'], ['#6aa8c8', '#1e3a52', '#c8ecff'], ['#c9a46a', '#5a4022', '#ffe0a8']],
+    },
+    // World 5 (Waystations): warm station lights on deep teal.
+    waystation: {
+      base: ['#04121a', '#060d16', '#0c0a12'],
+      hues: [[70, 180, 200], [240, 190, 110], [90, 150, 220], [230, 150, 100], [80, 210, 180], [150, 130, 220]],
+      dust: '3,6,9', glint: '255,236,200', rim: '255,215,160',
+      planets: [['#4f9fb0', '#163a48', '#b8f0f4'], ['#d8a860', '#5a3c1a', '#ffe6b4'], ['#8a90d0', '#2a2c58', '#d0d4ff'], ['#5fbf9f', '#1c4a40', '#c8ffe8']],
     },
     ember: {
       base: ['#140806', '#0c0608', '#08060f'],
@@ -2352,7 +2359,7 @@
   // Would the coast path hit this body, even with speed scaled by k?
   function pathHits(m, id, k) {
     const s = m.ship, c = { x: s.x, y: s.y, vx: s.vx * k, vy: s.vy * k, angle: s.angle, omega: s.omega };
-    const p = Phys.predict(m.sys, c, m.t, m.level.predict, { bounds: m.level.bounds, maxSteps: 8000, ignore: m.ignoreBody, fx: m.coastFx(), heat: true });
+    const p = Phys.predict(m.sys, c, m.t, m.level.predict, { bounds: m.level.bounds, maxSteps: 8000, ignore: m.ignoreBody, fx: m.coastFx(), heat: m.heatFactor() });
     m.sys.update(m.t);
     return p.hit === m.sys.byId[id].index;
   }
@@ -3058,15 +3065,16 @@
   }
 
   // Keycap chips listing the controls a mission uses (briefing screen).
-  function controlChips(L) {
+  function controlChips(L, spec) {
+    spec = spec || L.ship;
     const t = isTouch();
     const chips = [[t ? 'BURN' : 'SPACE', 'main engine']];
     if (L.ship.canRotate) chips.push([t ? '⟲ ⟳' : 'A D', 'rotate'], [t ? '« »' : ', .', 'time warp']);
     else chips.push([t ? '« »' : ', .', 'time warp']);
     const grav = L.bodies.filter(b => b.gm > 0 && !b.hidden).length;
     chips.push([t ? '◎' : 'F O', 'follow / overview']);
-    if (L.ship.stages.length > 1) chips.push([t ? 'DEPLOY' : 'E', 'drop a spent stage']);
-    if (L.ship.cargo && L.ship.cargo.length) chips.push([t ? 'DROP' : 'E', 'release cargo']);
+    if (spec.stages.length > 1) chips.push([t ? 'DEPLOY' : 'E', 'drop a spent stage']);
+    if (spec.cargo && spec.cargo.length) chips.push([t ? 'DROP' : 'E', 'release cargo']);
     if (L.bodies.some(b => b.tether)) chips.push([t ? 'LATCH' : 'E', 'latch onto / let go of the tether']);
     if (grav >= 2) chips.push(['V', 'reference frame']);
     if (L.ship.canRotate) chips.push(['G', 'gyro assist (★★ max)']);
@@ -3080,14 +3088,14 @@
     $('hud-name').textContent = L.name;
     $('gauge-rcs').style.display = L.ship.rcs ? '' : 'none';
     $('gyro-row').style.display = L.ship.canRotate ? '' : 'none';
-    $('stage-row').style.display = L.ship.stages.length > 1 ? '' : 'none';
-    $('cargo-row').style.display = L.ship.cargo && L.ship.cargo.length ? '' : 'none';
+    $('stage-row').style.display = m.spec.stages.length > 1 ? '' : 'none';
+    $('cargo-row').style.display = m.spec.cargo && m.spec.cargo.length ? '' : 'none';
     // Multi-stage ships get one fuel gauge per stage; single-stage ships keep one Δv bar.
-    const multi = L.ship.stages.length > 1;
+    const multi = m.spec.stages.length > 1;
     $('gauge-fuel').style.display = multi ? 'none' : '';
-    $('stage-gauges').innerHTML = multi ? L.ship.stages.map((st, k) => `<div class="gauge" id="sg-${k}">
+    $('stage-gauges').innerHTML = multi ? m.spec.stages.map((st, k) => `<div class="gauge" id="sg-${k}">
         <div class="glabel"><span>${st.name} Δv</span><span id="sg-v-${k}"></span></div>
-        <div class="bar ${k === L.ship.stages.length - 1 ? 'payload' : ''}"><div id="sg-b-${k}"></div></div></div>`).join('') : '';
+        <div class="bar ${k === m.spec.stages.length - 1 ? 'payload' : ''}"><div id="sg-b-${k}"></div></div></div>`).join('') : '';
     $('gauge-fuel').classList.remove('spent');
     document.body.classList.toggle('no-rotate', !L.ship.canRotate);
     setupMechHud(m);
@@ -3188,7 +3196,7 @@
     if (!M) return;
     if (M.gauge === 'heat') {
       const A = m.heatBody >= 0 && m.heatBody != null ? sys.bodies[m.heatBody].atmosphere : sys.bodies[sys.atmo[0]].atmosphere;
-      const k = Math.min(1, m.heat / A.heatLimit);
+      const k = Math.min(1, m.heat / (A.heatLimit * m.heatFactor()));
       $('mech-val').textContent = m.heat > 0 ? Math.round(100 * k) + '%' : 'out of the air';
       $('mech-bar').style.width = (100 * k) + '%';
       $('mech-bar').style.background = k > 0.7 ? 'linear-gradient(90deg, #ff6b6b, #ffb35a)' : '';
@@ -3301,7 +3309,7 @@
 
   function goalText(g, m) {
     if (g.craft) {
-      const c = (m.level.ship.cargo || []).concat(m.level.ship.stages).find(x => x.id === g.craft);
+      const c = (m.spec.cargo || []).concat(m.spec.stages).find(x => x.id === g.craft);
       return (c ? c.name : g.craft) + ': ' + goalText(Object.assign({}, g, { craft: null }), m);
     }
     const name = g.body ? m.sys.byId[g.body].name : (g.label || 'target');
@@ -3329,7 +3337,7 @@
     $('hud-warp').className = state.warp ? 'warn' : '';
     $('hud-frame').textContent = frameName();
     const dv = m.dvRemaining();
-    if (L.ship.stages.length > 1) {
+    if (m.spec.stages.length > 1) {
       // One gauge per stage; dropped stages grey out as jettisoned.
       m.stages.forEach((st, k) => {
         const v = m.stageDv(k);
@@ -3371,10 +3379,10 @@
     if (dropBtn) dropBtn.textContent = tether ? (m.tether ? 'RELEASE' : 'LATCH') : m.canDrop() ? 'DROP' : 'DEPLOY';
     updateMechHud(m);
     updateAlert(m);
-    if (L.ship.cargo && L.ship.cargo.length) {
+    if (m.spec.cargo && m.spec.cargo.length) {
       $('hud-cargo').textContent = m.cargo.length ? m.cargo.map(c => c.name).join(', ') + (isTouch() ? '' : ' · E drops') : 'all dropped';
     }
-    if (L.ship.stages.length > 1) {
+    if (m.spec.stages.length > 1) {
       $('hud-stage').textContent = m.stageSpec.name + (m.canDeploy() ? (isTouch() ? '' : ' · E deploys ' + m.stages[m.stage + 1].name) : '');
     }
     $('btn-gyro').style.visibility = L.ship.canRotate ? '' : 'hidden';
@@ -3605,6 +3613,42 @@
 
   function starStr(n) { return '★'.repeat(n) + '<span class="dim">' + '★'.repeat(3 - n) + '</span>'; }
 
+  // What the player packed for a mission (level.ship.pack): item ids, kept
+  // until they change it.
+  const packs = {};
+  const packFor = (L) => (L.ship.pack && packs[L.id]) || [];
+
+  // The packing list in the briefing: tick items until the rack is full. The
+  // Δv shown above it is for the ship as packed.
+  function renderPack(L) {
+    const box = $('brief-pack'), P = L.ship.pack;
+    box.classList.toggle('hidden', !P);
+    $('brief-controls').classList.toggle('hidden', !!P);
+    const pick = packFor(L), ship = new Mission(L, pick);
+    const full = ship.dvFull > ship.dv0 + 0.05 ? ` <span class="k">(${ship.dvFull.toFixed(1)} filled up)</span>` : '';
+    $('brief-stats').innerHTML = `<span><span class="k">Δv</span> ${ship.dv0.toFixed(1)} k/s${full}</span>
+      <span><span class="k">★★★ under</span> ${L.par} k/s</span>
+      ${P ? `<span><span class="k">Thrust</span> ${ship.thrustAccel().toFixed(1)}</span>` : L.ship.canRotate ? '<span><span class="k">Gyro assist</span> optional, max ★★</span>' : ''}`;
+    $('brief-controls').innerHTML = controlChips(L, ship.spec);
+    if (!P) return;
+    const used = P.items.reduce((a, it) => a + (pick.includes(it.id) ? it.mass : 0), 0);
+    box.innerHTML = `<div class="pack-head"><span class="k">PACK</span> <span>${+used.toFixed(2)} of ${P.limit} on the rack</span></div>`;
+    for (const it of P.items) {
+      const on = pick.includes(it.id), fits = on || Flight.packOk(L.ship, pick.concat(it.id));
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pack-item' + (on ? ' on' : '') + (fits ? '' : ' full');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.innerHTML = `<span class="tick">${on ? '✓' : ''}</span><span class="what"><b>${it.name}</b><small>${fits ? it.note || '' : 'No room: take something off first.'}</small></span><span class="mass">${it.mass}</span>`;
+      b.onclick = () => {
+        if (!fits) { Sound.warn(); return; }
+        packs[L.id] = on ? pick.filter(x => x !== it.id) : pick.concat(it.id);
+        renderPack(L);
+      };
+      box.appendChild(b);
+    }
+  }
+
   function showBriefing(i) {
     state.levelIndex = i;
     state.screen = 'briefing';
@@ -3615,11 +3659,7 @@
     $('brief-teaches').textContent = L.teaches;
     $('brief-intro').textContent = L.intro;
     $('brief-obj').textContent = L.objective;
-    const tank = new Mission(L).dv0;
-    $('brief-stats').innerHTML = `<span><span class="k">Δv</span> ${tank.toFixed(1)} k/s</span>
-      <span><span class="k">★★★ under</span> ${L.par} k/s</span>
-      ${L.ship.canRotate ? '<span><span class="k">Gyro assist</span> optional, max ★★</span>' : ''}`;
-    $('brief-controls').innerHTML = controlChips(L);
+    renderPack(L);
     show('briefing');
   }
 
@@ -3732,7 +3772,11 @@
   $('btn-brief-back').onclick = showMenu;
   // After a first win, ask for a pilot name before moving on (see offerWelcome).
   $('btn-res-menu').onclick = () => offerWelcome(showMenu);
-  $('btn-res-retry').onclick = () => { hide('result'); startLevel(state.levelIndex); };
+  $('btn-res-retry').onclick = () => {
+    hide('result');
+    // With a pack to choose, trying again starts at the rack.
+    if (LEVELS[state.levelIndex].ship.pack) showBriefing(state.levelIndex); else startLevel(state.levelIndex);
+  };
   $('btn-res-next').onclick = () => offerWelcome(() => { hide('result'); showBriefing(nextIndex(state.levelIndex)); });
   $('btn-resume').onclick = togglePause;
   $('btn-restart').onclick = () => { hide('pause'); startLevel(state.levelIndex); };

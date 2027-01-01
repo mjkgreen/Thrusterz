@@ -413,6 +413,53 @@ for (const L of LEVELS) {
   check('World 4: every mission sits in the difficulty band (tools/w4/robust.js)', off.length === 0, off.join('; '));
 }
 
+// 14c. World 5 (a first draft: no win band yet), the same checks against
+// tools/w5, plus the second routes and the packing rules.
+{
+  const AP = require('./autopilot.js');
+  const PROOFS = require('./proofs.js');
+  const Replay = require('../js/replay.js');
+  const { Mission, packOk } = require('../js/flight.js');
+  const w5 = LEVELS.filter(l => l.world === 5);
+  check('World 5 has 30 missions', w5.length === 30, String(w5.length));
+  const lost = [], wins = [], stale = [], nofail = [], routes = [], heavy = [];
+  for (const ch of ['ch1', 'ch2', 'ch3', 'ch4', 'ch5']) {
+    const C = require('./w5/' + ch);
+    for (const L0 of C.levels) {
+      const L = LEVELS.find(l => l.id === L0.id);
+      if (!L || JSON.stringify(Object.assign({}, L0, { world: 5 })) !== JSON.stringify(L)) stale.push(L0.id);
+      const fs = (C.fails && C.fails[L0.id]) || [], rs = (C.routes && C.routes[L0.id]) || [];
+      if (!fs.length) nofail.push(L0.id);
+      for (const f of fs) if (AP.fly(L || L0, f.steps(AP), f.opts).won) wins.push(L0.id + ': ' + f.name);
+      for (const q of rs) if (!AP.fly(L || L0, q.script(q.p, AP), q.opts).won) routes.push(L0.id + ': ' + q.name);
+      if (ch === 'ch5' && !rs.length) routes.push(L0.id + ': only one route');
+      const pk = L0.ship.pack;
+      if (pk && packOk(L0.ship, pk.items.map(i => i.id)) && pk.items.length > 1) heavy.push(L0.id);
+    }
+  }
+  check('js/levels.js World 5 matches tools/w5 (npm run build:w5)', stale.length === 0, stale.join(', '));
+  for (const L of w5) {
+    const P = PROOFS[L.id];
+    const r = P && AP.fly(L, P.script(P.p, AP), P.opts);
+    if (!r || !r.won) lost.push(`${L.id} (${r ? r.status + ': ' + r.message : 'no proof'})`);
+    else if (r.dv > L.par) lost.push(`${L.id} (proof Δv ${r.dv.toFixed(2)} over par ${L.par})`);
+  }
+  check(`World 5: all ${w5.length} proofs win within par`, lost.length === 0, lost.join('; '));
+  check('World 5: every mission has a naive plan, and every naive plan loses', wins.length === 0 && nofail.length === 0, wins.concat(nofail).join('; '));
+  check('World 5: both routes of every Grand Mission win', routes.length === 0, routes.join('; '));
+  check('packing: with several items on offer, they never all fit', heavy.length === 0, heavy.join(', '));
+  const L = LEVELS.find(l => l.id === 'packlight'), S = L.ship;
+  check('packing: unknown, doubled or too heavy packs are refused', packOk(S, []) && packOk(S, ['kick', 'small']) && !packOk(S, ['kick', 'kick']) && !packOk(S, ['nope']) && !packOk(S, ['long', 'kick']) && !packOk(LEVELS.find(l => l.id === 'firststop').ship, ['kick']));
+  const before = JSON.stringify(L), m = new Mission(L, ['kick', 'small']);
+  check('packing: a stage goes underneath and a tank on top', m.stages.length === 2 && m.stages[0].name === 'Kick stage' && Math.abs(m.mass() - 0.33 - 1.15) < 1e-9 && JSON.stringify(L) === before, m.mass().toFixed(3));
+  // The pack travels in the replay log, so the server flies the same ship.
+  const rec = new Replay.Recorder(L.id, Replay.levelHash(L), ['kick', 'small']);
+  for (let i = 0; i < 90; i++) { const c = { thrust: true, throttle: 1, rotate: 0 }; rec.tick(0, c); m.advance(Replay.TICK, c); }
+  const log = JSON.parse(JSON.stringify(rec.toJSON())), r = Replay.replay(L, log, Mission);
+  check('packing: a replay flies the packed ship', Replay.validLog(log) && r.ship.x === m.ship.x && r.mass() === m.mass());
+  check('packing: a malformed pack in a log is refused', !Replay.validLog(Object.assign({}, log, { pack: 'kick' })) && !Replay.validLog(Object.assign({}, log, { pack: [1] })));
+}
+
 // 15. Side-thruster budgets: proofs that turn honestly stay inside the
 //     level's RCS budget, and holding a key really drains a small one.
 {

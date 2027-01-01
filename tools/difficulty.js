@@ -47,7 +47,7 @@ const WEIGHTS = { fuel: 25, window: 20, steps: 20, goals: 10, constraints: 15, u
 const RUNS = 24;
 const ERR = { wait: 2, burn: 0.04, release: 1.5, aim: 0.06 };
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
-const WORLD_NAMES = ['Training', 'Flight School', 'Payloads', 'No-Fly Zones', 'Pulsar'];
+const WORLD_NAMES = ['Training', 'Flight School', 'Payloads', 'No-Fly Zones', 'Pulsar', 'Waystations'];
 
 // Player actions in a proof: fly it and count the steps that fire the
 // engine, drop cargo or stage (waits, coasts and turns alone are not
@@ -165,7 +165,7 @@ function measure(l) {
   const steps = proofSteps(l) != null ? proofSteps(l) : CHECK[l.id] ? CHECK[l.id].burns : l.goals.length;
   const w = windowTightness(l);
   return {
-    tankPerPar: +(new Mission(l).dv0 / l.par).toFixed(4),
+    tankPerPar: +(new Mission(l, (PROOFS[l.id] && PROOFS[l.id].opts || {}).pack).dv0 / l.par).toFixed(4),
     windowLoss: w ? +w.loss.toFixed(4) : null,
     steps, goals: l.goals.length, constraints: constraints(l), unstable: unstable(l),
     plan: w ? w.plan : null,

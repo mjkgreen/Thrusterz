@@ -104,11 +104,46 @@
     return Math.max(0, Math.min(1, 1 - area / (Math.PI * a1 * a1)));
   }
 
+  // Packing (level.ship.pack): what the player may take along, chosen before
+  // launch. { limit, items: [{ id, name, note?, mass, fuel?, stage?, cargo? }] }
+  //   limit: how much the chosen items may weigh together
+  //   fuel:  a bigger tank and the fuel in it, for the last stage (tank: how
+  //          much the tank holds, if it's packed part empty)
+  //   stage: an extra stage { dryMass, fuel, thrust, ve, tank? } under the ship
+  //   cargo: a cargo item (a shield, a satellite)
+  // A pick is a list of item ids. It's part of the replay log, so the server
+  // flies the same ship.
+  function packOk(ship, pick) {
+    if (!Array.isArray(pick)) return false;
+    if (!ship.pack) return pick.length === 0;
+    if (new Set(pick).size !== pick.length) return false;
+    let mass = 0;
+    for (const id of pick) {
+      const it = ship.pack.items.find(x => x.id === id);
+      if (!it) return false;
+      mass += it.mass;
+    }
+    return mass <= ship.pack.limit + 1e-9;
+  }
+  function packShip(ship, pick) {
+    if (!ship.pack || !pick || !pick.length) return ship;
+    if (!packOk(ship, pick)) throw new Error('Not a valid pack');
+    const stages = ship.stages.map(s => Object.assign({}, s)), cargo = (ship.cargo || []).slice(), under = [];
+    for (const it of ship.pack.items) {
+      if (!pick.includes(it.id)) continue;
+      if (it.fuel) { const top = stages[stages.length - 1]; top.tank = (top.tank || top.fuel) + (it.tank || it.fuel); top.fuel += it.fuel; top.dryMass += it.mass - it.fuel; }
+      if (it.stage) under.push(it.stage);
+      if (it.cargo) cargo.push(Object.assign({ mass: it.mass }, it.cargo));
+    }
+    return Object.assign({}, ship, { stages: under.concat(stages), cargo });
+  }
+
   class Mission {
-    constructor(level) {
+    constructor(level, pick) {
       this.level = level;
       this.sys = new Phys.System(level.bodies);
-      const spec = level.ship;
+      this.pick = (pick || []).slice();
+      const spec = this.spec = packShip(level.ship, this.pick);
       this.stages = spec.stages.map(s => Object.assign({}, s, { fuel0: s.fuel, tank: Math.max(s.tank || 0, s.fuel) }));
       this.stage = 0;
       this.rcsFuel = spec.rcs ? spec.rcs.fuel : 0;
@@ -862,6 +897,11 @@
       return -1;
     }
 
+    // How much heat you can take in body i's air: more with a heat shield
+    // aboard (cargo with `heat`, a multiple of the plain ship's limit).
+    heatFactor() { let f = 1; for (const c of this.cargo) if (c.heat) f *= c.heat; return f; }
+    heatLimit(i) { return this.sys.bodies[i].atmosphere.heatLimit * this.heatFactor(); }
+
     // Share of radiation that gets through the shielding you carry (cargo
     // with `shield`, e.g. a water tank): 1 with none, 0.25 behind a 0.75 shield.
     shieldFactor() { let f = 1; for (const c of this.cargo) if (c.shield) f *= 1 - c.shield; return f; }
@@ -953,7 +993,7 @@
       if (sys.atmo.length) {
         const q = sys.heat(s.x, s.y, s.vx, s.vy, this.t);
         this.heat = q.q; this.heatBody = q.body;
-        if (q.body >= 0 && q.q > sys.bodies[q.body].atmosphere.heatLimit) {
+        if (q.body >= 0 && q.q > this.heatLimit(q.body)) {
           this.status = 'crashed';
           this.message = 'You burned up in ' + sys.bodies[q.body].name + '\'s atmosphere. Skim higher, or slower.';
           return true;
@@ -1159,7 +1199,7 @@
     }
   }
 
-  const Flight = { Mission, FIXED_DT };
+  const Flight = { Mission, FIXED_DT, packOk, packShip };
   if (typeof module !== 'undefined' && module.exports) module.exports = Flight;
   else root.Flight = Flight;
 })(typeof window !== 'undefined' ? window : globalThis);

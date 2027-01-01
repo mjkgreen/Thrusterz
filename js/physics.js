@@ -368,7 +368,7 @@
     sys.update(t);
     for (const b of sys.bodies) {
       const dx = x - sys.px[b.index], dy = y - sys.py[b.index];
-      if (b.pickup || b.kind === 'wormhole') continue; // flown through, never collided with
+      if (b.pickup || b.depot || b.kind === 'wormhole') continue; // flown through, never collided with (you dock with a depot)
       const R = hitR(b);
       if (dx * dx + dy * dy < R * R) return b.index;
     }
@@ -398,7 +398,7 @@
       ts.push(t); xs.push(s.x); ys.push(s.y);
       if (opts.heat && sys.atmo.length) {
         const q = sys.heat(s.x, s.y, s.vx, s.vy, t);
-        if (q.body >= 0 && q.q > sys.bodies[q.body].atmosphere.heatLimit) { burn = { i: ts.length - 1, body: q.body }; break; }
+        if (q.body >= 0 && q.q > sys.bodies[q.body].atmosphere.heatLimit * (opts.heat === true ? 1 : opts.heat)) { burn = { i: ts.length - 1, body: q.body }; break; }
       }
       hit = collision(sys, s.x, s.y, t);
       if (hit >= 0 && hit !== opts.ignore) break;

@@ -8,7 +8,7 @@ const { getStore } = require('./store');
 // The game's own simulation, so the server can re-fly submitted runs.
 // (Plain relative requires so Vercel's bundler includes these files.)
 globalThis.Phys = globalThis.Phys || require('../../js/physics.js');
-const { Mission } = require('../../js/flight.js');
+const { Mission, packOk } = require('../../js/flight.js');
 const { LEVELS } = require('../../js/levels.js');
 const Replay = require('../../js/replay.js');
 const { mergeProgress } = require('../../js/sync.js');
@@ -304,6 +304,7 @@ const routes = {
     const log = body.log, L = log && Object.hasOwn(LEVEL_BY_ID, log.level) && LEVEL_BY_ID[log.level];
     if (!L || !Replay.validLog(log)) throw new HttpError(400, 'Not a valid run');
     if (log.hash !== HASHES[L.id]) throw new HttpError(409, 'This mission has changed; update the game to submit runs');
+    if (!packOk(L.ship, log.pack || [])) throw new HttpError(400, 'Not a valid pack');
     const m = Replay.replay(L, log, Mission);
     if (m.status !== 'won') throw new HttpError(422, 'The run could not be verified');
     const run = { score: m.score(), time: +m.t.toFixed(2), dv: +m.dvUsed().toFixed(3), stars: m.stars(), at: Date.now() };

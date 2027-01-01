@@ -12,7 +12,8 @@
 
   // Ticks are run-length encoded: [count, warpIndex, thrust 0/1, throttle×10, rotate -1/0/1].
   class Recorder {
-    constructor(levelId, levelHash) {
+    constructor(levelId, levelHash, pack) {
+      this.pack = pack && pack.length ? pack.slice() : null; // what was packed (levels with ship.pack)
       this.level = levelId; this.hash = levelHash;
       this.ticks = []; this.events = []; this.n = 0;
     }
@@ -25,7 +26,7 @@
     }
     // A discrete action taken before tick number n.
     event(type) { this.events.push([this.n, type]); }
-    toJSON() { return { v: FORMAT, level: this.level, hash: this.hash, ticks: this.ticks, events: this.events }; }
+    toJSON() { return Object.assign({ v: FORMAT, level: this.level, hash: this.hash, ticks: this.ticks, events: this.events }, this.pack ? { pack: this.pack } : {}); }
   }
 
   const ACTIONS = {
@@ -39,6 +40,7 @@
   function validLog(log) {
     if (!log || log.v !== FORMAT || !Array.isArray(log.ticks) || !Array.isArray(log.events)) return false;
     if (log.ticks.length > 200000 || log.events.length > 1000) return false;
+    if (log.pack !== undefined && !(Array.isArray(log.pack) && log.pack.length <= 20 && log.pack.every(x => typeof x === 'string'))) return false;
     for (const r of log.ticks) {
       if (!Array.isArray(r) || r.length !== 5) return false;
       const [n, w, th, thr, rot] = r;
@@ -57,7 +59,7 @@
   // Re-fly a log. Returns the finished Mission (status, t, dvUsed(), score()...).
   // maxSimTime guards against logs that would run forever.
   function replay(level, log, Mission) {
-    const m = new Mission(level);
+    const m = new Mission(level, log.pack);
     let n = 0, ei = 0;
     const apply = () => { while (ei < log.events.length && log.events[ei][0] === n) { if (m.status === 'flying') ACTIONS[log.events[ei][1]](m); ei++; } };
     outer: for (const [count, w, th, thr, rot] of log.ticks) {
